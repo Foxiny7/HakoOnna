@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ec0700842a4b204eb6b2c86beaa76c1, type: 3}
+  m_Name: ItemArtCatalog
+  m_EditorClassIdentifier: HakoOnna.Art::HakoOnna.Art.ItemArtCatalog
+  entries:
+  - id: Item_Ofuda
+    prefab: {fileID: 1341780520158808174, guid: c5d855b636bc39149a7e0e605e3511f6, type: 3}
+    icon: {fileID: 21300000, guid: ab5848f72dd2f4a4b9ad01591f8db6a1, type: 3}
+    footprint: {x: 0.06503062, y: 0.19004084}
+    height: 0.008799351
+  - id: Item_Bucket
+    prefab: {fileID: 3430230812204848703, guid: c7a94dcf2735acd42aefa24f2315c174, type: 3}
+    icon: {fileID: 21300000, guid: 9697bff3ba979304fb9c28ec8393a52d, type: 3}
+    footprint: {x: 0.17352057, y: 0.16171591}
+    height: 0.26001316
+  - id: Item_Rope
+    prefab: {fileID: 3430828510179519566, guid: 8886c336ce4ebb94abd4df658757cadd, type: 3}
+    icon: {fileID: 21300000, guid: 689e86cc346f7354797e869473b40da0, type: 3}
+    footprint: {x: 0.31800383, y: 0.29499987}
+    height: 0.046884373
+  - id: Item_Pulley
+    prefab: {fileID: 4686986486232856848, guid: 09bbb5efcd355214db72ebd6193d9a10, type: 3}
+    icon: {fileID: 21300000, guid: 495652e4609017147bae185bb2b9455c, type: 3}
+    footprint: {x: 0.17, y: 0.29849336}
+    height: 0.06900002
+  - id: Item_Matches
+    prefab: {fileID: 2029930611749925834, guid: 425d3ab98466ec940af71f74de2b0ce4, type: 3}
+    icon: {fileID: 21300000, guid: c52073aa54bb05f44a8ac220a357d786, type: 3}
+    footprint: {x: 0.036, y: 0.070499994}
+    height: 0.017000008
+  - id: Item_Firewood
+    prefab: {fileID: 4355115039158351332, guid: de3d02b419ac5f044a5a2d0ad903a214, type: 3}
+    icon: {fileID: 21300000, guid: 04e667bc6333cff4dadf0bfa302d0115, type: 3}
+    footprint: {x: 0.25734642, y: 0.36488366}
+    height: 0.12591487
+  - id: Item_Radio
+    prefab: {fileID: 1088786577082920406, guid: 819d37f739e63d347b4d980080eb38ad, type: 3}
+    icon: {fileID: 21300000, guid: 265a8f1abe9600447bdb747316716a44, type: 3}
+    footprint: {x: 0.0582, y: 0.17249998}
+    height: 0.028100021
+  - id: Item_Bag_Shingen
+    prefab: {fileID: 6541385544370599521, guid: 764635d436ef4c540be841bb37f5078c, type: 3}
+    icon: {fileID: 21300000, guid: 5db15feb25f32784db1899e42479ae97, type: 3}
+    footprint: {x: 0.21618949, y: 0.20334564}
+    height: 0.252375
+  - id: Item_Remains
+    prefab: {fileID: 5026830726723224187, guid: 6a47c4281ef3d4048b77da402e37bb60, type: 3}
+    icon: {fileID: 21300000, guid: 91e060517df2f604eb79bef29971e2ab, type: 3}
+    footprint: {x: 0.30625236, y: 0.24375215}
+    height: 0.20648853

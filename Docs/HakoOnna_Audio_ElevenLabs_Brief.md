@@ -1,4 +1,4 @@
-# 箱女 HakoOnna — 音效制作方案（给 ChatGPT / ElevenLabs）
+# 怪谈研究会的最终探险（代码名 HakoOnna）— 音效制作方案（给 ChatGPT / ElevenLabs）
 
 > 用法：把整份文档发给 ChatGPT。它要为下面每一条音效写出 ElevenLabs Sound Effects 的英文提示词和参数，并在生成后按“验收标准”挑选、剪辑、导出。
 > 文件名必须一字不差，游戏代码按文件名从 `Assets/_Game/Resources/Foley/` 加载。
@@ -9,7 +9,7 @@
 
 你是一名游戏音效设计师。游戏是**第一人称多人恐怖捉迷藏**，场景是**日本乡下一栋废弃多年的老宅（昭和时代木结构民居）**，带庭院、竹篱笆、石板路、砂石枯山水。夜晚，没有音乐，声音全靠写实拟音。
 
-鬼叫“箱女”（Hako Onna），外形是**一个小女孩**，藏在宅子里的某个容器（柜子、箱子、壁橱）里。玩家（探索者）逐个打开容器寻找她，打开她藏身的那个时，她会扑出来，并发出尖叫。
+鬼叫“藏起来的女孩”，外形是**一个小女孩**，藏在宅子里的某个容器（柜子、箱子、壁橱）里。玩家（探索者）逐个打开容器寻找她，打开她藏身的那个时，她会扑出来，并发出尖叫。
 
 **统一风格要求：**
 - 写实、干燥、近距离的拟音（foley），**不要**电影化的混响、不要音乐、不要低频轰鸣“恐怖垫音”、不要人声（尖叫除外）。
@@ -112,7 +112,7 @@
 
 ---
 
-## 4. 箱女尖叫（1 个文件）
+## 4. 藏起来的女孩尖叫（1 个文件）
 
 | 文件 | `HiderShriek.wav` |
 |---|---|
@@ -121,7 +121,7 @@
 
 **触发时序（已由代码处理，不要把开柜声做进这条里）：**
 1. 玩家打开容器 → 先播放该容器自己的开启声（第 1 节的文件）。
-2. 约 0.1 秒后，箱女扑向玩家 → **同时**播放 `HiderShriek.wav`。
+2. 约 0.1 秒后，藏起来的女孩扑向玩家 → **同时**播放 `HiderShriek.wav`。
 
 所以这条音效必须：
 - **零起头**：第一帧就是尖叫的爆发，没有吸气、没有前置静音、没有渐入。
@@ -201,3 +201,166 @@
 **验收：** 文件名一字不差；停住 / 撞合落在表里的时间点；余音自然淡出；六种门闭着眼能分出来；没有音乐和人声。
 
 **接入（给玩法那边）：** 文件放进 `Assets/_Game/Resources/Foley/`，现在的代码还不会读取。`DoorVisual` 已经有 `Opened` / `Closed` / `Rattled` 事件（门开始动、被晃的那一刻触发），在门上挂 3D 声源播放即可，做法和 `ContainerFoley` 一样。`DoorVisual` 现在还不知道自己是哪种门：要美术在生成房子时给每扇门记上种类（Fusuma / Shoji / Itado / Koshi / Kura / Stall / Glass），程序再按 `Foley/DoorOpen_<种类>` 加载。
+
+---
+
+## 7. 物品落地声（27 个文件，2026-11-24 加，需要另外接入代码）
+
+探索者按 G 把手上的东西丢在地上（V1.2 第 2.9 条）。东西碰到地面的那一刻，在物品的位置播一条 3D 声。9 种物品 × 3 类地面 = 27 条。
+
+**地面分三类**（脚步分 6 种地面，落地声合成 3 类）：
+
+| 落地声的地面 | 包含脚步的哪几种 | 听感 |
+|---|---|---|
+| `Wood` 木地板 | Wood（走廊、縁側、板の間、楼梯） | 空心，有木头共鸣 |
+| `Tatami` 榻榻米 | Tatami；Earth（院子里的泥地） | 闷、软 |
+| `Stone` 石地 | Stone（土间、玄関）；Tile（浴室、便所）；Gravel（砂石） | 硬、清脆 |
+
+**这一组的要求：**
+- **第一帧就是落地的那一下**（开头静音 ≤ 10 ms）：程序在物品碰到地面的那一刻开始播。
+- 一次落地，最多一个小弹跳，然后安静下来；结尾 50–100 ms 淡出到完全静音。剪好后 0.4–1.2 s，锁链和汽油罐可以到 1.5 s。
+- 只有这一件东西落地的声音：不要脚步、人声、喘气、捡起来的声音。
+- **东西不会摔坏**：娃娃的瓷头只轻轻磕一下，不能有碎裂声。
+- 每种物品闭着眼也能听出是什么；同一种物品的三条地面要听得出区别。
+- 导出同第 0 节：WAV 48 kHz 16-bit 单声道，峰值 ≤ −1 dBFS。响度（短时）：锁链、断线钳、汽油罐约 −18 LUFS；木桩、手电、娃娃、亡骸约 −21 LUFS；日记、钥匙约 −26 LUFS。
+- ElevenLabs：Sound Effects 用最新模型（v3），时长 1.5 s（或 Auto），Prompt Influence 约 0.6，每条 4 个候选挑一个。v3 喜欢短而具体的一句话，下面的提示词直接用，不用改写。
+
+| 物品（`ItemKind`） | 文件 | 提示词 |
+|---|---|---|
+| 汽油罐 Gasoline | `Drop_Gasoline_Wood.wav` | *Half-full metal jerrycan dropped on old wooden floorboards, hollow tinny clank, liquid sloshing inside, close-mic* |
+| | `Drop_Gasoline_Tatami.wav` | *Half-full metal jerrycan dropped onto a straw tatami mat, dull muffled thump, liquid sloshing inside, close-mic* |
+| | `Drop_Gasoline_Stone.wav` | *Half-full metal jerrycan dropped on a stone floor, sharp tinny clang, liquid sloshing inside, close-mic* |
+| 白木桩 WhiteWoodenStake | `Drop_WhiteWoodenStake_Wood.wav` | *Thick wooden stake dropped on old wooden floorboards, hollow wooden clatter with one small bounce, close-mic* |
+| | `Drop_WhiteWoodenStake_Tatami.wav` | *Thick wooden stake dropped onto a straw tatami mat, soft dull wooden thud, close-mic* |
+| | `Drop_WhiteWoodenStake_Stone.wav` | *Thick wooden stake dropped on a stone floor, hard bright wooden clack with one small bounce, close-mic* |
+| 生锈的锁链 RustyChain | `Drop_RustyChain_Wood.wav` | *Heavy rusty iron chain dropped in a heap on old wooden floorboards, loud rattling links settling, close-mic* |
+| | `Drop_RustyChain_Tatami.wav` | *Heavy rusty iron chain dropped in a heap onto a straw tatami mat, muffled jingling links settling, close-mic* |
+| | `Drop_RustyChain_Stone.wav` | *Heavy rusty iron chain dropped in a heap on a stone floor, harsh clanking links settling, close-mic* |
+| 日记 Diary | `Drop_Diary_Wood.wav` | *Old paper notebook dropped flat on wooden floorboards, soft paper slap, faint page flutter, close-mic* |
+| | `Drop_Diary_Tatami.wav` | *Old paper notebook dropped flat onto a straw tatami mat, very soft muffled pat, close-mic* |
+| | `Drop_Diary_Stone.wav` | *Old paper notebook dropped flat on a stone floor, crisp paper slap, faint page flutter, close-mic* |
+| 大门钥匙 GateKey | `Drop_GateKey_Wood.wav` | *Small old iron key with a wooden tag dropped on wooden floorboards, light metallic clink and a wooden tick, close-mic* |
+| | `Drop_GateKey_Tatami.wav` | *Small old iron key with a wooden tag dropped onto a straw tatami mat, tiny muffled tick, close-mic* |
+| | `Drop_GateKey_Stone.wav` | *Small old iron key with a wooden tag dropped on a stone floor, bright metallic clink and a wooden tick, close-mic* |
+| Mary 玩偶 MaryDoll | `Drop_MaryDoll_Wood.wav` | *Old porcelain doll with a stuffed cloth body dropped on wooden floorboards, soft cloth thump and a small hollow porcelain knock, nothing breaks, close-mic* |
+| | `Drop_MaryDoll_Tatami.wav` | *Old porcelain doll with a stuffed cloth body dropped onto a straw tatami mat, soft muffled thump, faint porcelain tap, close-mic* |
+| | `Drop_MaryDoll_Stone.wav` | *Old porcelain doll with a stuffed cloth body dropped on a stone floor, cloth thump and a sharp porcelain tick, nothing breaks, close-mic* |
+| 亡骸 Remains | `Drop_Remains_Wood.wav` | *Bundle of dry bones wrapped in cloth dropped on wooden floorboards, muffled thump, bones clattering inside the cloth, close-mic* |
+| | `Drop_Remains_Tatami.wav` | *Bundle of dry bones wrapped in cloth dropped onto a straw tatami mat, soft thump, faint bones knocking inside, close-mic* |
+| | `Drop_Remains_Stone.wav` | *Bundle of dry bones wrapped in cloth dropped on a stone floor, dull thump, dry bones clattering inside the cloth, close-mic* |
+| 断线钳 Pliers | `Drop_Pliers_Wood.wav` | *Large steel bolt cutter dropped on old wooden floorboards, heavy metal clank, jaws rattling, close-mic* |
+| | `Drop_Pliers_Tatami.wav` | *Large steel bolt cutter dropped onto a straw tatami mat, heavy muffled thud, small metal rattle, close-mic* |
+| | `Drop_Pliers_Stone.wav` | *Large steel bolt cutter dropped on a stone floor, loud heavy steel clang, jaws rattling, close-mic* |
+| 手电筒 Flashlight | `Drop_Flashlight_Wood.wav` | *Metal flashlight dropped on old wooden floorboards, hollow metal clunk, batteries rattling inside, close-mic* |
+| | `Drop_Flashlight_Tatami.wav` | *Metal flashlight dropped onto a straw tatami mat, soft muffled clunk, batteries rattling inside, close-mic* |
+| | `Drop_Flashlight_Stone.wav` | *Metal flashlight dropped on a stone floor, bright metal clank, batteries rattling inside, close-mic* |
+
+文件名里的物品名和程序的 `ItemKind` 一字不差（断线钳在程序里叫 `Pliers`）。4 种外观的日记共用 `Drop_Diary_*`。
+
+**验收：**文件名一字不差；第一帧就是落地；没有碎裂声；9 种物品闭着眼听得出来；每种物品的三条地面听得出区别；没有音乐和人声。
+
+**接入（给玩法那边）：**
+- 文件放进 `Assets/_Game/Resources/Foley/`，现在的代码还不会读取。
+- 物品落地时（`GroundItem` 生成时）在物品位置播一次：
+  - 地面类别用 `HouseFoley.SurfaceAt(位置)` 换算：Wood → `Wood`；Tatami、Earth → `Tatami`；Stone、Tile、Gravel → `Stone`；
+  - 文件 `Foley/Drop_<ItemKind>_<类别>`；
+  - 声源用 `HouseFoley.Source(物品, 音量)`，音高随机 0.95–1.05。
+- 中途加入的玩家看到已经躺在地上的物品时，不要播。
+- 美术之后会给物品加一个很短的落地动画（从手的高度落下、轻弹一下）。到时改成在动画碰地的那一刻播，接法写在美术 README 里。
+- 可选：把物品放回容器时，播同一物品的 `Wood` 那条，音量 0.6。
+- **【待定】**丢东西的声音算不算 V1.2 第 2.5 条的“动作声音”（给藏起来的女孩能量）。这是玩法规则，等设计者定。
+
+---
+
+## 8. 第二批：新物品的落地声和玩法声音（40 条，其中 2 条没生成，2026-11-28 加，需要另外接入代码）
+
+规则见 `HakoOnna_Originality_Rework.md`（符纸 2.1、尸骨路线 2.2、对讲机 7.4）。这一批由 Claude 直接在 ElevenLabs 里生成，每条 3–4 个候选，等设计者试听挑选。
+
+- 流程：<https://elevenlabs.io/app/flows/98SDHYN7eEiZLuhYsKHg>，节点的名字就是文件名（不带 `.wav`）。
+- 模型 `eleven_text_to_sound_v3`，Prompt Influence 0.5；名字以 `_Loop` 结尾的开了 Loop。
+- 导出格式和第 0 节一样：WAV、48 kHz、16-bit、单声道，开头静音 ≤ 10 ms，峰值不超过 −1 dBFS。
+
+### 8.1 落地声（19 条）
+
+要求和第 7 节一样。符纸很轻，三种地面听不出区别，只做一条，剪好后复制成 `Drop_Ofuda_Wood.wav`、`Drop_Ofuda_Tatami.wav`、`Drop_Ofuda_Stone.wav`。尸骨布包用第 7 节已经生成的 `Drop_Remains_*`。
+
+| 物品 | 文件名 | 时长 | 英文提示词 |
+|---|---|---|---|
+| 符纸 Ofuda | `Drop_Ofuda.wav` | 1.0 s | *Thin stiff paper slip dropped flat onto a floor, very soft papery tick and a brief flutter, close-mic* |
+| 木桶 Bucket | `Drop_Bucket_Wood.wav` | 1.5 s | *Empty old wooden bucket with an iron handle dropped on old wooden floorboards, hollow woody knock, handle rattling, one small bounce, close-mic* |
+| | `Drop_Bucket_Tatami.wav` | 1.5 s | *Empty old wooden bucket with an iron handle dropped onto a straw tatami mat, dull muffled woody thump, handle rattling, close-mic* |
+| | `Drop_Bucket_Stone.wav` | 1.5 s | *Empty old wooden bucket with an iron handle dropped on a stone floor, hard hollow woody clack, handle clanking, one small bounce, close-mic* |
+| 绳子 Rope | `Drop_Rope_Wood.wav` | 1.2 s | *Heavy coil of thick hemp rope dropped on old wooden floorboards, soft heavy fibrous thump, close-mic* |
+| | `Drop_Rope_Tatami.wav` | 1.2 s | *Heavy coil of thick hemp rope dropped onto a straw tatami mat, very soft muffled fibrous thud, close-mic* |
+| | `Drop_Rope_Stone.wav` | 1.2 s | *Heavy coil of thick hemp rope dropped on a stone floor, soft heavy fibrous slap, close-mic* |
+| 滑轮 Pulley | `Drop_Pulley_Wood.wav` | 1.5 s | *Old wooden pulley wheel in an iron frame with a hook dropped on old wooden floorboards, heavy wooden knock with an iron clank, close-mic* |
+| | `Drop_Pulley_Tatami.wav` | 1.5 s | *Old wooden pulley wheel in an iron frame with a hook dropped onto a straw tatami mat, heavy muffled thud, faint iron rattle, close-mic* |
+| | `Drop_Pulley_Stone.wav` | 1.5 s | *Old wooden pulley wheel in an iron frame with a hook dropped on a stone floor, hard wooden clack and a sharp iron clang, close-mic* |
+| 火柴 Matches | `Drop_Matches_Wood.wav` | 1.0 s | *Small cardboard box of wooden matches dropped on wooden floorboards, light tap, matchsticks rattling inside, close-mic* |
+| | `Drop_Matches_Tatami.wav` | 1.0 s | *Small cardboard box of wooden matches dropped onto a straw tatami mat, tiny muffled pat, matchsticks rattling inside, close-mic* |
+| | `Drop_Matches_Stone.wav` | 1.0 s | *Small cardboard box of wooden matches dropped on a stone floor, crisp light tap, matchsticks rattling inside, close-mic* |
+| 一抱柴 Firewood | `Drop_Firewood_Wood.wav` | 1.5 s | *Tied bundle of split firewood logs dropped on old wooden floorboards, heavy woody clatter of logs knocking together, close-mic* |
+| | `Drop_Firewood_Tatami.wav` | 1.5 s | *Tied bundle of split firewood logs dropped onto a straw tatami mat, heavy muffled thud, logs knocking together, close-mic* |
+| | `Drop_Firewood_Stone.wav` | 1.5 s | *Tied bundle of split firewood logs dropped on a stone floor, hard bright woody clatter of logs knocking together, close-mic* |
+| 对讲机 Radio | `Drop_Radio_Wood.wav` | 1.2 s | *Small plastic handheld walkie-talkie dropped on old wooden floorboards, hard plastic clack with one small bounce, close-mic* |
+| | `Drop_Radio_Tatami.wav` | 1.2 s | *Small plastic handheld walkie-talkie dropped onto a straw tatami mat, soft muffled plastic thump, close-mic* |
+| | `Drop_Radio_Stone.wav` | 1.2 s | *Small plastic handheld walkie-talkie dropped on a stone floor, sharp hard plastic clack with one small bounce, close-mic* |
+
+`ItemKind` 里这几种物品叫什么由玩法那边定；定了以后文件名里的物品名跟着改。
+
+### 8.2 符纸（6 条）
+
+| 用在哪 | 文件名 | 时长 | 英文提示词 |
+|---|---|---|---|
+| 把符纸贴到容器上 | `Ofuda_Stick.wav` | 1.0 s | *Paper talisman slapped flat onto a wooden chest with an open palm, sharp papery smack on hollow wood, close-mic* |
+| 贴错容器，或封锁到时第一张烧掉 | `Ofuda_Burn.wav` | 2.5 s | *Sheet of dry paper bursting into flame and burning up in two seconds, loud sudden fiery whoosh, fast crackle, ending in a short hiss, close-mic* |
+| 第一张贴对，她在箱子里尖叫 | `Seal_Scream.wav` | 4 s | *Little girl ghost shrieking in rage from inside a closed wooden chest, muffled piercing furious scream, raw and torn, long* |
+| 被封住的 20 秒里一直拍箱子（循环） | `Seal_Pound_Loop.wav` | 4 s | *Small fists pounding frantically on the inside of a closed wooden chest, rapid hollow wooden thumps, lid rattling, close-mic* |
+| 第二张贴上，封印完成 | `Seal_Finish.wav` | 3.5 s | *Little girl's furious scream from inside a wooden box rising to a peak then abruptly choked off, one deep hollow wooden thud, then silence* |
+| 猎杀中符纸贴到她身上，她被弹开（声音键 `hunt_knockback`） | `Hunt_Knockback.wav` | 2 s | *Little girl ghost's sharp pained shriek as she is flung backwards, with a searing sizzling hiss, short, close* |
+
+尖叫的音色要和第 4 节的 `HiderShriek.wav` 像同一个小女孩；挑的时候对着听。
+
+**2026-11-28：`Seal_Scream` 和 `Hunt_Knockback` 没生成。**ElevenLabs 拦下了这两条提示词（“may violate our Terms of Service”），节点是失败状态，没有换说法重试。设计者 2026-11-28 同意用已有的 `HiderShriek.wav` 加工，当天做好了（`Assets/_Art/Tools~/sfx_derive.py`，原文件不改）。设计者当天试听：`Hunt_Knockback` 第 2 版“可以用”；`Seal_Scream` 没提意见。两条还在下面的目录里，等 8.1–8.5 其余的挑好以后一起放进 `Assets/_Game/Resources/Foley/`：
+- `Assets/_Art/Import~/sfx_b2/derived/Seal_Scream.wav`，4.0 s：尖叫放慢、叠两段（第二段低一点），加低一个八度的一层，再过“关着的木箱”——低通约 2.3 kHz、箱体的短回声和 3 个共鸣。
+- `Assets/_Art/Import~/sfx_b2/derived/Hunt_Knockback.wav`，2.0 s，第 2 版：取尖叫开头约 1.4 秒，一下子升 7 个半音、之后一直停在高 3–4 个半音，带一点疼得发抖的颤；开头加一声贴符的脆响；补了 4 kHz 以上的高频；只加很少一点明亮的房间回声；灼烧的嘶嘶声用噪声合成，比尖叫低 6 dB，一直拖到结尾。第 1 版是音调往下滑、变闷变远，设计者 2026-11-28 听后说钝、沉重、没有身临其境的感觉，所以改成这样。
+- 两条都是 WAV 48 kHz 16-bit 单声道，开头没有静音，峰值在 −1 dBFS 以下；响度约 −19、−17.6 dBFS（RMS）。
+`Seal_Finish` 生成成功。
+
+### 8.3 井（5 条）
+
+| 用在哪 | 文件名 | 时长 | 英文提示词 |
+|---|---|---|---|
+| 把滑轮挂到井架上 | `Well_Install_Pulley.wav` | 1.8 s | *Heavy iron hook hung onto an iron bracket, metallic clank, then a short squeak of a wooden pulley wheel swinging, outdoors, close-mic* |
+| 把绳子穿过滑轮 | `Well_Install_Rope.wav` | 2 s | *Thick hemp rope pulled through a wooden pulley wheel, fibrous rasp and a few wooden squeaks, outdoors, close-mic* |
+| 把木桶系到绳子上 | `Well_Install_Bucket.wav` | 2 s | *Rope knotted onto the handle of a wooden bucket and pulled tight, rope creaking, one hollow wooden knock, close-mic* |
+| 打捞的 10 秒（循环） | `Well_Salvage_Loop.wav` | 10 s | *Hauling a heavy load up a deep stone well by hand, old wooden pulley squeaking rhythmically, hemp rope creaking under strain, faint water dripping far below* |
+| 捞上来 | `Well_HaulUp.wav` | 3.5 s | *Heavy waterlogged cloth bundle lifted out of well water, water pouring and dripping off it, then set down wet on a stone rim, close-mic* |
+
+### 8.4 焚烧（7 条）
+
+| 用在哪 | 文件名 | 时长 | 英文提示词 |
+|---|---|---|---|
+| 把尸骨放进炉里 | `Burn_PlaceRemains.wav` | 1.8 s | *Cloth bundle of dry bones dropped into an empty rusty steel oil drum, muffled thump with a hollow metallic boom, bones knocking, close-mic* |
+| 放柴 | `Burn_PlaceWood.wav` | 2 s | *Armful of split firewood dumped into a rusty steel oil drum, logs clattering against hollow metal, close-mic* |
+| 浇汽油 | `Burn_PourGasoline.wav` | 3.5 s | *Gasoline poured from a metal jerrycan onto firewood inside a steel drum, glugging and splashing liquid, close-mic* |
+| 划火柴 | `Burn_StrikeMatch.wav` | 1.5 s | *Wooden match struck on a matchbox, dry rasp then the flare of the flame catching, close-mic* |
+| 起火 | `Burn_Ignite.wav` | 2.5 s | *Gasoline-soaked wood igniting inside a steel oil drum, sudden deep whoomp of flame, then roaring fire* |
+| 烧 30 秒（循环） | `Burn_Loop.wav` | 10 s | *Fierce fire roaring inside a steel oil drum, loud crackling and popping wood, steady, close-mic* |
+| 烧完的收尾 | `Burn_End.wav` | 5 s | *Fire in a steel drum dying down to embers, crackles thinning out, hot metal ticking as it cools, a last soft hiss* |
+
+### 8.5 对讲机（3 条）
+
+| 用在哪 | 文件名 | 时长 | 英文提示词 |
+|---|---|---|---|
+| 按下通话键 | `Radio_PTT_Down.wav` | 0.6 s | *Walkie-talkie push-to-talk button pressed, plastic click and a very short burst of radio static* |
+| 松开通话键 | `Radio_PTT_Up.wav` | 0.8 s | *Walkie-talkie transmission ending, short squelch tail burst of static, then a plastic button click* |
+| 接收时垫在人声下面的底噪（循环） | `Radio_Static_Loop.wav` | 4 s | *Quiet steady walkie-talkie receiver static hiss, narrow band, faint crackle* |
+
+接收那头的人声另外要过一层对讲机的音色（窄频、轻微失真），那是代码里的滤波，不是录音。
+
+### 8.6 这一批没做的
+
+- 自救 QTE 按对、按错的提示音：等界面的风格定了一起做。
+- 扩展背包的包：种类还没定。
+- 井的线索被读到时的提示声：【待定】要不要有。

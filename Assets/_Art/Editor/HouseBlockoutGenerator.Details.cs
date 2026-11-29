@@ -70,6 +70,8 @@ namespace HakoOnna.Art.EditorTools
             // 第七轮（2026-11-26）：主庭园（縁側玻璃门外）的陈设（不加灯；实心的东西有挡块 Blocker_Garden7_*；GardenDressing.cs / GardenDressing2.cs）。
             // 也接在最后：前面的网格内容不跟着变
             BuildGardenDressing(garden);
+            // 2026-11-28：尸骨路线——井上能装的三件、后院的焚烧炉（RemainsRoute.cs）。也接在最后
+            BuildRemainsRoute(root);
             SaveDetailMeshes();
         }
 

@@ -187,7 +187,7 @@ namespace HakoOnna.Art.EditorTools
             }
         }
 
-        /// <summary>水井：厚口沿的石井圈（里面是黑的、水在下面）、盖了一半的木盖、井架、滑轮、绳子、搁在盖上的木桶（CC0）。</summary>
+        /// <summary>水井：厚口沿的石井圈（里面是黑的、水在下面）、盖了一半的木盖、井架、横梁下的铁钩。滑轮、绳子、木桶见 RemainsRoute.cs。</summary>
         static void WellStone(MeshBatch mb, Vector3 wb)
         {
             var up = Vector3.up;
@@ -207,26 +207,22 @@ namespace HakoOnna.Art.EditorTools
             foreach (float sx in new[] { -1f, 1f })
                 BevelBox(mb, D.Post, wb + new Vector3(sx * .7f, .95f, 0), new Vector3(.09f, 1.94f, .09f), .01f);
             BevelBox(mb, D.Post, wb + new Vector3(0, 1.88f, 0), new Vector3(1.62f, .09f, .09f), .01f);
-            // 滑轮：带槽的木轮 + 铁轴，绳子从槽里垂下来、另一头搭在盖上
-            var axle = wb + new Vector3(0, 1.68f, 0);
-            Lathe(mb, D.TrimMid, axle - Vector3.forward * .03f, Quaternion.Euler(90f, 0f, 0f), new[]
+            // 2026-11-28（尸骨路线）：滑轮、绳子、木桶不再是井上现成的，改成探索者找来一件件装上（RemainsRoute.cs 的 Well_Ido）。
+            // 这里只留横梁下面挂滑轮的铁钩。
+            var hook = wb + new Vector3(WellHookX, 1.835f, 0f);
+            mb.Box(D.Iron, hook + new Vector3(0f, -.004f, 0f), new Vector3(.05f, .008f, .07f));
+            mb.Cyl(D.Iron, hook + new Vector3(0f, -.045f, 0f), .005f, .005f, .04f, 6);
+            var ring = new List<Vector3>();
+            for (int i = 0; i < 10; i++)
             {
-                new Vector2(0f, 0f), new Vector2(.11f, 0f), new Vector2(.115f, .012f), new Vector2(.085f, .03f), new Vector2(.115f, .048f), new Vector2(.11f, .06f), new Vector2(0f, .06f),
-            }, 18);
-            mb.Cyl(D.Iron, axle - Vector3.forward * .06f, .012f, .012f, .12f, 6, true, Quaternion.Euler(90f, 0f, 0f));
-            foreach (float sz in new[] { -1f, 1f })
-                mb.Box(D.Iron, axle + new Vector3(0, .1f, sz * .045f), new Vector3(.02f, .22f, .006f));
-            var rope = new List<Vector3>();
-            for (int i = 0; i <= 6; i++) rope.Add(axle + new Vector3(.09f, -.02f - i * .15f, 0f) + Vector3.forward * (.006f * Mathf.Sin(i * 1.3f)));
-            Tube(mb, D.Straw, rope, .009f, 5);
-            var rope2 = new List<Vector3> { axle + new Vector3(-.09f, -.02f, 0f), axle + new Vector3(-.1f, -.5f, .01f), wb + new Vector3(-.22f, .83f, .12f), wb + new Vector3(-.3f, .775f, .2f) };
-            Tube(mb, D.Straw, rope2, .009f, 5);
-            if (ExternalModels.Has("wooden_bucket_01"))
-                mb.Model("wooden_bucket_01", ExternalModels.Place("wooden_bucket_01", null, wb + new Vector3(-.27f, .77f, .27f), Quaternion.Euler(0f, 35f, 0f),
-                    ExternalModels.ScaleToHeight("wooden_bucket_01", .26f)));
-            else
-                mb.Cyl(D.TrimMid, wb + new Vector3(-.25f, .765f, .25f), .13f, .15f, .22f, 10);
+                float a = Mathf.PI * 2f * i / 10f;
+                ring.Add(hook + new Vector3(Mathf.Cos(a) * .016f, -.06f + Mathf.Sin(a) * .016f, 0f));
+            }
+            Tube(mb, D.Iron, ring, .004f, 5, true);
         }
+
+        /// <summary>井架横梁下面挂滑轮的铁钩在井的本地 x 上偏多少：偏到没盖住的那半边，桶放下去不碰木盖。</summary>
+        internal const float WellHookX = .2f;
 
         /// <summary>蹲踞的手水钵：自然石凿出来的钵，口沿厚、里面凹下去盛着水。</summary>
         static void TsukubaiBasin(MeshBatch mb, Vector3 at)
