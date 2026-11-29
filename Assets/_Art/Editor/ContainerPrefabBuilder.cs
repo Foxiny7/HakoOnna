@@ -39,11 +39,13 @@ namespace HakoOnna.Art.EditorTools
     ///   破口挂在它下面不会被拉歪；名字、位置、开法都没变。</item>
     /// <item>金具一律叫 Fit_*：搬家求解、容器正面禁区、血字避让量容器尺寸时跳过它们（WorldBounds），
     ///   所以加金具不会让容器挪位置。</item>
-    /// <item>不加挂锁：容器看起来都要是能打开的。</item>
     /// <item>2026-11-20：長持的两道铁箍改成只贴前后两面的 Fit_Band，箱内不再有挡身体的实心板。</item>
+    /// <item>V1.4（2026-11-26）：每个容器有一组锁具（Visual/Lock，默认隐藏，ContainerVisual.SetLocked 显示），
+    ///   和 3 个摆放点（ItemAnchor + 它的子物体 ItemSlot_1 / ItemSlot_2）。见 ContainerPrefabBuilder.Locks.cs。
+    ///   以前这里写的是“不加挂锁”——V1.4 起 70–90% 的容器每局随机上锁，没上锁的照旧看不到锁。</item>
     /// </list>
     /// </summary>
-    public static class ContainerPrefabBuilder
+    public static partial class ContainerPrefabBuilder
     {
         public const string Dir = "Assets/_Art/Prefabs/Containers";
         public const string HatchPath = "Assets/_Art/Prefabs/SecretExit_Hatch.prefab";
@@ -95,7 +97,7 @@ namespace HakoOnna.Art.EditorTools
                 {
                     string path = PathFor(kind, Variants[v]);
                     var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                    if (!force && existing != null && !NeedsRebuild(existing, Sizes[kind])) continue;
+                    if (!force && existing != null && !NeedsRebuild(existing, kind)) continue;
                     if (D == null) D = DetailMats.Load();
                     var go = Build(kind, v, pal);
                     SaveUvMeshes(go, path);
@@ -118,11 +120,32 @@ namespace HakoOnna.Art.EditorTools
         /// 还是灰盒（Visual 下有 Shell 生成的 Back），并且碰撞体尺寸和 Sizes 不一致、或者还没有第三轮的金具组、
         /// 或者長持还是穿过箱内的旧铁条（Band_L）→ 需要重建。手动换过模型的预制体不动。
         /// </summary>
-        static bool NeedsRebuild(GameObject prefab, Vector3 size)
+        static bool NeedsRebuild(GameObject prefab, ContainerKind kind)
         {
+            var size = Sizes[kind];
             var visual = prefab.transform.Find("Visual");
             if (visual == null || visual.Find("Back") == null) return false;
             if (visual.Find(FittingsName) == null || visual.Find("Band_L") != null) return true;
+            if (visual.Find(LockName) == null) return true; // V1.4 的锁具和摆放点
+            var shackle = visual.Find(LockName + "/Padlock/Body/Shackle")?.GetComponentInChildren<MeshRenderer>(true);
+            if (shackle == null || shackle.sharedMaterial == null || shackle.sharedMaterial.name != "MD_IronWorn") return true; // 锁梁换了材质
+            Transform slot0 = null, slot2 = null;
+            foreach (var t in prefab.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == "ItemSlot_0") slot0 = t;
+                else if (t.name == "ItemSlot_2") slot2 = t;
+            }
+            if (slot0 == null) return true; // 0 号以前就是 ItemAnchor 本身，现在是它的子物体（每局单独错开）
+            if (slot2 == null || Mathf.Abs(slot2.localPosition.x - SlotSpacing(kind)) > 1e-4f) return true; // 摆放点间距改了
+            var cvp = visual.GetComponent<ContainerVisual>();
+            if (cvp != null)
+            {
+                var area = cvp.ItemArea;
+                var want = SlotArea(kind);
+                if (Mathf.Abs(area.xMin - want.xMin) > 1e-5f || Mathf.Abs(area.yMin - want.yMin) > 1e-5f ||
+                    Mathf.Abs(area.width - want.width) > 1e-5f || Mathf.Abs(area.height - want.height) > 1e-5f) return true; // 摆东西的范围改了
+            }
+
             var col = visual.Find("Collision")?.GetComponent<BoxCollider>();
             return col != null && (col.size - size).sqrMagnitude > 1e-6f;
         }
@@ -139,6 +162,13 @@ namespace HakoOnna.Art.EditorTools
             foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true))
             {
                 var m = mf.sharedMesh;
+                // V1.4 的锁具：MeshBatch 合好的网格，原样存进去
+                if (m != null && m.name.StartsWith(LockMeshPrefix) && !AssetDatabase.Contains(m))
+                {
+                    if (!created) { AssetDatabase.CreateAsset(m, meshPath); created = true; }
+                    else AssetDatabase.AddObjectToAsset(m, meshPath);
+                    continue;
+                }
                 if (m == null || m.name != "Cube" || !AssetDatabase.GetAssetPath(m).Contains("unity default resources")) continue;
                 var mr = mf.GetComponent<MeshRenderer>();
                 if (mr == null) continue;
@@ -290,10 +320,11 @@ namespace HakoOnna.Art.EditorTools
             col.size = new Vector3(w, h, d);
 
             ArtKit.Empty(root.transform, "InteractPoint", new Vector3(0f, 0f, d / 2f + 0.6f));
-            ArtKit.Empty(itemParent, "ItemAnchor", itemPos);
+            var slots = ItemSlots(ArtKit.Empty(itemParent, "ItemAnchor", itemPos), kind, cv);
             ArtKit.Empty(root.transform, "GrabAnchor", grabPos);
 
             cv.ConfigureParts(parts.ToArray());
+            BuildLock(visual, cv, kind, w, h, d, slots);
             return root;
         }
 

@@ -42,7 +42,8 @@ namespace HakoOnna.Art.EditorTools
             public bool raw; // 机位已是新坐标（场景里现找的，比如血字特写）
             public string closeDoor; // 拍这张时先把这扇门关上（Doors 下的名字），拍完再打开
             public bool openGate;    // 第六轮：拍这张时把大门两扇门板往里打开，拍完关回去
-            public Shot(string n, Mode m, Vector3 p, Vector3 l, float f = 70f) { name = n; mode = m; pos = p; look = l; fov = f; raw = false; closeDoor = null; openGate = false; }
+            public System.Action prepare, restore; // V1.4：拍这张之前 / 之后（上锁、开锁动画的某一帧、打开容器、显示标记）
+            public Shot(string n, Mode m, Vector3 p, Vector3 l, float f = 70f) { name = n; mode = m; pos = p; look = l; fov = f; raw = false; closeDoor = null; openGate = false; prepare = null; restore = null; }
         }
 
         static bool IsMood(Mode m) => m == Mode.Mood || m == Mode.MoodX || m == Mode.OutX;
@@ -448,9 +449,14 @@ namespace HakoOnna.Art.EditorTools
                             if (dv.name == s.closeDoor) { closed = dv; dv.SetOpenImmediate(false); }
                     var gate = s.openGate ? OpenGate() : null;
                     if (fixedGrain) Random.InitState(6024);
-                    try { Render(cam, s.name, w, h, onPixels); }
+                    try
+                    {
+                        s.prepare?.Invoke();
+                        Render(cam, s.name, w, h, onPixels);
+                    }
                     finally
                     {
+                        s.restore?.Invoke();
                         if (closed != null) closed.SetOpenImmediate(closed.StartsOpen);
                         if (gate != null)
                             foreach (var (t, p, r) in gate) { t.localPosition = p; t.localRotation = r; }

@@ -17,6 +17,7 @@ namespace HakoOnna.Art
     ///   · 准星打到的碰撞体用 DoorVisual.FromCollider(hit.collider) 判断是不是门；
     ///   · 关门前可以用 WorldClosedVolume 检查门口有没有人（这个组件不检查）。
     /// 锁着的门（縁側朝院子的玻璃拉门）：IsOpen 不起作用，交互时调用 Rattle() 晃一下。
+    /// V1.4：运行时用 SetLocked(bool) 上锁 / 开锁（上锁的房间、主庭园的玻璃拉门）。
     /// 场景是生成的，不要在场景里给门加组件；联网逻辑请在运行时挂（和容器一样）。
     /// </summary>
     [ExecuteAlways]
@@ -96,6 +97,23 @@ namespace HakoOnna.Art
             isOpen = open && !locked;
             amount = isOpen ? 1f : 0f;
             Apply(amount, 0f);
+        }
+
+        /// <summary>
+        /// 运行时改锁的状态（V1.4：納戸 / 便所 / 風呂朝廊下的门、主庭园那两组玻璃拉门，名字见美术 README）。
+        /// 上锁：门立刻关上（开着就直接到位，不播动画、不触发 Closed）并锁住，之后设 IsOpen 不起作用，只能 Rattle()。
+        /// 开锁：只解除锁定，门还是关着，之后和别的门一样开关。中途加入的客户端同样调用这个，再 SetOpenImmediate。
+        /// </summary>
+        public void SetLocked(bool value)
+        {
+            EnsureStarted();
+            locked = value;
+            if (!value) return;
+            isOpen = false;
+            amount = 0f;
+            rattleAge = -1f;
+            if (!Application.isPlaying) editorPreview = 0f;
+            Apply(0f, 0f);
         }
 
         /// <summary>晃一下（锁着的门被拉的时候；没锁的门也能用，例如猎杀时的效果）。</summary>

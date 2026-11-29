@@ -153,6 +153,7 @@ namespace HakoOnna.Art.EditorTools
             AtmosphereBuilder.Build(lighting);
             BuildDust(lighting);
             BuildLandmarkLights(lighting);
+            CheckItemSlots(containers); // V1.4：摆放点每局按东西的大小随机摆（程序调 ShuffleItemSlots）；这里查各种组合都不重叠，并改奥の間箪笥的范围
 
             ArtKit.EnsureFolder("Assets/_Art/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);

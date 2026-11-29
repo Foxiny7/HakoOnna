@@ -15,7 +15,7 @@ namespace HakoOnna.Art.EditorTools
         public Material Tatami, TatamiSeam, Heri, FloorWood, KuraFloor, Ceiling, CeilingDark, Tataki, BathTile;
         public Material Post, BeamDark, TrimMid, TrimLight, Lacquer, Wainscot, WainscotDark, RanmaDark, Fusuma;
         public Material Kawara, RidgeTile, Soffit, Siding, PlasterWhite, Namako, Stone, Ground, Gravel, Bark;
-        public Material Pine, Shrub, Bamboo, BambooLeaf, Leaf, Gold, GoldLeaf, Brass, Iron, Mirror, Glass, LampGlass;
+        public Material Pine, Shrub, Bamboo, BambooLeaf, Leaf, Gold, GoldLeaf, Brass, Iron, IronWorn, Mirror, Glass, LampGlass;
         public Material CeramicWhite, CeramicBlue, CeramicBrown, ClothWhite, ClothRed, ClothIndigo, ClothPurple;
         public Material PaperLamp, Paper, Ink, Candle, Flame, Portrait, Ash, Straw, PlasticRed, Black, Water;
         public Material WindowGlass; // 透明（玻璃拉门）
@@ -116,6 +116,8 @@ namespace HakoOnna.Art.EditorTools
             d.GoldLeaf = Mat("MD_GoldLeaf", null, null, C(.70f, .54f, .25f), .35f, one, .8f);
             d.Brass = Mat("MD_Brass", null, null, C(.52f, .40f, .20f), .5f, one, 1f);
             d.Iron = Mat("MD_Iron", null, null, C(.06f, .06f, .06f), .3f, one, .8f);
+            // V1.4：挂锁的锁梁（磨亮的旧铁）。和锁鼻、搭扣（MD_Iron）一样黑的话，手电下锁梁和锁鼻糊成一团，看不出挂锁的 U 形
+            d.IronWorn = Mat("MD_IronWorn", null, null, C(.26f, .25f, .24f), .4f, one, .75f);
             d.Mirror = Mat("MD_MirrorOld", null, null, C(.35f, .36f, .36f), .95f, one, 1f);
             d.Glass = Mat("MD_GlassDark", null, null, C(.05f, .06f, .07f), .95f, one, .3f);
             d.LampGlass = Mat("MD_LampGlass", null, null, C(.82f, .80f, .74f), .8f, one);
