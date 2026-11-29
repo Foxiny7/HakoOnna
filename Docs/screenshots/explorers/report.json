@@ -1,0 +1,8 @@
+{
+  "Daisuke": {"eyes_m": 1.6089, "human": true, "bones": 68},
+  "Miho": {"eyes_m": 1.5468, "human": true, "bones": 68},
+  "Kenta": {"eyes_m": 1.6133, "human": true, "bones": 68},
+  "Yuka": {"eyes_m": 1.5583, "human": true, "bones": 68},
+  "Naoki": {"eyes_m": 1.6021, "human": true, "bones": 68},
+  "note": "eyes_m = 静止姿势两眼的高度；bones = 预制体里不带网格的节点数"
+}

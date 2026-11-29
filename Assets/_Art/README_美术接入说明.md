@@ -451,6 +451,66 @@ House_Blockout
 - 对藏有箱女的容器使用错误弱点道具而死亡时，也播同样的演出（2026-11-19 确认）：没有读条，容器是关着的，由演出自己把门或盖猛地打开，所以同样不要设置 `IsOpen`。
 - 猎杀中被处决的演出：待定。
 
+### 探索者模型（2026-11-28，模型和动作已进 Unity，还没接进游戏）
+
+用户 2026-11-28 确认了五个人的外观并让导出。制作过程见 `Docs/HakoOnna_Explorer_ImagePrompts.md` 4.3 节。
+
+**美术交付的东西**
+- 预制体 `Assets/_Art/Resources/Explorers/Explorer_<名字>.prefab`，名字是 `ExplorerVisual.Names`：`Daisuke`、`Miho`、`Kenta`、`Yuka`、`Naoki`（顺序和美术设定 6.1 一样）。
+- 根节点上的 `ExplorerVisual`（`Assets/_Art/Scripts/ExplorerVisual.cs`）和 Humanoid 的 `Animator`（有 Avatar，控制器是 `Assets/_Art/Animations/Explorers/Explorer.controller`，剔除模式 Always Animate）。
+- 预制体里的网格：`Body`（整个人，2.1–2.3 万三角面）、`Arms`（只有上臂到指尖，第一人称用，平时不画）、`Watch`（大輔、直樹）/ `Scrunchie`（由香）、`Glasses`（直樹）。
+- 脚底在预制体原点，脸朝 +Z，所有节点缩放 1。两眼的高度：静止姿势男 1.60–1.61 m、女 1.55–1.56 m；播站立动作时两脚分开一些，低约 7 cm（男 1.53–1.54 m，女 1.48–1.49 m）；蹲着约 0.95–1.0 m。
+- 检查图：`Docs/screenshots/explorers`（`Hako → Art → 探索者：检查截图` 重拍）。
+- **动作**（2026-11-28）：11 个 `.anim` 在 `Assets/_Art/Animations/Explorers`（约 4 MB），来源是 Quaternius 的 Universal Animation Library 1、2 免费版（CC0，见那个目录的 `README_来源.md`）。用户 2026-11-28 定：**只留游戏里必要的动作**，所以是 站 / 走 / 慢跑、蹲、蹲着走、腾空，外加 5 个可以单独播的动作（`ExplorerAction`）；坐、说话、挨打、倒地等没有放进来。预览：`Docs/screenshots/explorers/anim_preview.gif` 和 `sheet_anim_actions.jpg`。这 11 个动作用户 2026-11-28 已确认（可以定），**可以按下面的步骤接入**。
+- 免费版只有向前的走、跑、蹲走：横移时模型把身体转向移动方向、头和上身转回来看前方；后退时倒放向前的动作。这些都在 `ExplorerVisual` 里做了，程序只要给速度。
+
+**接口**
+```csharp
+var v = ExplorerVisual.Spawn("Daisuke", playerRoot);   // 挂在 playerRoot 下，位置 0、不旋转
+v.SetFirstPerson(true);                                // 本地玩家：只画 Arms 和手腕上的东西；Body、眼镜只投影子
+v.SetFirstPerson(true, keepShadow: false);             // 同上，连影子也不要
+v.Animate(velocity, crouched, grounded, lookPitch);    // Update 里每帧调：走、跑、蹲、腾空、抬头低头
+v.PlayAction(ExplorerAction.ChestOpen);                // 播一个动作；循环的和倒地的用 v.StopAction() 结束
+v.PlaceHand(left, wrist, rotation, elbowHint);         // LateUpdate 里每帧调：把一只手摆到世界坐标的位置
+v.Eyes; v.Head; v.LeftHand; v.RightHand; v.Animator; v.Body; v.Arms;
+```
+- `PlaceHand`：`wrist` 是 Hand 骨头（手腕往上约 3 cm）的世界位置；`rotation` 是手的世界朝向，+Z 沿手指、+Y 是手背；`elbowHint` 是肘往哪边弯的世界方向。够不到时手臂伸直指向目标。不调它的那只手就垂在身体旁边，第一人称里看不到。
+- `ExplorerVisual.CameraHeight` = 1.58，第一人称镜头的高度。
+- `Animate`：`velocity` 是这个人现在的移动速度（世界坐标，米/秒，只看水平部分）；`crouched`、`grounded` 就是游戏里的蹲和落地；`lookPitch` 是抬头的角度（度，**抬头为正**；Unity 镜头的俯仰角是低头为正，要取负）。“前”是父节点（玩家根节点）的 +Z。程序不要直接改 `Animator` 的参数。
+- 蹲：游戏蹲下时把玩家根节点的 Y 缩放成 0.667，模型自己有蹲的动作，所以 `ExplorerVisual` 每帧在 `LateUpdate` 里把父节点的缩放抵消掉。程序不用管，也不要再给模型设缩放。
+- `ExplorerAction`：`Interact`（伸手碰一下，2.0 s）、`PickUp`（从桌面拿起，0.8 s）、`KneelWork`（跪下摆弄再站起，5.2 s）、`ChestOpen`（弯腰掀箱盖，1.4 s），这四个播完自己回到站 / 走；`Radio`（对讲机，一只手举到耳边）是循环，要 `StopAction()` 才结束。播动作期间 `Animate` 照常调，只是走跑蹲不显示。动作包里还有倒地、挨打、说话等，以后规则需要时美术再加（加一个约一分钟）。
+
+**接入步骤（给 ChatGPT；现在的 `Explorer.prefab` 是一个胶囊 `Body` 加镜头下面两根胶囊手臂 `Arms/LeftArm`、`Arms/RightArm`）**
+
+1. `NetworkPlayer` 加一个同步的角色编号（0–4，对应 `ExplorerVisual.Names`）。谁用哪个角色是规则，【待定】（界面提案里是每人自己选、不能重复）；接入时先按加入的顺序给 0、1、2、3、4。
+2. 生成玩家后：`visual = ExplorerVisual.Spawn(ExplorerVisual.Names[编号], transform); visual.SetFirstPerson(IsOwner);`，再把胶囊 `Body` 的 `MeshRenderer` 关掉。`CharacterController` 和 `Body` 节点本身留着（`NetworkHider` 等代码按名字找它）。
+3. 镜头高度：`GameConfig` 的 `EyeHeight` 1.45 → 1.58（2026-11-18 就定了）。蹲下的 0.95 不动。
+4. 镜头下面的两根胶囊手臂：把它们的 `MeshRenderer` 关掉，节点留着当目标点用。
+5. 本地玩家的手，在 `LateUpdate` 里（`UpdateEquipmentPose` 之后）：
+   - 左手拿手电时：`visual.PlaceHand(true, lampModel.position + rot * new Vector3(-.02f, -.06f, -.12f), rot * Quaternion.LookRotation(new Vector3(.1f, .25f, 1f), new Vector3(-.8f, .6f, 0f)), rot * new Vector3(-1f, -1f, -.5f));`，`rot` 是镜头的旋转。**这几个数是起点，美术没有对着手电筒模型调过**，进游戏后看着手和手电对不对得上再改。
+   - 右手：现在 `rightArm` 伸向把手、物品的那些时刻，用 `visual.PlaceHand(false, rightArm.position, rightArm.rotation, rot * new Vector3(1f, -1f, -.5f))`；`rightArm` 的朝向如果不是“+Z 沿手指、+Y 手背”，要先转一下。
+   - 检查图里两只手抬在镜头前的摆法（`ExplorerSetup.ArmsForward`）：手腕在镜头的 `(±.17, -.20, .42)`，可以当空手时的参考。
+6. 动作，每个玩家（本地的和别人的）都在 `Update` 里调一次：`visual.Animate(velocity, IsCrouched, grounded, -镜头俯仰角);`
+   - `velocity`：服务器和本地玩家用 `CharacterController.velocity`；别的客户端上没有的话，用这一帧和上一帧的位置差除以时间。
+   - `grounded`：`controller.isGrounded`；别的客户端上没有同步的话先一直传 `true`（看不到跳的姿势，别的都正常）。
+   - 镜头俯仰角要别的客户端也知道才看得到抬头低头；没有同步的话先传 0。
+   - 本地玩家也要调：第一人称只画手臂，但身体的影子会跟着走和蹲。
+   - 手电那只手同样用 `PlaceHand`（用同步过来的 `lampAngles`），在 `LateUpdate` 里；`ExplorerVisual` 自己的 `LateUpdate` 排在前面（执行顺序 -100），不会把手冲掉。
+   - 哪个时刻播哪个 `ExplorerAction` 是【待定】（规则，用户还没定）。美术的建议：搜索箱、长持这类掀盖的容器用 `ChestOpen`，柜门和抽屉用 `Interact`，地上的东西用 `KneelWork`，捡桌面上的物品用 `PickUp`，用对讲机时 `Radio`。
+7. 镜头的近裁剪面不要大于 0.05 m，不然抬到镜头前的手会被切掉。
+8. 开着 `keepShadow` 时，本地玩家自己的影子会落在第一人称的手臂上（光从背后来的时候），这是对的；觉得碍眼就传 `false`。
+
+**动作和游戏数值对不上的地方（美术不改游戏数值，等用户定）**
+- 游戏里“走”是 3 m/s，真人这个速度是慢跑。动作库里走路本来是 0.95 m/s、慢跑 5.2 m/s，控制器按速度混合，所以别人看到的“走”是小跑的样子，“跑”（5 m/s）是正常慢跑。游戏最快 5 m/s，用不到包里的冲刺（8 m/s），没有放。
+- 游戏里蹲着走是 1.5 m/s，蹲走的动作本来只有 0.73 m/s：已经把动作加速到 1.6 倍，脚仍然有一点滑。
+- 跳：包里的腾空姿势两臂平举，太夸张，现在只用了 35%（`ExplorerVisual.AirPose`）；没有起跳和落地的专门动作。
+
+**现在不做**：开容器时手和门 / 盖对上（现在的动作只是大概的样子）；被抓住拖走、挣扎（QTE）的动作，包里没有；旁观者看到受害者被拖进容器；死去的探索者版本（美术设定 6.3，以后用这五个模型改）。
+
+**重新生成**：`Hako → Art → 探索者：动作和控制器`（`Editor/ExplorerAnimSetup.cs`；命令行 `-executeMethod HakoOnna.Art.EditorTools.ExplorerAnimSetup.BuildAndCheck -explorerAnimOut <目录>`）。需要动作库的压缩包解在 `Assets/_Art/Import~/r9_animations`（不进仓库，164 MB）；工程里的 `.anim` 是独立文件，不重新生成就不需要它。
+
+**性能**：每人一张 4096 的身体贴图（导入设置里可以降到 2048，在 `ExplorerSetup.Textures`）；五个人同屏约 11 万三角面。
+
 ### 箱女转移：房间图、房间机位、3D 地图（2026-11-22）
 对应 `Docs/HakoOnna_DevPlan_V1.3_Iterations.md` 模块 T。三样东西都在 `House_Blockout/Gameplay` 下，每次重新生成都会重做；程序只读，不要改它们的数据。
 

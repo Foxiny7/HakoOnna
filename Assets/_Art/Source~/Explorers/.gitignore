@@ -1,0 +1,5 @@
+# 中间文件和检查用的渲染图：都能由 Tools~/explorer_*.py 重新生成，不进仓库
+review/
+textures/
+Explorers_Fit.blend
+Explorers_Hands.blend

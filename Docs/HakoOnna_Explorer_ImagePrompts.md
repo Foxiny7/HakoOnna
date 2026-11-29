@@ -218,17 +218,59 @@ Style: FILM.
 
 | 用什么 | Tripo 设置 | 用途 |
 |---|---|---|
-| 0-1 ~ 0-5 生成并检查过的四张视图 | 多视角转模型，四张都放，面数 ≤ 20k，Quad remesh，导出 FBX，**勾选 Auto Rig** | 正式的游戏模型 |
+| 0-1 ~ 0-5 生成并检查过的四张视图 | 多视角转模型，四张都放，面数 ≤ 20k，Quad remesh，**做 Auto Rig** | 正式的游戏模型 |
 | L | 不交给 Tripo | 只用来检查五个人在黑暗里分不分得开 |
 
 - Tripo 多视角最多放四张：正面必填，左、背面、右至少再放一张。Tripo 自己生成的四张一般不用自己摆位置；走备用办法时，正面放正面位，背面放背面位。
+- **导出**（2026-11-26 定）：格式选 **GLB**，纹理分辨率 4K，**打开“导出骨骼”**，大小不填，文件名填人名（`Daisuke` / `Miho` / `Kenta` / `Yuka` / `Naoki`）。放进 `Assets/_Art/Source~/Explorers/`，这个文件夹 Unity 不会导入。GLB 一个文件就带着模型、骨骼和贴图；进 Unity 的 FBX 由 Blender 导出。
 
 ### 4.3 之后在 Blender 里做
 
+- 检查：`Assets/_Art/Tools~/explorer_inspect.py`（Blender 无界面运行）统计面数、骨骼、贴图，渲正面 / 两侧 / 背面、脸和手；`explorer_sheets.py` 拼成检查图，都在 `Source~/Explorers/review/`。
+- Tripo 导出的 GLB（2026-11-26 第一批）：全身约 1 m 高；全是三角面；只有一张 4K 颜色贴图；骨骼 62–65 根，名字是 `Hips`、`Spine`、`Chest`、`UpperChest`、`Neck`、`Head`、`Left_Eye`、`Left_Shoulder`、`Left_UpperArm`、`Left_LowerArm`、`Left_Hand`、手指、`Left_UpperLeg`、`Left_LowerLeg`、`Left_Foot`、`Left_Toes` 这一套（右边同名）。带骨骼的文件里还多一个 2 m 大、没绑定的 `Icosphere`，导入后删掉。
 - 缩放（Unity 1 单位 = 1 米）：大輔、健太、直樹约 **1.72 m**；美穂、由香约 **1.66 m**。
 - 五个人要换到同一套骨骼上（Tripo 自动绑出来的骨骼各不相同）。箱人的 8 个折叠姿势和第三人称拉人动画都做在这套骨骼上。
-- 补上图里特意没画的东西（见第 0 节）：直樹的眼镜、健太的袖口、由香的杂志。
-- 第一人称手臂：只显示模型的手臂部分。袖子和手是玩家自己看得最多的地方，袖子的条纹、扣子、抓绒质感、手表和手绳要在贴图上补细。
+- **统一骨骼**（2026-11-26 做好，当天确认）：`Assets/_Art/Tools~/explorer_rig.py`，Blender 无界面运行 `fit` 模式，再用 `explorer_sheets.py <review> fit` 拼检查图。
+  - 共用骨骼 `Explorer_Skeleton`：五个人的 Tripo 骨骼按“脚踝到眼睛”的长度对齐后取平均，再左右对称；66 根，名字沿用 Tripo 的（Unity Humanoid 认得）。
+  - 身体用各自的 Tripo 权重挪到共用骨骼上：每根骨骼转到共用骨骼的方向，沿骨骼拉伸到共用的长度；头不变形，只平移到眼睛对齐。
+  - 结果：男生眼睛 1.60–1.61 m，最高点 1.73–1.74 m（含帽子、兜帽）；女生用同一套骨骼 ×0.965，眼睛 1.55–1.56 m，美穂最高点 1.67 m，由香的马尾到 1.74 m。和第一人称镜头 1.58 m 最多差 3.3 cm。
+  - 体型变化最大的是由香（腿 −9%，躯干 +16%），其次是健太（躯干 −9%，腿 +5%），其他人在 ±6% 以内；脸和发型不变。
+  - 文件：`Source~/Explorers/Explorers_Fit.blend`（每人一个 `<名字>_Rig`，共用同一份骨骼数据；女生的缩放在物体上，导出 FBX 时应用）；检查图 `review/fit_compare.jpg`、`review/fit_crouch.jpg`；数据 `review/fit_report.json`。
+- **手（2026-11-28 换成 MakeHuman 的手，当天确认）**：`Assets/_Art/Tools~/explorer_hands.py build <MakeHuman 文件夹> Explorers_Fit.blend Explorers_Hands.blend <review> <textures>`；`explorer_hands.py beauty <blend> <review> final` 出第一人称和近景渲染（Cycles，三盏灯）；检查图 `explorer_sheets.py <review> hands` → `review/details_hands.jpg`，数据 `review/hands_report.json`。
+  - 经过：Tripo 的手形状不行（没有指甲、指尖是平的、手指粘连）；先试了 Blender Studio 的雕刻基础模型加程序上色（脚本里还留着这条路，第一个参数给 .blend 就走它），用户看了说“不像真的手”，改用 MakeHuman。
+  - 来源：MakeHuman（素材 CC0，见 `LICENSE.ASSETS.md`），放在 `Assets/_Art/Import~/r8_makehuman`（约 10 MB，不提交）：`base.obj`（基础网格，手上有建模的指甲）、`default.mhskel`（骨骼，带每个手指关节的位置）、`default_weights.mhw`（配套蒙皮权重）来自 GitHub `makehumancommunity/makehuman`；两张皮肤照片贴图 `young_lightskinned_male_diffuse3.png`、`young_lightskinned_female_diffuse3.png` 取自官方素材包 `makehuman_system_assets_cc0.zip`（只取了这两个文件）。
+  - 网格：基础网格的左手加 9 cm 小臂，每只 3416 三角面；右手是镜像。男手加粗 6%，女手收细 5%。
+  - 骨骼和蒙皮：手指关节直接用 MakeHuman 骨骼里的位置，权重用它自带的（掌骨并进 Hand，小臂两段并进 LowerArm）。握拳测试自然。
+  - 位置：手腕中心放在小臂骨骼的延长线上，手自己的轴线和小臂同向（之前按中指指根对位，偏离小臂中线约 1 cm，像“插进去的”）。
+  - 默认姿势：静止姿势是自然放松（四指收拢、从食指到小指越来越弯，拇指靠向食指），烘进了网格和骨骼的静止状态。
+  - 贴图：MakeHuman 的皮肤是全身共用一张 2048 图，手只占约 400 像素；裁出手的部分放大到 1024、做了锐化，再按每个人原来的肤色调色，存成 `textures/Hands_<名字>_Color.png`（Alpha 是光滑度）。法线贴图 `Hands_Male_Normal.png` / `Hands_Female_Normal.png` 是从照片的明暗算出来的细纹，强度 1.0。近看偏软，没有毛孔级细节。
+  - 袖口：原来手的皮肤按贴图颜色删掉；袖口开口做了里面（袖口边向里翻，沿袖筒往上 3 cm 再收到小臂上）。小臂只在会穿出袖子的地方往里收。
+  - 饰品：美穂右手的编绳在外侧用一个平面切断，绳子和下面的旧手腕保留。大輔、直樹的手表和由香左腕的发圈（Tripo 生成的太糊）连同下面的旧皮肤整个删掉，重做的见下面“手腕饰品”。
+  - 左袖口（2026-11-28）：大輔、直樹、由香的左袖口往上收了 1.2 / 2.9 / 1.5 cm（袖子最后 11 cm 均匀压短，像被推上去），给手表和发圈腾出位置；右袖口不动。露出来的小臂皮肤颜色取手腕一圈的肤色顺着手臂延伸。
+  - 已知的不足：手的贴图分辨率有限。
+  - 面数：每人多约 5000 三角面，五个人现在是 2.1–2.3 万。
+- **细节**（2026-11-26 做好，2026-11-28 确认）：`Assets/_Art/Tools~/explorer_details.py`，读 `Explorers_Hands.blend`，写 `Source~/Explorers/Explorers.blend`（以后导出 FBX 用这一份），再用 `explorer_sheets.py <review> details` 拼检查图 `review/details_*.jpg`，数据 `review/details_report.json`。
+  - 脸部平滑（五个人）：只沿法线移动，贴图不滑动；眼睛、眉毛、嘴一起平滑，头发不动；平均移动 0.8–0.9 mm，最多 2.5 mm。贴图上原有的斑点没动。
+  - 直樹的圆框眼镜：单独的物体 `Naoki_Glasses`（暗金色细金属框 + 半透明镜片两个材质，1848 三角面），全部挂在 Head 骨骼上。本地玩家隐藏头的时候要一起隐藏。
+  - 健太的罗纹袖口：并进身体网格（+2560 三角面），包在新手外面，从原来罗纹的接缝开始，手背多盖 4.4 cm（到指根的一半），小指一侧 3.2 cm，手心 1.5 cm，拇指一侧 1 cm（拇指露在外面）。罗纹贴图取自原来的袖口，权重取自袖口下面的手臂。
+  - 由香的怪谈杂志：卷起来的 A5 杂志（长 21 cm，半径 2.4 cm），插在右后裤袋，露出 13 cm，向后倾 20°；并进身体网格（连口袋补片 +1476 三角面），用第二个材质 `M_Explorer_Yuka_Magazine`。口袋布做成一块鼓起来的补片盖住杂志下半截。口袋以上跟 Hips 骨骼，口袋里面跟牛仔裤的权重（蹲下时不会从裤子里戳出来）。
+  - 杂志贴图 `Source~/Explorers/textures/Yuka_Magazine.png` 由 `Tools~/explorer_magazine.py` 生成：虚构的 1998 年月刊《幽冥通信》，没有真实刊名和品牌。字用 Windows 自带的游ゴシック字体画成图片（字体文件不进项目）；发售前建议换成开放授权的字体（比如 Noto Sans JP）重新生成一次。
+- **手腕饰品**（2026-11-28 重做，当天确认）：`Assets/_Art/Tools~/explorer_wrist.py`，由 `explorer_details.py` 调用，结果在 `Explorers.blend` 里。先生成了三张参考图（`Source~/Explorers/refs/ref_*.jpg`），照着建模；对照图 `explorer_wrist.py -- Explorers.blend <review> final` 加 `explorer_sheets.py <review> wrist` → `review/details_wrist.jpg`。
+  - 大輔的电子表 `Daisuke_Watch`（2692 三角面）：黑色树脂方壳 30 × 33 × 9 mm，凸起的表圈，液晶屏显示 21:47（七段数字是画出来的贴图），四个钢按钮，带横纹的树脂表带 22 → 17 mm，钢表扣和表带环。
+  - 直樹的指针表 `Naoki_Watch`（2404 三角面）：圆形钢壳直径 31 mm，米白表盘加黑色刻度，三根指针是实体，表冠朝手的方向，四个表耳；棕色皮表带 16 → 14 mm，两边米色缝线，钢表扣，两个皮表带环。
+  - 由香的备用发圈 `Yuka_Scrunchie`（3744 三角面）：黑色布发圈，粗约 21 mm，褶子是建出来的，细皱纹在法线贴图里；贴着皮肤的一侧压平，不会穿进手腕。美术设定写的是发圈，不是珠串。
+  - 三样都是单独的蒙皮物体（各一个材质），挂在各自的骨架下。手表整块跟 `Left_LowerArm`（硬的，不变形）；发圈用手腕皮肤的权重。位置在手腕最细的地方，表壳底面贴着手腕背面，表带沿手腕截面的外轮廓绕一圈。
+  - 贴图在 `Source~/Explorers/textures`，都是 1024：`Watch_Daisuke_Color.png`、`Watch_Naoki_Color.png`（表盘、表带、纯色块排在一张图上）和各自的 `_Mask.png`（R 金属度，A 光滑度，对应 URP Lit 的金属贴图）；`Scrunchie_Yuka_Color.png`（1024 × 512，Alpha 光滑度）和 `Scrunchie_Yuka_Normal.png`。
+  - 尺寸比真表小约一成：MakeHuman 的手腕偏细（宽约 49 mm），按真实尺寸会显得太大。
+  - 本地玩家的第一人称手臂要一起显示这三样。
+- **导出到 Unity**（2026-11-28，用户确认外观后做）：`Assets/_Art/Tools~/explorer_export.py -- Explorers.blend <Models/Characters/Explorers> <Textures/Characters/Explorers>`，再在 Unity 里跑 `Hako → Art → 探索者：材质和预制体`（`Editor/ExplorerSetup.cs`；命令行 `-executeMethod HakoOnna.Art.EditorTools.ExplorerSetup.SetupAndCheck`）。
+  - 每人一个 FBX（1.2–1.6 MB）：`Armature`（66 根骨头）、`Body`、`Arms`（只有上臂到指尖，7.8–11k 三角面，第一人称用）、有的人还有 `Watch` / `Scrunchie` / `Glasses`。女生的 0.965 缩放已经烘进骨骼和网格，所有节点缩放都是 1。每个顶点最多 4 根骨头。
+  - 朝向：导出前绕竖轴转 180°，进 Unity 后脸朝 +Z、左手在 −X，脚底在原点。
+  - 贴图 19 张（约 24 MB）：身体用 Tripo 原来的 4096 JPEG，字节原样写出；其余是 1024 的 PNG。
+  - Unity 里：Humanoid（Avatar 由模型自己生成，五个都有效；没映射的只有可选的眼睛和下巴），16 个 URP Lit 材质，预制体 `Resources/Explorers/Explorer_<名字>`，根节点上是 `ExplorerVisual`。检查图在 `Docs/screenshots/explorers`。
+  - **动作**（2026-11-28，用户让去找 CC0 动作包并批准下载）：Quaternius 的 Universal Animation Library 1、2 免费版（CC0，itch.io）。`Editor/ExplorerAnimSetup.cs` 把包里的 Unity FBX 临时按 Humanoid 导入，把 11 个动作另存成独立的 `.anim`（`Assets/_Art/Animations/Explorers`，约 4 MB），建控制器 `Explorer.controller`（站 / 走 / 慢跑按速度混合、蹲、腾空，和 5 个单独的动作：伸手、拿起、跪下摆弄、掀箱盖、对讲机；用户 2026-11-28 定只留游戏里必要的，坐、说话、挨打、倒地等没有放），由 `ExplorerVisual.Animate` / `PlayAction` 驱动。免费版只有向前的动作：横移靠转身加转头，后退靠倒放。预览 `Docs/screenshots/explorers/anim_preview.gif`、`sheet_anim_actions.jpg`。用户 2026-11-28 看过并确认这 11 个动作（可以定）。
+- 第一人称手臂：只显示模型的手臂部分。袖子和手是玩家自己看得最多的地方，袖子的条纹、扣子、抓绒质感和美穂的手绳要在贴图上补细。
+  - 手已经换成精细的（见上面“精细的手”）。袖子贴图还没补细。
 - 箱人版以后用这五个模型改（美术设定文档 6.3），不另外出图。
 
 ---
