@@ -4,7 +4,7 @@
 key	zh	en	note
 
 # ---- 名字（文档 4.1）----
-ghost.name	水野郁子	Mizuno Ikuko	她的名字（2026-12-01 起界面直接写真名）。英文姓在前
+ghost.name	郁子	Ikuko	她的简称，像贞子那样（用户 2026-12-01 定）。全名水野郁子 / Mizuno Ikuko 见文档 4.1
 explorer.Daisuke	大辅	Daisuke	五个人只写名，按 ExplorerVisual.Names 的顺序；全名在文档 4.1
 explorer.Miho	美穗	Miho
 explorer.Kenta	健太	Kenta
@@ -71,10 +71,10 @@ session.disconnected	已断开	Disconnected
 session.transportFailed	网络错误。请确认 {0} 端口没有被另一个本机服务器占用。	Transport failed. Check that another local server is not using port {0}.	{0} = 端口
 session.serverStopped	服务器已停止	Server stopped
 session.reject.solo	正在进行单人动画测试，无法加入。	Solo animation test.	服务器拒绝加入的原因：服务器发 key，客户端按自己的语言显示
-session.reject.hiderTaken	水野郁子已有人扮演。	Mizuno Ikuko is already taken.	同上
+session.reject.hiderTaken	郁子已有人扮演。	Ikuko is already taken.	同上
 session.reject.full	五个出生点已全部占用。	All five spawn points are occupied.	同上
 session.explorersVisible	可见的探索者：{0}	Explorers visible: {0}
-session.hiderHelp	水野郁子  |  瞄准 + E：转移   Tab：地图	Mizuno Ikuko  |  Aim + E: transfer   Tab: map
+session.hiderHelp	郁子  |  瞄准 + E：转移   Tab：地图	Ikuko  |  Aim + E: transfer   Tab: map
 session.spectatorHelp	观战  |  ← → / 鼠标左右键：切换队友   鼠标：转动视角   Esc：菜单	Spectating  |  ← → / mouse buttons: switch   Mouse: look   Esc: menu
 session.explorerHelp	WASD 移动 | Shift 奔跑 | 空格 跳跃 | {0} 地图 | Esc 菜单	WASD move | Shift run | Space jump | {0} map | Esc menu	{0} = 地图键
 session.itemHelp	1–9 / 滚轮：切换手持物品   |   T：手电筒   |   G：丢弃	1–9 / Wheel: Equip   |   T: Flashlight   |   G: Drop
@@ -82,8 +82,8 @@ session.captureMouse	锁定鼠标	Capture mouse
 session.occupiedTest	藏身箱测试   |   瞄准抽屉，按住 E	Occupied box test   |   Aim at the drawer and hold E
 session.replayOccupied	重播开箱	Replay occupied opening
 session.disconnect	断开	Disconnect
-session.playHider	扮演水野郁子	Play as Mizuno Ikuko
-session.chooseHider	创建主机或加入时扮演水野郁子	Choose Mizuno Ikuko for Host / Join
+session.playHider	扮演郁子	Play as Ikuko
+session.chooseHider	创建主机或加入时扮演郁子	Choose Ikuko for Host / Join
 session.testOccupied	藏身箱测试（单人）	Test occupied container (solo)
 session.host	在本机创建主机	Host on this PC
 session.join	加入 127.0.0.1	Join 127.0.0.1
@@ -175,7 +175,7 @@ lobby.unready	取消准备	Cancel Ready
 lobby.leave	离开房间	Leave Room
 lobby.blocked.unseated	还有玩家未选座位	Someone hasn't picked a seat
 lobby.blocked.notReady	还有玩家未准备	Someone isn't ready
-lobby.blocked.noGhost	尚无人扮演水野郁子	Nobody is playing Mizuno Ikuko yet
+lobby.blocked.noGhost	尚无人扮演郁子	Nobody is playing Ikuko yet
 lobby.blocked.fewExplorers	至少需要 {0} 名探索者	At least {0} explorers are needed	{0} = 最少人数（【占位】3）
 lobby.canStart	全员就绪，可以开始	Everyone is ready. You can start.
 lobby.pickSeat	请选择座位	Pick a seat
@@ -191,7 +191,7 @@ lobby.card.Miho	吉田美穗（20）	Miho Yoshida (20)
 lobby.card.Kenta	小野健太（19）	Kenta Ono (19)
 lobby.card.Yuka	藤井由香（20）	Yuka Fujii (20)
 lobby.card.Naoki	石川直树（22）	Naoki Ishikawa (22)
-lobby.card.ghost	水野郁子	Mizuno Ikuko
+lobby.card.ghost	郁子	Ikuko
 lobby.bio.Daisuke	研究会会长，这次探险的发起人。喜欢发号施令，嘴上逞强，心里其实也害怕。	The club president, who organised this trip. Bossy and stubborn, but scared too.
 lobby.bio.Miho	研究会里最认真的成员，一心想拍到真正的心灵照片。寡言，好奇心强。	The club's most serious member, set on getting a real spirit photo. Quiet and very curious.
 lobby.bio.Kenta	被大辅硬拉来的新成员。胆子最小，一路上都想回去。	The new member Daisuke dragged along. The most easily scared, and wanting to go home the whole way.
