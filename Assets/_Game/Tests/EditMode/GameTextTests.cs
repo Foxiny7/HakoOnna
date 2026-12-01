@@ -96,7 +96,7 @@ namespace HakoOnna.Tests
             // The prefixes the table uses (Docs/HakoOnna_Localization.md §7); menu. to dialog. are the menus the UI session
             // is building. A new prefix goes in here too, or a key misspelt under it goes unnoticed.
             var literal = new Regex("\"((?:ghost|explorer|item|room|landmark|session|hud|safe|map|hider|spectator" +
-                "|menu|lobby|settings|pause|credits|dialog)\\.[^\"\\s]*[^.\"\\s])\"");
+                "|menu|lobby|settings|pause|credits|dialog|intro)\\.[^\"\\s]*[^.\"\\s])\"");
             var missing = new List<string>();
             int named = 0;
             foreach (var folder in new[] { "Assets/_Game", "Assets/_Art/Scripts" })
