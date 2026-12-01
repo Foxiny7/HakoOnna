@@ -53,6 +53,7 @@ namespace HakoOnna.Multiplayer
             if (IsOwner && !Application.isBatchMode)
             {
                 playerCamera.gameObject.AddComponent<HouseAmbience>().Begin(session.Foley);
+                playerCamera.gameObject.AddComponent<FieldOfViewSetting>();
                 Cursor.lockState = CursorLockMode.Locked;
                 Cursor.visible = false;
             }
@@ -83,10 +84,17 @@ namespace HakoOnna.Multiplayer
             move = Vector2.zero;
             sprint = false;
             var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+            // An Esc the open menu used (GameMenu) is not the pawn's.
+            bool escape = keyboard?.escapeKey.wasPressedThisFrame == true && !GameMenu.TakesEscape;
+            if (escape)
             {
-                Cursor.lockState = CursorLockMode.None;
-                Cursor.visible = true;
+                // A search closes below and takes the mouse back; otherwise the pause menu opens.
+                if (requested >= 0)
+                {
+                    Cursor.lockState = CursorLockMode.None;
+                    Cursor.visible = true;
+                }
+                else GameMenu.Pause();
             }
             UpdateSearchInput(keyboard);
             if (requested >= 0 || Cursor.lockState != CursorLockMode.Locked || !Application.isFocused)
@@ -102,7 +110,7 @@ namespace HakoOnna.Multiplayer
             }
             if (Mouse.current != null)
             {
-                var delta = Mouse.current.delta.ReadValue() * config.MouseSensitivity;
+                var delta = GameSettings.Look(Mouse.current.delta.ReadValue(), config);
                 yaw = Mathf.Repeat(yaw + delta.x, 360f);
                 pitch = Mathf.Clamp(pitch - delta.y, -85f, 85f);
             }

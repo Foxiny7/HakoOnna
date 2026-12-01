@@ -1,0 +1,6 @@
+{
+  "name": "HakoOnna.Localization.Editor",
+  "rootNamespace": "HakoOnna.Localization.EditorTools",
+  "references": ["HakoOnna.Localization"],
+  "includePlatforms": ["Editor"]
+}

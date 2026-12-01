@@ -170,7 +170,7 @@
 
 ## 第六轮：院墙外的风景、夜空（2026-11-24）
 
-- **用户定的**：设定 A“山坡上的废村”，推荐项全部照做：雾不变、不放探索者的车、路灯只是摆设（不亮）。设定见美术圣经 3.5。用户看了第二批截图后定稿（2026-11-24）。
+- **用户定的**：设定 A“山坡上的废村”，推荐项全部照做：雾不变、不放探索者的车（2026-11-26 用户改了：车停在门外、对局里也在；2026-11-30 加上了，见下面“门外的车”）、路灯只是摆设（不亮）。设定见美术圣经 3.5。用户看了第二批截图后定稿（2026-11-24）。
 - **只是视觉，玩法没动**：全在 `Dressing/Outskirts` 下（9 个网格），没有碰撞体、不投影、没有灯、没有脚本。大门、`EscapeZone_Gate`、`Ground_Garden`、`Gameplay` 和 HEAD 比对过：位置、碰撞体都一样；整个场景还是 7 盏灯、760 个碰撞体。容器 45 个：0 变动。EditMode 测试 88/88 通过。**程序不用接任何东西。**
 - **代码**：
   - `HouseBlockoutGenerator.Outskirts.cs`：院外地面（北坡、东西两边、8 层梯田和尽头的陡坡）、U 形沟和沟盖、旧柏油村道和路肩、梯田的芒草和灌木、电线杆、电线、剪断的进户线。
@@ -419,6 +419,7 @@ House_Blockout
 │   ├─ HouseMapProxy (HouseMapProxy)            3D 地图用的简化房子，默认关着；藏起来的女孩和探索者共用（探索者视图 2026-11-26）
 │   └─ KeySpawns/<房间 id|Forecourt|BackYard|MainGarden>/KeySpawn_<组>_NN   V1.4 钥匙点，都在台面上（2026-11-26）
 ├─ Props
+├─ Dressing/Outskirts/Outskirts_Car (CarVisual)   门外的车，车灯默认关着（2026-11-30，见下面“门外的车”）
 ├─ Doors              所有能开关的门（DoorVisual），程序在运行时挂逻辑
 │   ├─ Door_<房间A>_<房间B>/{Leaf_0..n, Rail}   推拉门，默认开着；室外一侧写 Outside
 │   ├─ GlassDoor_<房间>_<序号>/{Leaf_0..n}      縁側朝院子的玻璃拉门，锁着（V1.4 有两组以后能用室外钥匙开，见 V1.4 一节）
@@ -1435,6 +1436,61 @@ inc.ResetAll();                                // 回到空炉子
 2. 打捞读条走一遍、中途松手一遍：桶和绳子跟着动，布包只在提上来的那一段出现。
 3. 焚烧炉四步依次出现，点着后后院被照亮，烧完火灭。
 4. 探索者走不进铁桶；从勝手口沿飞石走到井边不被挡。
+
+### 门外的车（2026-11-30，菜单会话；主菜单和大厅已接，对局不用接）
+用户 2026-11-26 定的：车是场景的一部分，停在门外，对局里也在；只是布景，不能互动、没有碰撞体（美术设定 3.5）。2026-11-30 用的是 Grab3D 的 CC0 模型“1990s Station Wagon”，来源和处理见 `Textures/External/README_来源.md` 最后一节。
+
+- 场景：`Dressing/Outskirts/Outskirts_Car`，预制体 `Prefabs/Car_Wagon.prefab`（`Model` 下是车身、玻璃、轮子；`Beam_L` / `Beam_R` 两盏聚光灯）。停在大门东边村道的北半边，车头朝西对着大门（`CarSetup.FromGate` = 从 `Gate_Main` 量 (5.1, 0, −2.0)，朝向 −100°【建议】）。
+- 没有碰撞体、不投影、不标 static。19,859 个三角形，3 个渲染器、7 个子网格。
+- 车灯默认关着（场景里、对局里都是）。主菜单和大厅里由 `MenuStage` 打开（两盏车灯照着门前的五个人），开局时关掉；这部分已经接好，程序不用管。
+- 亮灯就是换车身上两个灯的材质槽：`Car_HeadLamp_On` / `Car_TailLamp_On` = 自发光贴图 `Textures/Car/Car_Body_Emission.png` × HDR 颜色。贴图是 `car_build.py` 按原贴图上灯罩的颜色算出来的，只有灯罩发光（里面的投射灯一起亮，两角的示宽灯琥珀色），边不会一齿一齿的。两盏聚光灯在 ±0.505 m（灯罩中心往前 14 cm），亮度 30，只有左边那盏（靠镜头）投软阴影。
+- 场景生成器（`BuildOutskirts`）最后也会放这辆车；`Prefabs/Car_Wagon.prefab` 还没建就跳过。只改车的位置或材质时不用重新生成场景：跑菜单 `Hako/Art/门外的车：材质、预制体，放进场景`（命令行 `-executeMethod HakoOnna.Art.EditorTools.CarSetup.SetupAndPlace`），它会删掉旧的 `Outskirts_Car` 再放一辆，并且存场景。只换贴图、材质、预制体时跑 `-executeMethod HakoOnna.Art.EditorTools.CarSetup.Setup`，不动场景。材质打了版本标签（现在是 `car2`），在 Unity 里手调过的不会被覆盖；要按脚本重建就改 `CarSetup.Rev`。
+
+```csharp
+using HakoOnna.Art;
+
+var car = CarVisual.Find();      // 场景里那辆车；没有返回 null
+car.SetLights(true);              // 前大灯、尾灯亮，两盏车灯（聚光灯）往前照
+car.SetLights(false);             // 全灭（默认）
+bool on = car.LightsOn;
+foreach (var beam in car.Beams) { }   // 两盏车灯（Light），要调亮度可以直接改
+```
+
+**以后做开场动画时（UI 提案第 4 节，还没做）：** 车灯亮着开场，大门砰地关上时 `SetLights(false)`，对局里一直黑着【建议】（UI 提案 8.3 第 2 问，还没问用户）。车灯是两盏聚光灯（一盏带软阴影），对局里不要开着（灯光名额）。
+
+### 菜单里的五个人：姿势、手电筒、相机（2026-11-30，菜单会话；主菜单和大厅已接，对局不用接）
+用户 2026-11-30 嫌门外的五个人“站姿太统一、聚在一起、待机像格斗游戏”，看了方案答“都按推荐”：每人一个不同的姿势和小动作，散开站。只在主菜单和大厅里用，对局的控制器 `Explorer.controller` 和对局的代码都没动。谁站在哪、做什么见 UI 提案 10.7。
+
+- 控制器 `Resources/Menu/Explorer_Menu.controller`（常量在 `Scripts/ExplorerMenuPoses.cs`）：一层、开 IK Pass，每个动作一个状态，没有参数和过渡，菜单的程序直接 `Animator.Play`。
+  - 菜单 `Hako/Art/探索者：菜单里的姿势`，命令行 `-executeMethod HakoOnna.Art.EditorTools.ExplorerAnimSetup.BuildMenu`（`Editor/ExplorerAnimSetup.Menu.cs`）。
+  - 动作和对局的一样从 Quaternius UAL 1、2（CC0）里另存，放在 `Animations/Explorers/Menu/ExplorerMenu_*.anim`：
+
+    | 状态 | 动作 | 谁 |
+    |---|---|---|
+    | `Menu_Lantern` | UAL2 `Idle_Lantern_Loop`（右手往前举着灯） | 大辅（手上换成手电筒） |
+    | `Menu_Talk` | UAL1 `Idle_Talking_Loop` | 由香 |
+    | `Menu_No` | UAL2 `Idle_No_Loop`（摇头） | 健太 |
+    | `Menu_FoldArms` | UAL2 `Idle_FoldArms_Loop` | 直树（往后靠在车头上） |
+    | `Menu_Kneel` | 对局的 `Explorer_KneelWork`（UAL1 `Fixing_Kneeling`），停在 0.40–0.60 这段来回放。这段身子往前弯，最深 45°（两个包里的跪姿、蹲姿都这样），菜单的程序每帧把背摆到往前倾 12°（相机举到眼前时 4°）、头另外转到看的东西上，手按手腕弯得到的程度握相机（`MenuActor`） | 美穗（手上换成相机） |
+- 道具（`Editor/FilmCameraSetup.cs`，菜单 `Hako/Art/菜单道具：相机和手电筒`，命令行 `-executeMethod HakoOnna.Art.EditorTools.FilmCameraSetup.Setup`）：
+  - `Resources/Menu/Camera_Film.prefab`：美穗的胶片相机，机顶一个小闪光灯（`FilmCameraVisual`）。来源和处理见 `Textures/External/README_来源.md` 最后一节。
+  - `Resources/Menu/Flashlight.prefab`：大辅的手电筒，和游戏里的一样大，握法照搬 `NetworkPlayer.Explorer` 的、换到右手。`Beam` 是一盏窄聚光灯（30°、亮度 22、不投影），在门上照出一个圈。
+  - 材质在 `Materials/Menu`，版本标签 `cam1`；都不投影。
+- 程序那边已经接好（`Assets/_Game/Multiplayer/Menu/MenuActor.cs`、`MenuStage.cs`）。没有菜单的控制器时，五个人退回对局的站姿，菜单照常能用。
+
+```csharp
+using HakoOnna.Art;
+
+var film = FilmCameraVisual.Spawn(parent);   // 生成一台相机挂在 parent 下；没有预制体时返回 null
+film.Flash();                                 // 闪一下：窗口亮 0.07 秒，灯在 0.14 秒里暗下去
+bool lit = film.Flashing;
+// 本地坐标 +Z 是镜头、+Y 朝上、+X 是拿相机的人的右手边，原点在机身中间
+Transform eye = film.Eyepiece, left = film.LeftGrip, right = film.RightGrip, lens = film.Lens;
+
+var poses = ExplorerMenuPoses.Load();         // 菜单的控制器；没建过时是 null
+animator.runtimeAnimatorController = poses;
+animator.Play(ExplorerMenuPoses.Talk, 0, Random.value);
+```
 
 ### 保险箱（金庫）的模型（2026-11-23）
 对应 V1.3 第 9.1 节。`Gameplay/Safe_Kinko`（居間北墙）现在是一只绿漆铸铁保险箱，代码在 `Editor/HouseBlockoutGenerator.Safe.cs`。

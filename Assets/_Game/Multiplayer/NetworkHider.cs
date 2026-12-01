@@ -38,6 +38,7 @@ namespace HakoOnna.Multiplayer
             if (Application.isBatchMode) return;
             view.gameObject.SetActive(true);
             view.gameObject.AddComponent<HouseAmbience>().Begin(session.Foley);
+            view.gameObject.AddComponent<FieldOfViewSetting>();
             body.gameObject.SetActive(true);
             sight = new GhostSight(view.GetComponent<Camera>(), body, session);
             MoveView(-1, Current);

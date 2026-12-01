@@ -138,6 +138,7 @@ menu.titleTop	怪谈研究会的	怪谈研究会的	标题只有中文（原创�
 menu.titleMain	最终探险	最终探险	标题第二行，大字
 menu.host	开始游戏	Start Game	自己开房间
 menu.join	加入房间	Join Room
+menu.solo	单人测试	Solo Test	只在编辑器和开发版显示：一个人直接开局，扮演大辅，没有郁子（LocalSession.StartSolo）
 menu.settings	设置	Settings
 menu.credits	制作人员	Credits
 menu.quit	退出游戏	Quit Game

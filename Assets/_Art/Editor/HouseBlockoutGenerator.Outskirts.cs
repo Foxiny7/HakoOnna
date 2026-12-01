@@ -12,8 +12,10 @@ namespace HakoOnna.Art.EditorTools
     /// <item>西：竹林从墙外探进来；再往西一座塌了屋角的邻家空屋，屋脊从墙头露出来。</item>
     /// <item>东：一棵没人摘的柿子树斜过墙头（柿子压暗，不和仏壇的红抢）、一间铁皮顶的旧仓房、一条田间小路。</item>
     /// <item>大门东边一根水泥电线杆：路灯只有灯具、从来不亮；拉到房子的那根进户线断了，挂在墙头上（所以没电）。</item>
+    /// <item>2026-11-30：电线杆东边的路上停着探索者们开来的车（Outskirts_Car，CarSetup / CarVisual）。
+    ///   两盏车灯只在主菜单和大厅里亮（MenuStage），场景里和对局里关着【建议】。</item>
     /// </list>
-    /// 只是视觉：没有碰撞体；全部不投影（月光的影子不进院子，院子里的明暗不变）；不加灯。
+    /// 只是视觉：没有碰撞体；全部不投影（月光的影子不进院子，院子里的明暗不变）；不加灯（车灯除外，平时关着）。
     /// Ground_Garden 碰撞体不动（它本来就伸出墙外：南北 5.5 m、东西 11.8 m）；大门外 5.58 m 内的沟盖、路面、路肩都在 y = 0，和它齐平。
     /// 雾里（探索者）7.5 m 以外都是雾色，院外主要是天空前面的黑剪影；GhostSight 关雾以后看得清，所以近处、中景都要经得起看。
     /// 随机数单独一条。
@@ -90,6 +92,9 @@ namespace HakoOnna.Art.EditorTools
                 if (outProbe != null) Object.DestroyImmediate(outProbe);
                 outProbe = null;
             }
+            // 2026-11-30：探索者们开来的车，停在大门东边的路上，车灯灭着（CarSetup；预制体还没建就跳过）
+            var gate = GameObject.Find("Gate_Main");
+            if (gate != null) CarSetup.Place(parent, gate.transform.position);
             long tris = 0;
             int subs = 0;
             var per = new System.Text.StringBuilder();

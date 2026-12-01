@@ -1,3 +1,4 @@
+using HakoOnna.Localization;
 using HakoOnna.Rules;
 using Unity.Netcode;
 using UnityEngine;
@@ -23,7 +24,7 @@ namespace HakoOnna.Multiplayer
         private bool deep;
         private double serverStart;
         private float duration;
-        private string feedback = "";
+        private string feedback = "";   // a GameText key ("" = nothing to say)
         private bool Observing => requested >= 0 && openBox.Value == requested;
         private int PlayerId => checked((int)OwnerClientId);
 
@@ -162,7 +163,7 @@ namespace HakoOnna.Multiplayer
             if (seconds == 0)
             {
                 LeaveInspection();
-                feedback = "Unavailable. Release and try again.";
+                feedback = "hud.unavailable";
             }
         }
 
@@ -334,8 +335,10 @@ namespace HakoOnna.Multiplayer
 
         private void OnGUI()
         {
-            if (!IsSpawned || !IsOwner || Application.isBatchMode)
+            // Under the pause menu (GameMenu) the HUD goes: drawn with OnGUI it would land on top of the menu.
+            if (!IsSpawned || !IsOwner || Application.isBatchMode || GameMenu.Open)
                 return;
+            UiText.Begin();
             DrawHotbar();
             var meter = new Rect(18, Screen.height - 48, 136, 12);
             GUI.color = new Color(.15f,.15f,.15f);
@@ -344,7 +347,7 @@ namespace HakoOnna.Multiplayer
             GUI.color = exhausted.Value ? new Color(.94f,.43f,.20f) : new Color(.46f,.80f,.65f);
             GUI.DrawTexture(meter, Texture2D.whiteTexture);
             GUI.color = Color.white;
-            GUI.Label(new Rect(18, Screen.height - 74, 160, 24), exhausted.Value ? "Exhausted" : "Stamina");
+            GUI.Label(new Rect(18, Screen.height - 74, 160, 24), GameText.Get(exhausted.Value ? "hud.exhausted" : "hud.stamina"));
             if (Observing)
             {
                 if (boxItem.Value >= 0 && itemAnchor)
@@ -352,42 +355,42 @@ namespace HakoOnna.Multiplayer
                     var point = playerCamera.WorldToScreenPoint(itemAnchor.position);
                     if (point.z > 0 && GUI.Button(new Rect(Mathf.Clamp(point.x - 55, 0, Screen.width - 110),
                         Mathf.Clamp(Screen.height - point.y - 12, 0, Screen.height - 85), 110, 26),
-                        ((ItemKind)boxItem.Value).ToString()))
+                        UiText.Item((ItemKind)boxItem.Value)))
                         ExchangeRpc(requested, true);
                 }
                 GUI.Box(new Rect(Screen.width / 2 - 135, Screen.height - 106, 270, 24),
-                    boxItem.Value < 0 ? "Empty container  |  G: Store" : "F: Take  /  Click item");
-                if (GUI.Button(new Rect(Screen.width / 2 - 55, Screen.height - 79, 110, 24), "Close [E]"))
+                    GameText.Get(boxItem.Value < 0 ? "hud.emptyContainer" : "hud.takeOrClick"));
+                if (GUI.Button(new Rect(Screen.width / 2 - 55, Screen.height - 79, 110, 24), GameText.Get("hud.close")))
                     CloseInspection();
                 return;
             }
-            GUI.Label(new Rect(Screen.width / 2 - 4, Screen.height / 2 - 10, 20, 24), "+");
+            UiText.Crosshair();
             if (aimedGround && requested < 0)
             {
                 bool full = true;
                 foreach (var item in slots)
                     if (item < 0) { full = false; break; }
                 GUI.Box(new Rect(Screen.width / 2 - 110, Screen.height / 2 + 18, 220, 24),
-                    full ? "Inventory full" : "E  |  Take " + aimedGround.Kind.Value);
+                    full ? GameText.Get("hud.inventoryFull") : GameText.Get("hud.take", UiText.Item(aimedGround.Kind.Value)));
                 return;
             }
             if (aimedDoor >= 0 && requested < 0)
             {
                 var door = session.Doors[aimedDoor];
                 GUI.Box(new Rect(Screen.width / 2 - 65, Screen.height / 2 + 18, 130, 24),
-                    door.Locked ? "E  |  Try door" : door.IsOpen ? "E  |  Close door" : "E  |  Open door");
+                    GameText.Get(door.Locked ? "hud.tryDoor" : door.IsOpen ? "hud.closeDoor" : "hud.openDoor"));
                 return;
             }
             if (aimed < 0 && requested < 0)
                 return;
-            string prompt = "Hold E to search | Hold R for deep search";
-            if (requested >= 0 && duration == 0) prompt = "Moving into position...";
+            string prompt = GameText.Get("hud.searchHint");
+            if (requested >= 0 && duration == 0) prompt = GameText.Get("hud.moving");
             if (feedback.Length > 0)
-                prompt = feedback;
+                prompt = GameText.Get(feedback);
             else if (requested >= 0 && duration > 0)
             {
                 var progress = Mathf.Clamp01((float)(NetworkManager.ServerTime.Time - serverStart) / duration);
-                prompt = $"Searching {progress:P0}";
+                prompt = GameText.Get("hud.searching", Mathf.RoundToInt(progress * 100));
                 GUI.HorizontalSlider(new Rect(Screen.width / 2 - 90, Screen.height / 2 + 45, 180, 16), progress, 0, 1);
             }
             GUI.Box(new Rect(Screen.width / 2 - 155, Screen.height / 2 + 18, 310, 24), prompt);

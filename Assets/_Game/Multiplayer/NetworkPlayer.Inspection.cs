@@ -223,7 +223,7 @@ namespace HakoOnna.Multiplayer
             float left = (Screen.width - width * MatchRules.InventorySize) / 2;
             for (int i = 0; i < slots.Count; i++)
             {
-                var name = slots[i] < 0 ? "—" : ((ItemKind)slots[i]).ToString();
+                var name = slots[i] < 0 ? "—" : UiText.Item((ItemKind)slots[i]);
                 var color = GUI.backgroundColor;
                 if (i == selected.Value) GUI.backgroundColor = Color.yellow;
                 GUI.Box(new Rect(left + i * width, Screen.height - 48, width - 2, 43), (i + 1) + "\n" + name);

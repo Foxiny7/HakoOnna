@@ -4,9 +4,11 @@
     "HakoOnna.Config",
     "HakoOnna.RulesCore",
     "HakoOnna.Art",
+    "HakoOnna.Localization",
     "Unity.Netcode.Runtime",
     "Unity.Networking.Transport",
     "Unity.InputSystem",
+    "Unity.RenderPipelines.Core.Runtime",
     "Unity.RenderPipelines.Universal.Runtime"
   ]
 }

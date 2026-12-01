@@ -1,0 +1,550 @@
+/* The menus (GameMenu, Docs/HakoOnna_UI_Proposal.md 3 and 5.4): written by hand on a dark film still. Serif
+   Chinese in a warm paper white, the chosen line circled or underlined by a red pen (PenMark, drawn in code), and
+   the camcorder's orange date in the corner. Sizes are for 1920 × 1080; the panel scales them to the screen. */
+
+/* ---- Everything ---- */
+
+.hako-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-font: url("/Assets/_Art/UI/Fonts/NotoSerifSC-Regular.otf");
+    -unity-font-definition: initial;
+    color: rgb(232, 225, 210);
+    font-size: 28px;
+}
+
+.hako-root Label {
+    color: rgb(232, 225, 210);
+    padding: 0;
+    margin: 0;
+}
+
+.hako-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* The dark band behind a menu on the left (its texture is made in code). */
+.hako-shade {
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+/* Over the game (pause, settings in a match) and under a notice. */
+.hako-dim {
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+.hako-dim--black {
+    background-color: rgb(0, 0, 0);
+}
+
+.hako-page {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.hako-pen {
+    position: absolute;
+}
+
+/* ---- The camcorder's date and the version ---- */
+
+/* Top left, as on the camcorders of the time (UI proposal 3.2). */
+.hako-root .hako-date {
+    position: absolute;
+    left: 140px;
+    top: 44px;
+    -unity-font: url("/Assets/_Art/UI/Fonts/ShareTechMono-Regular.ttf");
+    -unity-font-definition: initial;
+    font-size: 40px;
+    letter-spacing: 2px;
+    color: rgb(255, 150, 40);
+    text-shadow: 0 0 8px rgba(255, 110, 20, 0.75);
+}
+
+.hako-root .hako-version {
+    position: absolute;
+    left: 140px;
+    bottom: 48px;
+    font-size: 20px;
+    color: rgba(232, 225, 210, 0.45);
+}
+
+/* ---- Words, headings, notes ---- */
+
+/* A word to choose: only as wide as itself, so the pen's circle fits it. */
+.hako-root .hako-word {
+    font-size: 44px;
+    letter-spacing: 4px;
+    padding: 6px 4px;
+    margin-bottom: 12px;
+    align-self: flex-start;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+
+.hako-root .hako-word:disabled {
+    color: rgba(232, 225, 210, 0.3);
+}
+
+.hako-root .hako-heading {
+    font-size: 58px;
+    letter-spacing: 6px;
+    margin-bottom: 20px;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+}
+
+.hako-root .hako-note {
+    font-size: 26px;
+    white-space: normal;
+    color: rgba(232, 225, 210, 0.75);
+    margin-bottom: 16px;
+}
+
+.hako-root .hako-error {
+    font-size: 26px;
+    white-space: normal;
+    color: rgb(236, 96, 74);
+    margin-bottom: 8px;
+}
+
+.hako-menu {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.hako-buttons {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 28px;
+}
+
+.hako-buttons > .hako-word {
+    margin-right: 64px;
+    margin-bottom: 0;
+}
+
+/* ---- Loading ---- */
+
+.hako-loading {
+    justify-content: flex-end;
+    padding: 0 0 96px 140px;
+}
+
+.hako-root .hako-loading-text {
+    font-size: 30px;
+    letter-spacing: 6px;
+    color: rgba(232, 225, 210, 0.8);
+}
+
+/* ---- Main menu ---- */
+
+.hako-main {
+    justify-content: center;
+    padding-left: 140px;
+}
+
+.hako-title {
+    margin-bottom: 80px;
+}
+
+.hako-root .hako-title-top {
+    font-size: 40px;
+    letter-spacing: 10px;
+    color: rgba(232, 225, 210, 0.85);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+
+.hako-root .hako-title-main {
+    font-size: 124px;
+    letter-spacing: 16px;
+    margin-top: -6px;
+    text-shadow: 0 3px 12px rgba(0, 0, 0, 0.9);
+}
+
+/* ---- Host, join, connecting ---- */
+
+.hako-form-page {
+    justify-content: center;
+    padding-left: 140px;
+}
+
+.hako-form {
+    width: 780px;
+}
+
+.hako-field-row {
+    flex-direction: row;
+    align-items: center;
+    margin: 6px 0 14px 0;
+    padding: 4px 0;
+}
+
+.hako-root .hako-field-label {
+    width: 150px;
+    font-size: 30px;
+}
+
+.hako-field {
+    flex-grow: 1;
+    margin: 0;
+}
+
+.hako-field .unity-base-text-field__input {
+    -unity-font: url("/Assets/_Art/UI/Fonts/NotoSansSC-Regular.otf");
+    -unity-font-definition: initial;
+    font-size: 28px;
+    color: rgb(232, 225, 210);
+    background-color: rgba(8, 9, 12, 0.7);
+    border-width: 0 0 2px 0;
+    border-color: rgba(232, 225, 210, 0.55);
+    border-radius: 0;
+    padding: 6px 12px;
+    --unity-cursor-color: rgb(232, 225, 210);
+    --unity-selection-color: rgba(199, 31, 26, 0.55);
+}
+
+.hako-field .unity-base-text-field__input--placeholder {
+    color: rgba(232, 225, 210, 0.35);
+}
+
+/* ---- Credits ---- */
+
+.hako-credits-page {
+    justify-content: center;
+    padding-left: 140px;
+}
+
+.hako-credits {
+    width: 1100px;
+}
+
+.hako-root .hako-credits-head {
+    font-size: 30px;
+    letter-spacing: 4px;
+    margin-top: 20px;
+    margin-bottom: 6px;
+}
+
+.hako-root .hako-credits-body {
+    font-size: 24px;
+    white-space: normal;
+    color: rgba(232, 225, 210, 0.72);
+}
+
+.hako-credits > .hako-note {
+    margin-top: 32px;
+}
+
+/* ---- Lobby ---- */
+
+.hako-lobby {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 132px 70px 0 140px;
+}
+
+.hako-lobby-left {
+    width: 620px;
+}
+
+.hako-root .hako-status {
+    font-size: 28px;
+    white-space: normal;
+    margin: 18px 0 28px 0;
+}
+
+/* Narrow, so the group in front of the gate stays clear of it. */
+.hako-roster {
+    width: 500px;
+    padding: 22px 26px 16px 26px;
+    background-color: rgba(6, 7, 10, 0.62);
+}
+
+.hako-root .hako-roster-head {
+    font-size: 30px;
+    letter-spacing: 4px;
+    margin-bottom: 10px;
+}
+
+.hako-seat {
+    flex-direction: row;
+    align-items: center;
+    height: 62px;
+    padding: 0 8px;
+    border-bottom-width: 1px;
+    border-color: rgba(232, 225, 210, 0.14);
+}
+
+.hako-seat--ghost {
+    margin-top: 18px;
+    border-top-width: 1px;
+}
+
+.hako-root .hako-seat-name {
+    width: 150px;
+    flex-shrink: 0;
+    margin-right: 12px;
+    font-size: 30px;
+}
+
+/* Her name is long in English: the column takes what it needs. */
+.hako-root .hako-seat--ghost > .hako-seat-name {
+    width: auto;
+    min-width: 150px;
+    font-size: 26px;
+    color: rgb(212, 64, 52);
+}
+
+.hako-root .hako-seat-who {
+    flex-grow: 1;
+    flex-shrink: 1;
+    -unity-font: url("/Assets/_Art/UI/Fonts/NotoSansSC-Regular.otf");
+    -unity-font-definition: initial;
+    font-size: 26px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.hako-root .hako-seat-who--empty {
+    color: rgba(232, 225, 210, 0.35);
+}
+
+.hako-root .hako-seat-who--you {
+    color: rgb(255, 214, 150);
+}
+
+.hako-root .hako-seat-state {
+    width: 90px;
+    font-size: 22px;
+    -unity-text-align: middle-right;
+    color: rgba(232, 225, 210, 0.7);
+}
+
+/* The name card of the one the player is looking at, under the group. */
+.hako-card {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 118px;
+    align-items: center;
+}
+
+.hako-root .hako-card-title {
+    font-size: 44px;
+    letter-spacing: 4px;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+}
+
+.hako-root .hako-card-title--ghost {
+    color: rgb(212, 64, 52);
+}
+
+.hako-root .hako-card-line {
+    font-size: 26px;
+    margin-top: 8px;
+    color: rgba(232, 225, 210, 0.86);
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+}
+
+/* Whose explorer is whose: a name over each taken one's head (placed in code). */
+.hako-root .hako-tag {
+    position: absolute;
+    translate: -50% -100%;
+    -unity-font: url("/Assets/_Art/UI/Fonts/NotoSansSC-Regular.otf");
+    -unity-font-definition: initial;
+    font-size: 22px;
+    padding: 2px 10px;
+    background-color: rgba(0, 0, 0, 0.55);
+    white-space: nowrap;
+}
+
+.hako-root .hako-tag--you {
+    color: rgb(255, 214, 150);
+}
+
+/* ---- Settings ---- */
+
+.hako-settings-page {
+    justify-content: center;
+    padding-left: 140px;
+}
+
+.hako-settings {
+    width: 1000px;
+    padding: 36px 56px 40px 56px;
+    background-color: rgba(8, 9, 12, 0.84);
+}
+
+.hako-rows {
+    flex-direction: column;
+}
+
+.hako-row {
+    flex-direction: row;
+    align-items: center;
+    height: 58px;
+    padding: 0 6px;
+}
+
+.hako-row:disabled {
+    opacity: 0.35;
+}
+
+.hako-root .hako-row-label {
+    width: 330px;
+    font-size: 30px;
+}
+
+.hako-choice {
+    flex-direction: row;
+    align-items: center;
+    width: 420px;
+}
+
+.hako-root .hako-value {
+    font-size: 28px;
+}
+
+.hako-choice > .hako-value {
+    flex-grow: 1;
+    -unity-text-align: middle-center;
+}
+
+.hako-row > .hako-value {
+    width: 150px;
+    margin-left: 18px;
+    -unity-text-align: middle-right;
+}
+
+.hako-root .hako-arrow {
+    width: 44px;
+    font-size: 36px;
+    -unity-text-align: middle-center;
+    color: rgba(232, 225, 210, 0.7);
+}
+
+.hako-root .hako-arrow:hover {
+    color: rgb(255, 255, 255);
+}
+
+/* A slider: a thin line drawn over, the part up to the value inked in, and a red tick for the value. */
+.hako-track {
+    width: 420px;
+    height: 40px;
+}
+
+.hako-track-line,
+.hako-track-fill {
+    position: absolute;
+    left: 0;
+    top: 19px;
+    height: 2px;
+}
+
+.hako-track-line {
+    right: 0;
+    background-color: rgba(232, 225, 210, 0.28);
+}
+
+.hako-track-fill {
+    background-color: rgb(232, 225, 210);
+}
+
+.hako-knob {
+    position: absolute;
+    top: 8px;
+    width: 4px;
+    height: 24px;
+    margin-left: -2px;
+    background-color: rgb(199, 31, 26);
+}
+
+/* ---- Brightness: only bands at the top and bottom, the marks in the middle are the camera's ---- */
+
+.hako-brightness-top {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 72px;
+    align-items: center;
+}
+
+.hako-brightness-top > .hako-note {
+    max-width: 1200px;
+    -unity-text-align: middle-center;
+}
+
+.hako-brightness-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 72px;
+    align-items: center;
+}
+
+.hako-brightness-bottom > .hako-buttons {
+    margin-top: 18px;
+}
+
+/* ---- Esc in a match ---- */
+
+.hako-pause-page {
+    justify-content: center;
+    padding-left: 140px;
+}
+
+.hako-pause {
+    width: 900px;
+}
+
+.hako-root .hako-help {
+    -unity-font: url("/Assets/_Art/UI/Fonts/NotoSansSC-Regular.otf");
+    -unity-font-definition: initial;
+    font-size: 22px;
+    white-space: normal;
+    color: rgba(232, 225, 210, 0.6);
+    margin-top: 52px;
+}
+
+/* ---- Notices ---- */
+
+.hako-dialog-page {
+    justify-content: center;
+    align-items: center;
+}
+
+.hako-dialog {
+    width: 920px;
+    padding: 44px 56px 36px 56px;
+    background-color: rgba(10, 10, 13, 0.94);
+    border-width: 1px;
+    border-color: rgba(232, 225, 210, 0.22);
+}
+
+.hako-root .hako-dialog-text {
+    font-size: 32px;
+    white-space: normal;
+    margin-bottom: 12px;
+}
+
+.hako-dialog-buttons {
+    flex-direction: row;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+.hako-dialog-buttons > .hako-word {
+    margin-left: 64px;
+    margin-right: 0;
+}

@@ -282,3 +282,43 @@ make_textures.py 生成：血字四句（ここから出して / 開けるな / 
 
 - `PolyHaven/concrete_moss/concrete_moss_grey_diff_1k.jpg`：concrete_moss 漫反射的去饱和副本（只留 22% 的饱和度）。原图偏黄，材质的调色上限（每个通道最多乘 1.8）拉不回灰，U 形沟和沟盖看起来是黄的；MD_ConcreteMoss 改用这张。
 - 脚本：`Tools~/prep_tex_r6b.py`（在 `Assets/_Art` 下运行：`python -I Tools~/prep_tex_r6b.py Import~ Textures/External`），每张面片打印“实的”像素占比（杉 0.42–0.44、竹 0.29–0.36、芒草 0.12–0.28）。
+
+## 门外的车（2026-11-30，菜单会话；Grab3D，https://grab3d.com ，CC0）
+
+用户 2026-11-26 定了“车是场景的一部分，停在门外，对局里也在”，2026-11-29 选了“先找现成的免费车”，2026-11-30 同意下载这一辆。
+
+| 模型 | 用在哪 | 原文件 |
+|---|---|---|
+| 1990s Station Wagon（https://grab3d.com/models/vehicles/1990s-station-wagon/） | 门外停着的车 `Dressing/Outskirts/Outskirts_Car`（主菜单和大厅的背景，对局里也在，不能碰） | `Assets/_Art/Source~/Car/1990s-station-wagon.glb`（GLB，1,359,952 字节，sha256 `533527d6…3b12f00`）：19,859 个三角形，4.80 × 1.92 × 1.62 m，2K 贴图，香槟色五门旅行车，没有厂标 |
+
+- 许可：CC0 1.0，不用署名；制作人员页还是写上了（`credits.assetsList`）。
+- 处理：`Tools~/car_build.py`（Blender 5.3，后台）。车头转到 +Z；车身网格里前大灯、尾灯的面按位置和贴图颜色分出来，单独两个材质槽（同一套贴图），Unity 里换材质就能亮灯；四个轮子并成一个网格，重复的材质合并（轮毂和轮罩一个银色）；glTF 的金属度 / 粗糙度图转成 URP 的金属度（R）+ 光滑度（A）。出 `Models/Car/Car_Wagon.fbx` 和 `Textures/Car/*.png`，打印两盏前大灯、两盏尾灯的中心（`CarSetup.HeadLamps` 用的就是这里的数）。
+  - 车灯的面（2026-11-30 第 3、4 轮）：一个面盖住的贴图里至少 1/3 是灯罩的颜色才算；前面的候选面按“角点在同一位置”连成片（原模型在 UV 接缝处是断开的，不能按边连），整片的中心在车头中间（|x| ≤ 0.38 m，车标、车牌）就不算。早先按每个面自己的 x 切，每盏灯靠里的一头会缺一块。灯里面的投射灯（灰圈、黄心，面很小，颜色不像灯罩）：整片都在灯的范围里的面也算灯。
+  - 另出一张自发光贴图 `Textures/Car/Car_Body_Emission.png`（从原贴图算出来的）：只有灯的面下面的亮处发光，前灯白、两角的示宽灯琥珀色、尾灯用自己的红。这样亮灯时的边跟着贴图上画的灯罩走，不会一齿一齿的。
+  ```
+  blender -b --factory-startup --python Assets/_Art/Tools~/car_build.py -- Assets/_Art/Source~/Car/1990s-station-wagon.glb Assets/_Art/Models/Car/Car_Wagon.fbx Assets/_Art/Textures/Car <审图文件夹>
+  ```
+- Unity：`Editor/CarSetup.cs`（菜单 `Hako/Art/门外的车：材质、预制体，放进场景`）。贴图按 1024 导入；材质在 `Materials/Car`，车漆压暗、去一点饱和、光滑度 × 0.7，像开过山路蒙了灰；全部两面都画（原模型的材质都是 doubleSided）。亮灯的两个材质（`Car_HeadLamp_On`、`Car_TailLamp_On`）= 自发光贴图 × HDR 颜色（材质版本 `car2`）。
+
+## 菜单里的相机（2026-11-30，菜单会话；Poly Haven，https://polyhaven.com/a/Camera_01 ，CC0）
+
+用户 2026-11-30 看了门外五个人的方案，答“都按推荐”：美穗拿一台老相机（找 CC0 的），再加一个小闪光灯，只在菜单里用；同一天同意下载这一台。
+
+| 模型 | 用在哪 | 原文件 |
+|---|---|---|
+| Camera 01（Rajil Jose Macatangay，https://polyhaven.com/a/Camera_01） | 主菜单和大厅里美穗手上的胶片相机 `Resources/Menu/Camera_Film.prefab`（不进对局） | `Assets/_Art/Import~/r10_camera/`（1K glTF，11 个文件，2,439,882 字节，不进仓库）：26,987 个三角形，带背带 |
+
+- 许可：CC0，不用署名；制作人员页的 Poly Haven 那一行已经包括了。
+- 处理：`Tools~/camera_build.py`（Blender 5.3，后台）。
+  - 去掉背带；镜头转到 +Z，原点放在机身中间；减面到约 3,000 个三角形（15 cm 宽的东西，在几米外看）。
+  - 机顶的热靴上加一个小闪光灯（4.4 × 3.6 cm，几个方块拼的）。正面的窗口单独一个材质槽，闪的时候换成发光的材质。
+  - 贴图按 512 出：底色（乘进了环境光遮蔽）、金属度（R）+ 光滑度（A）。
+  - 5 个空节点：取景器 `Eyepiece`、机身两头 `Grip_A` / `Grip_B`（手握的地方）、闪光灯窗口 `Flash`、镜头前端 `Lens`。
+  - 出 `Models/Menu/Camera_Film.fbx` 和 `Textures/Menu/*.png`。
+  ```
+  blender -b --factory-startup --python Assets/_Art/Tools~/camera_build.py -- Assets/_Art/Import~/r10_camera/Camera_01_1k.gltf Assets/_Art/Models/Menu/Camera_Film.fbx Assets/_Art/Textures/Menu <审图文件夹>
+  ```
+- Unity：`Editor/FilmCameraSetup.cs`（菜单 `Hako/Art/菜单道具：相机和手电筒`）。
+  - 材质在 `Materials/Menu`（版本 `cam1`）。
+  - 预制体 `Resources/Menu/Camera_Film.prefab`：`FilmCameraVisual` 加一盏平时关着的聚光灯。
+  - 同一个脚本也建大辅的手电筒 `Resources/Menu/Flashlight.prefab`：几何体拼的，和游戏里的一样，没用外来资源。
