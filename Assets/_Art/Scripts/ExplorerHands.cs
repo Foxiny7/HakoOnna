@@ -579,7 +579,9 @@ namespace HakoOnna.Art
             {
                 if (forView) r.shadowCastingMode = ShadowCastingMode.Off;
                 else if (visual.FirstPerson && r.shadowCastingMode != ShadowCastingMode.Off) r.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
-                r.renderingLayerMask |= layers;
+                // 只投影子的那份：渲染层和身体完全一样（游戏把这份身体单放一层，自己的手电不给它投影）
+                if (!forView && visual.FirstPerson && like != null) r.renderingLayerMask = layers;
+                else r.renderingLayerMask |= layers;
             }
         }
 

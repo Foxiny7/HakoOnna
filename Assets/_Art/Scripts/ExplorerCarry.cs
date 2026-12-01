@@ -164,14 +164,20 @@ namespace HakoOnna.Art
             if (!force && fp == firstPerson) return;
             firstPerson = fp;
             var mode = fp ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
-            foreach (var b in bags) SetMode(b, mode);
-            SetMode(remains, mode);
+            // 只投影子的那份：渲染层和身体完全一样（游戏把这份身体单放一层，自己的手电不给它投影）
+            uint layers = fp && visual.Body != null ? visual.Body.renderingLayerMask : 0u;
+            foreach (var b in bags) SetMode(b, mode, layers);
+            SetMode(remains, mode, layers);
         }
 
-        static void SetMode(GameObject go, ShadowCastingMode mode)
+        static void SetMode(GameObject go, ShadowCastingMode mode, uint layers)
         {
             if (go == null) return;
-            foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = mode;
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                r.shadowCastingMode = mode;
+                if (layers != 0u) r.renderingLayerMask = layers;
+            }
         }
     }
 }
