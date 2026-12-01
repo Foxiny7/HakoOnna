@@ -1,0 +1,257 @@
+# 游戏里玩家看得到的每一句话。一行一条，四列用 Tab 分开：key、中文、英文、备注（备注可以不写）。
+# 中文先写，再翻英文。{0}、{1} 是程序填进去的东西，中英两列要一样。\n 是换行。
+# 怎么加新的一条：Docs/HakoOnna_Localization.md 第 7 节。GameTextTests 会查漏写、重复、占位符和字体里缺的字。
+key	zh	en	note
+
+# ---- 名字（文档 4.1）----
+ghost.name	水野郁子	Mizuno Ikuko	她的名字（2026-12-01 起界面直接写真名）。英文姓在前
+explorer.Daisuke	大辅	Daisuke	五个人只写名，按 ExplorerVisual.Names 的顺序；全名在文档 4.1
+explorer.Miho	美穗	Miho
+explorer.Kenta	健太	Kenta
+explorer.Yuka	由香	Yuka
+explorer.Naoki	直树	Naoki
+
+# ---- 物品：item.<ItemKind 里的名字>（文档 4.2；以后加的物品，名字照 4.2 的表写）----
+item.Flashlight	手电筒	Flashlight
+item.Diary	日记	Diary
+item.GateKey	大门钥匙	Gate key
+item.Gasoline	汽油	Gasoline
+item.Remains	尸骨	Remains
+item.WhiteWoodenStake	白木桩	White stake	旧玩法留下的，11-26 已经去掉；代码里删这个物品时这条一起删
+item.RustyChain	生锈的铁链	Rusty chain	同上
+item.MaryDoll	玛丽人偶	Mary doll	同上
+item.Pliers	钳子	Pliers	同上
+
+# ---- 房间：room.<HouseGraph 里的 id>（文档 4.3）----
+room.Genkan	玄关	Entrance
+room.Daidokoro	厨房	Kitchen
+room.Tsugi	次间	Anteroom
+room.Butsuma	佛堂	Altar room
+room.Zashiki	客厅	Guest room
+room.Ima	起居室	Living room
+room.Nando	储藏室	Storeroom
+room.Oku	里间	Inner room
+room.Engawa	檐廊	Veranda
+room.EngawaE	东檐廊	East veranda
+room.Rouka	走廊	Hallway
+room.UraKaidan	后楼梯	Back stairs
+room.Benjo	厕所	Toilet
+room.Furo	浴室	Bath
+room.Kaidan	主楼梯	Main stairs
+room.Kura	土仓	Storehouse
+room.Shinshitsu	卧室	Bedroom
+room.Washitsu2F	二楼和室	Upstairs tatami room
+room.Rouka2F	二楼中走廊	Upstairs hallway
+room.StairW2F	后楼梯口	Back stairwell
+room.Monooki	杂物间	Junk room
+room.Kodomo	儿童房	Children's room
+room.StairE2F	主楼梯口	Main stairwell
+room.Rouka2FN	二楼北走廊	Upstairs north hallway
+
+# ---- 地图上的地标：landmark.<HouseMapProxy.landmarkLabels 里的名字>（文档 4.3）----
+landmark.玄関口	玄关门	Front door
+landmark.勝手口	后门	Back door
+landmark.表門	大门	Gate
+landmark.金庫	保险箱	Safe
+landmark.仏壇	佛龛	Altar
+
+# ---- 左上角的面板（LocalSession）----
+session.loading	正在载入房子…	Loading house...
+session.ready	本机服务器 127.0.0.1:{0}	Local server 127.0.0.1:{0}	{0} = 端口
+session.starting.host	正在创建主机…	Host starting...
+session.starting.server	正在启动服务器…	Server starting...
+session.starting.client	正在连接…	Client starting...
+session.failed.host	无法创建主机	Could not start host
+session.failed.server	无法启动服务器	Could not start server
+session.failed.client	连接失败	Could not start client
+session.serverRunning	本机服务器运行中	Local server running
+session.hostConnected	主机已就绪	Host connected
+session.connected	已连接	Connected
+session.disconnected	已断开	Disconnected
+session.transportFailed	网络错误。请确认 {0} 端口没有被另一个本机服务器占用。	Transport failed. Check that another local server is not using port {0}.	{0} = 端口
+session.serverStopped	服务器已停止	Server stopped
+session.reject.solo	正在进行单人动画测试，无法加入。	Solo animation test.	服务器拒绝加入的原因：服务器发 key，客户端按自己的语言显示
+session.reject.hiderTaken	水野郁子已有人扮演。	Mizuno Ikuko is already taken.	同上
+session.reject.full	五个出生点已全部占用。	All five spawn points are occupied.	同上
+session.explorersVisible	可见的探索者：{0}	Explorers visible: {0}
+session.hiderHelp	水野郁子  |  瞄准 + E：转移   Tab：地图	Mizuno Ikuko  |  Aim + E: transfer   Tab: map
+session.spectatorHelp	观战  |  ← → / 鼠标左右键：切换队友   鼠标：转动视角   Esc：菜单	Spectating  |  ← → / mouse buttons: switch   Mouse: look   Esc: menu
+session.explorerHelp	WASD 移动 | Shift 奔跑 | 空格 跳跃 | {0} 地图 | Esc 菜单	WASD move | Shift run | Space jump | {0} map | Esc menu	{0} = 地图键
+session.itemHelp	1–9 / 滚轮：切换手持物品   |   T：手电筒   |   G：丢弃	1–9 / Wheel: Equip   |   T: Flashlight   |   G: Drop
+session.captureMouse	锁定鼠标	Capture mouse
+session.occupiedTest	藏身箱测试   |   瞄准抽屉，按住 E	Occupied box test   |   Aim at the drawer and hold E
+session.replayOccupied	重播开箱	Replay occupied opening
+session.disconnect	断开	Disconnect
+session.playHider	扮演水野郁子	Play as Mizuno Ikuko
+session.chooseHider	创建主机或加入时扮演水野郁子	Choose Mizuno Ikuko for Host / Join
+session.testOccupied	藏身箱测试（单人）	Test occupied container (solo)
+session.host	在本机创建主机	Host on this PC
+session.join	加入 127.0.0.1	Join 127.0.0.1
+session.server	启动本机服务器	Start local server
+session.quit	退出游戏	Quit Game
+
+# ---- 探索者的 HUD（NetworkPlayer）----
+hud.stamina	体力	Stamina
+hud.exhausted	体力耗尽	Exhausted
+hud.emptyContainer	空  |  G：放入	Empty container  |  G: Store
+hud.takeOrClick	F：取走  /  点击物品	F: Take  /  Click item
+hud.close	关闭 [E]	Close [E]
+hud.inventoryFull	物品栏已满	Inventory full
+hud.take	E  |  拾取{0}	E  |  Take {0}	{0} = 物品名
+hud.tryDoor	E  |  尝试开门	E  |  Try door
+hud.closeDoor	E  |  关门	E  |  Close door
+hud.openDoor	E  |  开门	E  |  Open door
+hud.searchHint	按住 E 搜索  |  按住 R 仔细搜索	Hold E to search | Hold R for deep search
+hud.moving	正在靠近…	Moving into position...
+hud.searching	搜索中 {0}%	Searching {0}%	{0} = 0 到 100
+hud.unavailable	暂时无法搜索，松开后重试。	Unavailable. Release and try again.
+
+# ---- 保险箱 ----
+safe.locked	已锁定  {0:F0} 秒	Locked  {0:F0}s	{0} = 还要等几秒
+safe.enterCode	E  |  输入保险箱密码	E  |  Enter safe code
+safe.empty	保险箱已空	Empty safe
+safe.takeKey	E  |  取走大门钥匙	E  |  Take gate key
+safe.title	保险箱密码（4 位数字）	Safe combination (4 digits)
+safe.unlock	开锁	Unlock
+safe.close	关闭	Close
+
+# ---- 探索者的地图 ----
+map.help	{0} / Esc：关闭   右键：旋转视角   滚轮：缩放   Z / X / C：楼层	{0} / Esc: close   RMB: orbit   Wheel: zoom   Z / X / C: floors	{0} = 地图键
+
+# ---- 她的界面（NetworkHider、GhostSight）----
+hider.occupied	无法藏入	Occupied	要转移去的箱子这会儿不能藏
+hider.notAdjacent	不相邻	Not adjacent
+hider.denied	无法转移。	Transfer unavailable.
+hider.recovering	恢复中 {0:F1} 秒	Recovering {0:F1}s	{0} = 还要等几秒
+hider.marker	{0} {1} 米	{0} {1}m	屏幕边上的箱子标记：{0} = 房间，{1} = 几米
+hider.help	E：转移   1–9：房间   W/A/D：查看其他房间   S：返回   Tab：地图   Esc：菜单	E: transfer   1–9: room   W/A/D: browse   S: return   Tab: map   Esc: menu
+hider.mapHelp	Tab：关闭   右键：旋转视角   滚轮：缩放   Z/X/C：楼层   点击：转移   中键：查看房间	Tab: close   RMB: orbit   Wheel: zoom   Z/X/C: floors   Click: transfer   MMB: view room
+
+# ---- 死后观战（SpectatorView）----
+spectator.taken	你被带走了	You were taken	【建议】这句；结算页也用“被带走”（界面方案 5.4）
+spectator.watching	观战：{0}	Spectating: {0}	{0} = 在看的队友的名
+spectator.switch	← →  切换队友	← →  Switch
+spectator.nobody	已无队友可观战	No teammates left to watch
+
+# ---- 主菜单（GameMenu，界面方案 3.1、5.4、8.5）----
+menu.titleTop	怪谈研究会的	怪谈研究会的	标题只有中文（原创性修改文档），两列都写中文；标题第一行
+menu.titleMain	最终探险	最终探险	标题第二行，大字
+menu.host	开始游戏	Start Game	自己开房间
+menu.join	加入房间	Join Room
+menu.settings	设置	Settings
+menu.credits	制作人员	Credits
+menu.quit	退出游戏	Quit Game
+menu.version	版本 {0}	Version {0}	{0} = 游戏的版本号
+menu.loading	正在载入…	Loading...
+menu.leaving	正在离开…	Leaving...
+menu.hostNote	在本机创建房间，其他玩家输入你的地址即可加入。	Opens a room on this PC. The others join with your address.
+menu.name	名字	Name
+menu.port	端口	Port
+menu.create	创建房间	Create Room
+menu.back	返回	Back
+menu.joinNote	输入房间地址（IP 或域名）。端口不是 7777 时，在地址后加“:端口”。	Enter the room's address, an IP or a domain name. Add :port if the port isn't 7777.	7777 = LocalSession.Port
+menu.address	地址	Address
+menu.addressHint	例如 192.168.1.20 或 example.com:7777	e.g. 192.168.1.20 or example.com:7777	地址栏空着时显示的提示
+menu.joinGo	加入	Join
+menu.badPort	端口须为 1 到 65535 之间的数字。	The port must be a number from 1 to 65535.
+menu.badAddress	地址格式有误。请输入 IP 或域名，可附加“:端口”。	Invalid address. Enter an IP or a domain name, optionally with :port.
+menu.connecting	正在连接 {0}…	Connecting to {0}...	{0} = 地址
+menu.cancel	取消	Cancel
+
+# ---- 大厅（GameMenu.Lobby，界面方案 3.3、8.5）----
+lobby.title	大厅	Lobby
+lobby.hostAddress	其他玩家可通过此地址加入：{0}	Others join at: {0}	{0} = 本机的地址和端口，几个之间用 / 隔开
+lobby.joined	已加入 {0}	Joined {0}	{0} = 房间的地址和端口
+lobby.portNote	不在同一局域网的玩家加入前，需在路由器上转发 UDP 端口 {0}。	Players outside your network need UDP port {0} forwarded on your router.	{0} = 端口
+lobby.roster	座位	Seats
+lobby.empty	空位	Open
+lobby.owner	房主	Owner	先进房间的人；专用服务器上是第一个进来的玩家
+lobby.isReady	已准备	Ready
+lobby.noName	玩家 {0}	Player {0}	没填名字的人；{0} = 连接编号
+lobby.you	{0}（你）	{0} (you)	{0} = 名字
+lobby.start	开始	Start	房主的按钮
+lobby.ready	准备	Ready	其他人的按钮
+lobby.unready	取消准备	Cancel Ready
+lobby.leave	离开房间	Leave Room
+lobby.blocked.unseated	还有玩家未选座位	Someone hasn't picked a seat
+lobby.blocked.notReady	还有玩家未准备	Someone isn't ready
+lobby.blocked.noGhost	尚无人扮演水野郁子	Nobody is playing Mizuno Ikuko yet
+lobby.blocked.fewExplorers	至少需要 {0} 名探索者	At least {0} explorers are needed	{0} = 最少人数（【占位】3）
+lobby.canStart	全员就绪，可以开始	Everyone is ready. You can start.
+lobby.pickSeat	请选择座位	Pick a seat
+lobby.waitOwner	等待房主开始	Waiting for the owner to start
+lobby.pressReady	选好后按“准备”	Press Ready when you have chosen
+lobby.waiting	正在进入房间…	Entering the room...
+lobby.devRules	开发版：有人入座即可开始	Development build: starts with whoever is seated	只在开发版出现
+lobby.leaveHost	你是房主。离开后房间将关闭，所有人返回主菜单。确定离开吗？	You are the host. If you leave, the room closes and everyone returns to the main menu. Leave?
+lobby.leaveAsk	确定离开房间吗？	Leave this room?
+lobby.leaveYes	离开	Leave
+lobby.card.Daisuke	中村大辅（21）	Daisuke Nakamura (21)	名字卡：全名和年龄、一句人设，用美术设定 6.1（界面方案 3.3）
+lobby.card.Miho	吉田美穗（20）	Miho Yoshida (20)
+lobby.card.Kenta	小野健太（19）	Kenta Ono (19)
+lobby.card.Yuka	藤井由香（20）	Yuka Fujii (20)
+lobby.card.Naoki	石川直树（22）	Naoki Ishikawa (22)
+lobby.card.ghost	水野郁子	Mizuno Ikuko
+lobby.bio.Daisuke	研究会会长，这次探险的发起人。喜欢发号施令，嘴上逞强，心里其实也害怕。	The club president, who organised this trip. Bossy and stubborn, but scared too.
+lobby.bio.Miho	研究会里最认真的成员，一心想拍到真正的心灵照片。寡言，好奇心强。	The club's most serious member, set on getting a real spirit photo. Quiet and very curious.
+lobby.bio.Kenta	被大辅硬拉来的新成员。胆子最小，一路上都想回去。	The new member Daisuke dragged along. The most easily scared, and wanting to go home the whole way.
+lobby.bio.Yuka	爱讲怪谈，也爱起哄。这栋房子的传闻就是她带来的。	Loves ghost stories and stirring things up. The rumour about this house came from her.
+lobby.bio.Naoki	四年级的学长，开家里的车送大家过来。不信鬼神，为人冷静，最会照顾人。	A fourth-year who drove everyone here in his family's car. Calm, no believer in ghosts, and the one who looks after the others.
+lobby.bio.ghost	藏身于这栋房子的箱子里，在箱子之间转移。谁打开她藏身的箱子，谁就会被拖进去。	She hides in the boxes of this house and moves between them. Whoever opens her box is dragged in.	【建议】这句
+
+# ---- 设置（GameMenu.Settings，界面方案 5.4、8.5）----
+settings.title	设置	Settings
+settings.lookSpeed	视角灵敏度	Look Sensitivity
+settings.invertY	上下视角反转	Invert Look Up/Down
+settings.fieldOfView	视野	Field of View
+settings.volume	音量	Volume
+settings.brightness	亮度	Brightness
+settings.brightnessHow	调节至左侧标记刚好看不见、中间标记隐约可见、右侧标记清晰可见。	Adjust until the left mark just disappears, the middle one is barely visible and the right one is clear.
+settings.brightnessDefault	默认	Default
+settings.done	完成	Done
+settings.window	显示模式	Display Mode
+settings.windowBorderless	无边框全屏	Borderless
+settings.windowFull	全屏	Fullscreen
+settings.windowed	窗口	Windowed
+settings.resolution	分辨率	Resolution
+settings.vsync	垂直同步	V-Sync
+settings.frameCap	帧数上限	Frame Rate Limit
+settings.frameCapVsync	跟随垂直同步	Set by V-Sync	开着垂直同步时，帧数上限这一行显示这个
+settings.unlimited	不限	Unlimited
+settings.language	语言	Language
+settings.on	开	On
+settings.off	关	Off
+settings.reset	恢复默认	Restore Defaults
+settings.resetAsk	将所有设置恢复为默认值？	Restore every setting to its default?
+settings.resetYes	恢复	Restore
+
+# ---- 局内的 Esc 菜单（GameMenu.Pause，界面方案 5.4）----
+pause.title	菜单	Menu
+pause.note	联机游戏无法暂停，对局仍在进行。	Online play can't be paused. The match is still running.
+pause.resume	继续	Resume
+pause.leave	离开对局	Leave Match
+pause.leaveHost	你是房主。离开后本局将结束，所有人返回主菜单。确定离开吗？	You are the host. If you leave, the match ends and everyone returns to the main menu. Leave?
+pause.leaveAsk	确定离开对局吗？离开后无法重新加入。	Leave the match? You can't come back to it.
+pause.leaveYes	离开	Leave
+
+# ---- 制作人员（GameMenu.Main）----
+credits.title	制作人员	Credits	【待定】开发者的署名还没定，先不写
+credits.assets	素材（CC0）	Assets (CC0)
+credits.assetsList	Poly Haven（贴图、模型、天空）\nambientCG（贴图）\n大都会艺术博物馆开放资源（古画）\nQuaternius Universal Animation Library 1、2（探索者的动作）\nMakeHuman（手）\nGrab3D（门外的车）	Poly Haven (textures, models, sky)\nambientCG (textures)\nThe Met Open Access (old paintings)\nQuaternius Universal Animation Library 1 and 2 (explorer animations)\nMakeHuman (hands)\nGrab3D (the car outside the gate)	来源见 Assets/_Art/Textures/External/README_来源.md 和各素材目录的 README
+credits.fonts	字体	Fonts
+credits.fontsList	Noto Serif SC、Noto Sans SC、Share Tech Mono（SIL Open Font License 1.1）	Noto Serif SC, Noto Sans SC, Share Tech Mono (SIL Open Font License 1.1)
+credits.tools	工具	Tools
+credits.toolsList	Unity、Netcode for GameObjects\nBlender\nTripo（模型生成）\nElevenLabs（音效生成）	Unity, Netcode for GameObjects\nBlender\nTripo (model generation)\nElevenLabs (sound generation)	【建议】要不要写生成工具，等用户定
+credits.thanks	感谢游玩	Thank you for playing
+
+# ---- 提示框（GameMenu，界面方案 5.4）----
+dialog.ok	确定	OK
+dialog.cancel	取消	Cancel
+dialog.version	游戏版本与房间不一致，无法加入。请双方更新到最新版本后重试。	Your game version doesn't match the room's. Both sides need the latest version.
+dialog.started	该房间的对局已经开始，无法加入。	That room's match has already started.
+dialog.full	房间已满（最多 6 人）。	The room is full (6 players at most).
+dialog.cannotHost	无法创建房间。该端口可能已被其他程序占用，请更换端口后重试。	Couldn't open the room. Another program may be using the port. Try a different one.
+dialog.cannotConnect	无法连接到该地址。请检查地址和端口，并确认房间仍然开放。	Couldn't connect to that address. Check the address and port, and that the room is still open.
+dialog.noAddress	找不到该地址。	That address couldn't be found.
+dialog.lost	与房间的连接已断开。	Lost the connection to the room.
+dialog.hostLeft	房主离开了，房间已经关闭。	The host left and the room has closed.
