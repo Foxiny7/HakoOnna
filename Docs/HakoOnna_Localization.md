@@ -1,4 +1,4 @@
-# 怪谈研究会的最终探险 — 语言设置（中文 / English）V0.5
+# 怪谈研究会的最终探险 — 语言设置（中文 / English）V0.6
 
 2026-11-29，语言会话起草。起因是用户的原话：“游戏语言目前只支持英文和中文，新开一个会话给游戏加入语言设置”。
 - V0.1：现状和第一轮要定的事。
@@ -6,6 +6,7 @@
 - V0.3（2026-11-30）：界面会话做好了设置页的语言项，删了临时切换。它加的菜单文字在表里，测试也查它的键（第 5、7 节）。补上她的真名（4.1）。删了 4.3 里两条用不到的：Fence 和「出口」。
 - V0.4（2026-12-01）：用户定了，界面上直接叫她水野郁子 / Mizuno Ikuko（4.1）。「游戏文本AI味去除」会话按用户的用词规矩改了表：80 条中文改成书面用语，9 条英文跟着改。它把 `GameText.txt` 提交了（136365d）。
 - V0.5（同一天）：用户定了简称，界面上她叫郁子 / Ikuko（4.1）。表里提到她的 7 条都改了。
+- V0.6（同一天）：语言设置随菜单一起提交了（e7524e7）。第 8 节写了哪些进了、哪些还在工作区。大门开场加了 3 条和 `intro.` 前缀（第 5、7 节）。
 
 标记约定同 V1.4：
 - 【已定】：用户明确定下的。
@@ -204,10 +205,11 @@
   - 一行一条，四格用 Tab 分开：键、中文、英文、备注（备注可以不写）。`#` 开头的行是注释，第一条不是注释的行是表头。
   - 扩展名用 `.txt`：Unity 文档列出的文本资源扩展名里没有 `.tsv`。
   - 加一条就是加一行，不用开 Unity，几个会话都能直接改。
-  - 2026-12-01 共 222 条，各会话还会接着加：
+  - 2026-12-01 共 225 条，各会话还会接着加：
     - 游戏里的 110 条：她和五个人 6、物品 9、房间 24、地标 5、左上角面板 33、HUD 14、保险箱 7、地图 1、她的界面 7、观战 4。
     - 界面会话的菜单 111 条：主菜单 `menu.` 23、大厅 `lobby.` 39、设置 `settings.` 24、Esc 菜单 `pause.` 7、制作名单 `credits.` 8、对话框 `dialog.` 10。
     - 加人机的会话加的 1 条：`menu.solo`（单人测试 / Solo Test）。
+    - 大门开场会话加的 3 条：`intro.skip`、`intro.waiting`、`intro.place`。`intro.place` 是开场里的地名，还是【占位】。
 - 代码里取字用 `GameText`（程序集和命名空间都是 `HakoOnna.Localization`，不依赖别的程序集，界面会话直接引用）：
 
   | 接口 | 做什么 |
@@ -253,7 +255,7 @@ OnGUI 怎么用上它：
 1. 在 `Assets/_Game/Localization/Resources/GameText.txt` 里加一行：键、Tab、中文、Tab、英文，要写备注就再加一个 Tab。
    - 键写成“哪里.什么”。现在的前缀：
      - `session.` 左上角面板，`hud.` 探索者 HUD，`safe.` 保险箱，`map.` 地图，`hider.` 她的界面，`spectator.` 观战；
-     - `menu.` 主菜单，`lobby.` 大厅，`settings.` 设置，`pause.` Esc 菜单，`credits.` 制作名单，`dialog.` 对话框（界面会话 2026-11-30 加的）；
+     - `menu.` 主菜单，`lobby.` 大厅，`settings.` 设置，`pause.` Esc 菜单，`credits.` 制作名单，`dialog.` 对话框（界面会话 2026-11-30 加的），`intro.` 大门开场（2026-12-01 加的）；
      - `item.`、`room.`、`landmark.`、`explorer.`、`ghost.` 是名字。
    - 新的界面开新的前缀，比如 `diary.`、`result.`。新前缀要加进 `GameTextTests.EveryKeyTheCodeNamesIsInTheTable` 的列表，测试才会查写错的键。
    - 那个测试把代码里整个写出来的 `"前缀.xxx"` 都当成键，所以 `"settings.json"` 这样的文件名也会被当成键去查。别的字符串不要用这些前缀开头。
@@ -279,7 +281,17 @@ OnGUI 怎么用上它：
 
 ## 8. 改了哪些文件（2026-11-29 起）
 
-对照表 `GameText.txt` 已在 2026-12-01 提交（136365d），是「游戏文本AI味去除」会话提交的。下面其它文件都还没提交。
+2026-12-01 的提交：
+- 对照表 `GameText.txt` 先由「游戏文本AI味去除」会话提交（136365d），郁子的改名在 8d5f3a8。
+- 下面新加的文件，以及 `LocalSession.cs`、`NetworkPlayer.Search.cs`、`NetworkPlayer.Inspection.cs` 里的语言改动，随界面会话的菜单一起提交（e7524e7）。
+- 测试的键检查加上了 `intro.` 前缀（7feae1f），紧跟在大门开场的提交 0e487f2 后面。
+
+还在工作区、等对应那批一起提交的：
+- `GameTextTests.cs` 里比对 `SpectatorView.DisplayNames` 的两条断言，跟观战那批一起；
+- `NetworkHider.cs`（`hider.denied`）和 `NetworkHider.Views.cs`，跟鬼界面那批一起；
+- `GhostSight.cs` 的 `hider.marker`，跟房间图那批一起；
+- `LocalSession.cs` 里 `session.explorerHelp`（要地图键）、`session.hiderHelp`、`session.spectatorHelp` 三条；
+- `NetworkPlayer.Safe.cs`、`NetworkPlayer.Map.cs`、`SpectatorView.cs` 里的语言改动，这几个文件本身还没提交。
 
 新加的：
 - `Assets/_Game/Localization/`：
