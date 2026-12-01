@@ -483,8 +483,10 @@ namespace HakoOnna.Multiplayer
             {
                 if (!matchBegun)
                 {
+                    // The gate intro first, if the server runs one (GameMenu.Intro.cs); a client waits a moment for it.
+                    if (WaitingForIntro()) return;
                     matchBegun = true;
-                    EndStage();
+                    if (!BeginIntro()) EndStage();
                     Reset();
                 }
                 return;
@@ -525,6 +527,8 @@ namespace HakoOnna.Multiplayer
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             var shots = LocalSession.Argument("-hakoMenuShot");
             if (shots.Length > 0) StartCoroutine(Shots(shots));
+            var introShots = LocalSession.Argument("-hakoIntroShot");
+            if (introShots.Length > 0) StartCoroutine(IntroShots(introShots));
 #endif
         }
 

@@ -76,7 +76,11 @@ namespace HakoOnna.Multiplayer
             Pop();
             Select(lobby, LobbyRules.SeatCount, true);
             session.Ask(LobbyRules.Ask.Start);
-            yield return Wait(4f);
+            // Through the gate intro first (GameMenu.Intro.cs; its own pictures are -hakoIntroShot's).
+            yield return Wait(1f);
+            var through = Time.realtimeSinceStartup + 40f;
+            while (intro && Time.realtimeSinceStartup < through) yield return null;
+            yield return Wait(3f);
             Pause();
             yield return Shot(folder, "12_pause");
             Push(PageId.Settings);

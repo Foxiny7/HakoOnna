@@ -303,6 +303,15 @@ namespace HakoOnna.Multiplayer
 
         internal void End() => Destroy(gameObject);
 
+        // The gate intro (GateIntro) takes over at black: this stage goes, but the car's lamps stay lit (the intro puts
+        // them out when the gate slams) and the intro brings the fog back itself, ending on `matchFog`.
+        internal void EndForIntro(out float matchFog)
+        {
+            matchFog = counted && live == 1 ? fogBefore : RenderSettings.fogDensity;
+            car = null;
+            Destroy(gameObject);
+        }
+
         private void OnDestroy()
         {
             if (glow) Destroy(glow);

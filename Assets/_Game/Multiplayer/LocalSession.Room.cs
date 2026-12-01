@@ -103,6 +103,8 @@ namespace HakoOnna.Multiplayer
                 return false;
             }
             ListenToRoom();
+            // Straight in: no gate intro (LocalSession.Intro.cs).
+            solo = true;
             // The host's own approval runs inside StartHost, so it is in the room already.
             Ask(LobbyRules.Ask.Seat, SoloSeat);
             Ask(LobbyRules.Ask.Start);
@@ -193,6 +195,7 @@ namespace HakoOnna.Multiplayer
             spawnSlots.Clear();
             hiderClient = null;
             foreach (var door in Doors) door.SetOpenImmediate(door.StartsOpen);
+            ClearIntro();
         }
 
         // Development builds and the editor start with whoever sits (UI proposal 8.5), so one person can test.
@@ -210,6 +213,7 @@ namespace HakoOnna.Multiplayer
             var messages = manager.CustomMessagingManager;
             messages.RegisterNamedMessageHandler(RoomStateMessage, ReceiveRoom);
             messages.RegisterNamedMessageHandler(RoomAskMessage, ReceiveAsk);
+            ListenToIntro();
         }
 
         // Server. Refusals are table keys: each client shows them in its own language.
@@ -245,6 +249,7 @@ namespace HakoOnna.Multiplayer
             }
             if (lobby == null || leaving || !lobby.Leave(clientId))
                 return;
+            IntroLeft(clientId);
             SendRoom();
             if (dedicated && lobby.Started && lobby.Members.Count == 0)
                 ReturnToMenu(null);
@@ -335,8 +340,8 @@ namespace HakoOnna.Multiplayer
             SendRoom();
         }
 
-        // Server: the line-up is final. Fresh match rules; each explorer at the spawn point of their seat (which is
-        // also their character), her pawn in a container (NetworkHider picks it).
+        // Server: the line-up is final. Fresh match rules, then the gate intro (LocalSession.Intro.cs); the pawns come
+        // when it is over, or at once in the solo test.
         private void BeginMatch()
         {
             Rules = new MatchRules(Config.ToRulesSettings(), ItemKind.Gasoline);
@@ -344,6 +349,13 @@ namespace HakoOnna.Multiplayer
                 Rules.AddContainer(i);
             spawnSlots.Clear();
             hiderClient = null;
+            if (!StartIntro()) SpawnMatchPawns();
+        }
+
+        // Server: each explorer at the spawn point of their seat (which is also their character), her pawn in a
+        // container (NetworkHider picks it).
+        private void SpawnMatchPawns()
+        {
             foreach (var member in lobby.Members)
             {
                 if (member.IsGhost)

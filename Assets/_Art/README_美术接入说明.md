@@ -408,7 +408,7 @@ House_Blockout
 ├─ Structure          静态墙地板，已设为 Static
 ├─ Containers         45 个容器实例，命名 <房间>_<类型>_<序号>
 ├─ Gameplay
-│   ├─ ExplorerSpawnPoints/SpawnPoint_0..4
+│   ├─ ExplorerSpawnPoints/SpawnPoint_0..4      按座位（大辅、美穗、健太、由香、直树）；2026-12-01 起在门前院子（大门开场在那里交出操作，Spawns.cs）
 │   ├─ SecretExitCandidates/SecretExitCandidate_i_<房间>/{Carpet, HatchAnchor}
 │   ├─ Safe_Kinko/{Model, Door/{Dial, Handle}, InteractPoint, KeyAnchor}
 │   ├─ MemorialPoint_Butsudan/InteractPoint     （超度地点，具体超度操作待定）
@@ -1456,7 +1456,7 @@ bool on = car.LightsOn;
 foreach (var beam in car.Beams) { }   // 两盏车灯（Light），要调亮度可以直接改
 ```
 
-**以后做开场动画时（UI 提案第 4 节，还没做）：** 车灯亮着开场，大门砰地关上时 `SetLights(false)`，对局里一直黑着【建议】（UI 提案 8.3 第 2 问，还没问用户）。车灯是两盏聚光灯（一盏带软阴影），对局里不要开着（灯光名额）。
+**开场动画（2026-12-01 做了，UI 提案 10.8）：** 车灯亮着开场，大门砰地关上时 `SetLights(false)`，对局里一直黑着（用户 2026-12-01 定）。车灯是两盏聚光灯（一盏带软阴影），对局里不要开着（灯光名额）。开场还会转动两扇门板（`GateDoor_L/R`，绕外侧边、院子那一面转，往院子里开），结束时放回关着的样子：门板和它们的细节不能设成静态，门板的大小、位置改了要告诉菜单会话。
 
 ### 菜单里的五个人：姿势、手电筒、相机（2026-11-30，菜单会话；主菜单和大厅已接，对局不用接）
 用户 2026-11-30 嫌门外的五个人“站姿太统一、聚在一起、待机像格斗游戏”，看了方案答“都按推荐”：每人一个不同的姿势和小动作，散开站。只在主菜单和大厅里用，对局的控制器 `Explorer.controller` 和对局的代码都没动。谁站在哪、做什么见 UI 提案 10.7。

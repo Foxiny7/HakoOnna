@@ -23,7 +23,8 @@ namespace HakoOnna.Multiplayer
             body = transform.Find("Body");
             if (IsServer)
             {
-                int start = Random.Range(0, session.Containers.Length);
+                // A random room upstairs (the user, 2026-11-26; HiderStarts). The development switches below still win.
+                int start = session.HiderStart();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                 if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-hakoHiderSmoke") >= 0)
                     start = System.Array.FindIndex(session.Containers, c => c.transform.parent.name == "Genkan_GetaBako_01");

@@ -154,6 +154,7 @@ namespace HakoOnna.Art.EditorTools
             BuildDust(lighting);
             BuildLandmarkLights(lighting);
             CheckItemSlots(containers); // V1.4：摆放点每局按东西的大小随机摆（程序调 ShuffleItemSlots）；这里查各种组合都不重叠，并改奥の間箪笥的范围
+            PlaceExplorerSpawns(gameplay); // 2026-12-01 大门开场之后在门前院子交出操作（Spawns.cs）：要用到上面所有的碰撞体
 
             ArtKit.EnsureFolder("Assets/_Art/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -552,7 +553,7 @@ namespace HakoOnna.Art.EditorTools
 
         static void BuildGameplayMarkers(Transform parent, Dictionary<string, Room> rooms, Palette pal)
         {
-            // 探索者出生点（玄関）
+            // 探索者出生点：先摆在玄関，最后 PlaceExplorerSpawns 搬到门前院子（2026-12-01，Spawns.cs）
             var spawns = ArtKit.Empty(parent, "ExplorerSpawnPoints", Vector3.zero);
             // 出生点、保险箱、仏坛按旧尺寸摆，之后和家具一起搬家（见 Rescale）
             Vector3[] sp = { OldPlan(1.4f,0,1.6f), OldPlan(2.7f,0,1.6f), OldPlan(4f,0,1.6f), OldPlan(2f,0,3.2f), OldPlan(3.4f,0,3.2f) };

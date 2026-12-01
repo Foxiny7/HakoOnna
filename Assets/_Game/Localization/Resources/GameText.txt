@@ -256,3 +256,8 @@ dialog.cannotConnect	无法连接到该地址。请检查地址和端口，并�
 dialog.noAddress	找不到该地址。	That address couldn't be found.
 dialog.lost	与房间的连接已断开。	Lost the connection to the room.
 dialog.hostLeft	房主离开了，房间已经关闭。	The host left and the room has closed.
+
+# ---- 大门开场（GateIntro、GameMenu.Intro，界面方案 4.1、10.8）----
+intro.skip	按空格键跳过	Press Space to skip	所有人都按了才跳过（用户 2026-12-01）
+intro.waiting	等待其他玩家跳过  {0}/{1}	Waiting for the others to skip  {0}/{1}	{0} = 已经按了的人数，{1} = 一共几个人
+intro.place	山间的废弃村落	An abandoned hill hamlet	【占位】开场快结束时摄像机日期下面的地名，还没定

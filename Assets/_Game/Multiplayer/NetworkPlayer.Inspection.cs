@@ -68,6 +68,8 @@ namespace HakoOnna.Multiplayer
             beam.color = new Color(1f, .95f, .84f);
             beam.shadows = LightShadows.Soft;
             beam.enabled = false;
+            // From the menu the match begins after the gate intro, where everyone switched their flashlight on.
+            if (IsServer && session.LampsOnAtStart && heldItem.Value == (int)ItemKind.Flashlight) lampOn.Value = true;
         }
 
         private void ReadEquipmentKeys(Keyboard keyboard)

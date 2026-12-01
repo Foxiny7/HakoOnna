@@ -143,15 +143,37 @@ namespace HakoOnna.Tests
             WalkRoute(new Vector3(x - 2.2f,y,23.205f), new Vector3(x,y,23.205f), true);
         }
 
+        // The explorers start in the forecourt, where the gate intro hands over (the user, 2026-12-01): just inside the
+        // gate, under the open sky, on the ground, with room to stand, facing the house and apart from each other.
         [Test]
-        public void SpawnPointsAreCovered()
+        public void SpawnPointsAreInTheForecourt()
         {
-            var spawns = house.GetRootGameObjects()[0].transform.Find("Gameplay/ExplorerSpawnPoints");
+            var root = house.GetRootGameObjects()[0].transform;
+            var spawns = root.Find("Gameplay/ExplorerSpawnPoints");
+            var gate = root.Find("Gameplay/Gate_Main").position;
+            var config = AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/_Game/Config/GameConfig.asset");
+            var physics = house.GetPhysicsScene();
+            var inside = new Collider[4];
             Assert.AreEqual(5, spawns.childCount);
             foreach (Transform spawn in spawns)
             {
-                Assert.IsTrue(house.GetPhysicsScene().Raycast(spawn.position + Vector3.up * 2, Vector3.up, out var hit, 3f));
-                Assert.AreEqual("Slab_1F",hit.collider.name);
+                var at = spawn.position;
+                Assert.That(at.z - gate.z, Is.InRange(1f, 6f), spawn.name + " inside the gate, toward the house");
+                Assert.That(Mathf.Abs(at.x - gate.x), Is.LessThan(2.5f), spawn.name + " in line with the gate");
+                Assert.IsFalse(physics.Raycast(at + Vector3.up * .1f, Vector3.up, out var roof, 20f, Physics.DefaultRaycastLayers,
+                    QueryTriggerInteraction.Ignore), spawn.name + " under " + roof.collider?.name);
+                Assert.IsTrue(physics.Raycast(at + Vector3.up * .3f, Vector3.down, out var ground, .36f, Physics.DefaultRaycastLayers,
+                    QueryTriggerInteraction.Ignore), spawn.name + " on the ground");
+                Assert.That(at.y - ground.point.y, Is.LessThan(.06f), spawn.name + " on the ground");
+                int blocked = physics.OverlapCapsule(at + Vector3.up * (config.PlayerRadius + .03f),
+                    at + Vector3.up * (config.PlayerHeight - config.PlayerRadius), config.PlayerRadius, inside,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                Assert.AreEqual(0, blocked, spawn.name + " inside " + inside[0]?.name);
+                Assert.That(Mathf.Abs(Mathf.DeltaAngle(spawn.eulerAngles.y, 0f)), Is.LessThan(30f), spawn.name + " facing the house");
+                foreach (Transform other in spawns)
+                    if (other != spawn)
+                        Assert.That(Vector3.Distance(at, other.position), Is.GreaterThan(config.PlayerRadius * 2f + .2f),
+                            spawn.name + " / " + other.name);
             }
         }
 
