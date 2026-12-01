@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -15,12 +17,38 @@ namespace HakoOnna.Art.EditorTools
     /// </list>
     /// 物品模型用外观已定稿的那几个预制体（Resources/Items）。不用场景生成的随机数，不影响别的东西的摆放。
     /// 焚烧炉自己带一个 BoxCollider，不放进 Dressing_Blockers（那里的挡块会被当成能放钥匙的台面）。
+    /// <para>拿法 7（2026-11-30，美术设定 5.2）：井的触发点挪到西南边，加拉桶的动作站点（只挪模型）；焚烧炉的触发点挪到倒汽油站的地方；
+    /// 井的挡块改成十字形（Garden.cs 用 <see cref="WellBlockers"/>）。现有场景不用重新生成：菜单“2b 场景补丁”只改这几处。</para>
     /// </summary>
     public static partial class HouseBlockoutGenerator
     {
         /// <summary>焚烧炉的位置（世界坐标，地面）：井东南约 2.5 m，勝手口出来那条飞石小路的西边约 1.5 m（不压飞石）。</summary>
         internal static readonly Vector3 IncineratorPos = new Vector3(2.5f, 0f, 25.9f);
         const float DrumBase = .1f, DrumR = .29f, DrumTop = .965f;
+        // 井架横梁下挂滑轮的铁钩高多少、滑轮的轮子半径
+        const float WellHookY = 1.76f, WellWheelR = .068f;
+        static Vector3 WheelCentre => new Vector3(WellHookX, WellHookY - .21f, 0f);
+
+        /// <summary>
+        /// 井的挡块（井的坐标里的地面中心、大小）。原来是一整块 1.5 × 1.25 m，四个角比圆井圈大出一截，西南边拉桶的触发点站不下；
+        /// 2026-11-30 改成十字形：井圈那一竖，加两根井架柱子那一横的两头（三块只挨着、不重叠，家具互不相交的测试才过得去）。
+        /// 人最近站到离井圈 0.22 m 的地方（胶囊半径）。
+        /// </summary>
+        internal static readonly (Vector3 at, Vector3 size)[] WellBlockers =
+        {
+            (Vector3.zero, new Vector3(1.06f, .8f, 1.25f)),
+            (new Vector3(-.64f, 0f, 0f), new Vector3(.22f, .8f, .4f)),
+            (new Vector3(.64f, 0f, 0f), new Vector3(.22f, .8f, .4f)),
+        };
+        // 井的触发点（碰撞胶囊站的地方，+Z 朝井）：西南边、离中心 0.91 m，站立的方块和挡块之间各留 2 cm；
+        // 拉桶时模型往东北滑 0.22 m 到动作站点：柱子南边、腿贴着井沿，朝绳结往上那段绳子（审核图里两只手都够得着的地方）
+        static readonly Vector3 WellInteract = new Vector3(-.79f, 0f, -.46f), WellAction = new Vector3(-.62f, 0f, -.32f);
+        // 拉桶时两只手握的那段绳子：柱子上的绳结 → 中间垂 3 cm → 轮子西边（和 BuildWellRig 里的绳子一样）
+        static readonly Vector3 PullTie = new Vector3(-.65f, .95f, .03f);
+        const float PullSag = .03f;
+        static Vector3 PullWheel => WheelCentre - new Vector3(WellWheelR, 0f, 0f);
+        // 焚烧炉的触发点 = 倒汽油时站的地方（拿法 7 审核图算的：出油口落在炉口靠人这边、边沿往里 7 cm），朝炉子（炉子坐标的 -Z）
+        static readonly Vector3 IncineratorStand = new Vector3(-.06f, 0f, .71f);
 
         static GameObject ItemPrefab(string id) =>
             AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Art/Resources/Items/{id}.prefab");
@@ -63,9 +91,8 @@ namespace HakoOnna.Art.EditorTools
             var cv = well.gameObject.AddComponent<WellVisual>();
 
             // 滑轮：物品模型竖起来，挂钩那头朝上，挂在横梁下的铁环上；轮子的轴沿 Z，绳子沿 X 绕过去
-            const float hookY = 1.76f, wheelR = .068f;
-            float wheelY = hookY - .21f;
-            var pulley = PlaceItem("Item_Pulley", well, "Part_Pulley", new Vector3(WellHookX, hookY - .149f, -.035f),
+            const float wheelR = WellWheelR;
+            var pulley = PlaceItem("Item_Pulley", well, "Part_Pulley", new Vector3(WellHookX, WellHookY - .149f, -.035f),
                 Quaternion.Euler(-90f, 0f, 0f));
 
             // 绳子：一盘放在西边井架脚边；有滑轮时从柱子上的绳结斜着上去、绕过轮子
@@ -82,10 +109,9 @@ namespace HakoOnna.Art.EditorTools
                 }
                 Tube(run, D.Straw, wrap, .009f, 5, true);
             }
-            var line = new List<Vector3> { post + new Vector3(.05f, 0f, .03f) };
-            var centre = new Vector3(WellHookX, wheelY, 0f);
-            var from = post + new Vector3(.05f, 0f, .03f);
-            line.Add(Vector3.Lerp(from, centre + new Vector3(-wheelR, 0f, 0f), .5f) + Vector3.down * .03f);
+            var line = new List<Vector3> { PullTie };   // 柱子上的绳结（post 往东 5 cm、往北 3 cm）
+            var centre = WheelCentre;
+            line.Add(Vector3.Lerp(PullTie, PullWheel, .5f) + Vector3.down * PullSag);
             for (int i = 0; i <= 8; i++)
             {
                 float a = Mathf.PI * (1f - i / 8f);
@@ -113,8 +139,7 @@ namespace HakoOnna.Art.EditorTools
             // 尸骨布包压在桶口上（比桶宽，湿的布垂在桶沿外面）
             var remains = PlaceItem("Item_Remains", hang, "Remains", new Vector3(0f, -bucketDown + .2f, 0f), Quaternion.Euler(0f, 60f, 6f));
 
-            var stand = ArtKit.Empty(well, "InteractPoint", new Vector3(1.25f, 0f, 0f));
-            stand.localRotation = Quaternion.Euler(0f, -90f, 0f);
+            var stand = WellStands(well, cv);
 
             // 平时：桶底在井口上面 12 cm；到底：桶没进水面（井里的水面在 0.2 m）以下
             float rest = dropTop.y - bucketDown - (.73f + .12f);
@@ -281,9 +306,114 @@ namespace HakoOnna.Art.EditorTools
             light.shadows = LightShadows.Soft;
             light.enabled = false;
 
-            var stand = ArtKit.Empty(inc, "InteractPoint", new Vector3(0f, 0f, 1f));
-            stand.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            var stand = IncineratorStandPoint(inc);
             cv.EditorConfigure(remains, wood.gameObject, gas.gameObject, burntGo, holeGlow, flames, embers, smoke, light, stand);
+        }
+
+        // ------------------------------------------------------------------ 拿法 7 的站点（2026-11-30）
+
+        /// <summary>井的触发点和拉桶的动作站点：有就挪，没有就新建；设进 WellVisual。返回触发点。生成场景和打补丁都用这个。</summary>
+        static Transform WellStands(Transform well, WellVisual cv)
+        {
+            var stand = Child(well, "InteractPoint");
+            stand.localPosition = WellInteract;
+            stand.localRotation = Quaternion.LookRotation(new Vector3(-WellInteract.x, 0f, -WellInteract.z));   // +Z 朝井中心
+            var action = Child(well, "ActionStand");
+            action.localPosition = WellAction;
+            // 朝两只手中间：绳子上 x = -0.5 的那一点（绳结往上那一段）
+            var mid = Vector3.Lerp(PullTie, PullWheel, .5f) + Vector3.down * PullSag;
+            var hands = Vector3.Lerp(PullTie, mid, Mathf.InverseLerp(PullTie.x, mid.x, -.5f)) - WellAction;
+            action.localRotation = Quaternion.LookRotation(new Vector3(hands.x, 0f, hands.z));
+            cv.EditorSetStands(stand, action, PullTie, PullWheel, PullSag);
+            return stand;
+        }
+
+        /// <summary>焚烧炉的触发点（也是倒汽油时站的地方）：有就挪，没有就新建。</summary>
+        static Transform IncineratorStandPoint(Transform inc)
+        {
+            var stand = Child(inc, "InteractPoint");
+            stand.localPosition = IncineratorStand;
+            stand.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            return stand;
+        }
+
+        static Transform Child(Transform parent, string name)
+        {
+            var t = parent.Find(name);
+            return t != null ? t : ArtKit.Empty(parent, name, Vector3.zero);
+        }
+
+        /// <summary>
+        /// 拿法 7（2026-11-30）的场景补丁：不重新生成，只改现有 House_Blockout 里的这几处，改完存盘——
+        /// 井的挡块换成十字形的三块（高度照场景里现在的，钥匙点降过的也保留）、井的触发点挪到西南边、加拉桶的动作站点、
+        /// 焚烧炉的触发点挪到倒汽油站的地方。再跑一次也一样。站的地方放不下人（和 PlayerDoorwayTests 一样的检查）就报错。
+        /// </summary>
+        [MenuItem("Hako/Art/2b 场景补丁：井和焚烧炉的站点（拿法 7）", priority = 21)]
+        public static void PatchTwoHandStands()
+        {
+            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var root = scene.GetRootGameObjects()[0].transform;
+            var gameplay = root.Find("Gameplay");
+            var well = gameplay != null ? gameplay.Find("Well_Ido") : null;
+            var inc = gameplay != null ? gameplay.Find("Incinerator_Shokyakuro") : null;
+            var blockers = root.Find("Props/Dressing_Blockers");
+            if (well == null || inc == null || blockers == null || well.GetComponent<WellVisual>() == null)
+                throw new System.InvalidOperationException("场景里没有 Gameplay/Well_Ido、Incinerator_Shokyakuro 或 Props/Dressing_Blockers（先重新生成场景）");
+
+            // 井的挡块：场景里现在的那几块（一块或者已经补过的三块），高度照第一块的
+            var old = new List<BoxCollider>();
+            foreach (Transform t in blockers)
+                if (t.name == "Blocker_Well" && t.GetComponent<BoxCollider>() != null) old.Add(t.GetComponent<BoxCollider>());
+            if (old.Count == 0) throw new System.InvalidOperationException("Dressing_Blockers 下面没有 Blocker_Well");
+            var first = old[0];
+            var floor = first.transform.position;
+            float height = first.size.y;
+            int index = first.transform.GetSiblingIndex();
+            var flags = GameObjectUtility.GetStaticEditorFlags(first.gameObject);
+            int layer = first.gameObject.layer;
+            for (int i = 0; i < WellBlockers.Length; i++)
+            {
+                var (at, size) = WellBlockers[i];
+                BoxCollider bc;
+                if (i < old.Count) bc = old[i];
+                else
+                {
+                    var go = new GameObject("Blocker_Well") { layer = layer };
+                    go.transform.SetParent(blockers, false);
+                    GameObjectUtility.SetStaticEditorFlags(go, flags);
+                    bc = go.AddComponent<BoxCollider>();
+                }
+                bc.transform.SetPositionAndRotation(floor + at, Quaternion.identity);
+                bc.transform.SetSiblingIndex(index + i);
+                bc.center = new Vector3(0f, height / 2f, 0f);
+                bc.size = new Vector3(size.x, height, size.z);
+            }
+            for (int i = WellBlockers.Length; i < old.Count; i++) Object.DestroyImmediate(old[i].gameObject);
+
+            WellStands(well, well.GetComponent<WellVisual>());
+            IncineratorStandPoint(inc);
+
+            // 和 PlayerDoorwayTests 一样：站的地方 0.48 × 1.64 × 0.48 m 不碰容器、陈设的碰撞体；再用游戏里的胶囊（半径 0.22、高 1.7）查一遍所有碰撞体
+            var furniture = root.Find("Containers").GetComponentsInChildren<BoxCollider>().Concat(root.Find("Props").GetComponentsInChildren<BoxCollider>()).ToArray();
+            Physics.SyncTransforms();
+            var log = new System.Text.StringBuilder("[Hako Art] 拿法 7 场景补丁：井的挡块 3 块，高 " + height.ToString("0.000") + " m");
+            foreach (var (name, marker, self) in new[] { ("井", well.Find("InteractPoint"), well), ("焚烧炉", inc.Find("InteractPoint"), inc) })
+            {
+                var standing = new Bounds(marker.position + Vector3.up * .83f, new Vector3(.48f, 1.64f, .48f));
+                foreach (var item in furniture)
+                    if (standing.Intersects(item.bounds)) Debug.LogError($"[Hako Art] {name}的触发点放不下人：碰到 {item.name}");
+                var bottom = marker.position + Vector3.up * .25f;
+                foreach (var c in Physics.OverlapCapsule(bottom, bottom + Vector3.up * 1.2f, .22f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                    if (c.transform != self) Debug.LogError($"[Hako Art] {name}的触发点：胶囊碰到 {c.name}");
+                var l = self.InverseTransformPoint(marker.position);
+                log.Append($"；{name}的触发点 ({l.x:0.00}, {l.z:0.00})，离中心 {new Vector2(l.x, l.z).magnitude:0.00} m");
+            }
+            var a = well.Find("ActionStand");
+            log.Append($"；拉桶站点离触发点 {Vector3.Distance(a.position, well.Find("InteractPoint").position):0.00} m");
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log(log.ToString());
         }
     }
 }

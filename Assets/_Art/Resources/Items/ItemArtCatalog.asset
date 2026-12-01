@@ -18,43 +18,661 @@ MonoBehaviour:
     icon: {fileID: 21300000, guid: ab5848f72dd2f4a4b9ad01591f8db6a1, type: 3}
     footprint: {x: 0.06503062, y: 0.19004084}
     height: 0.008799351
+    hold: 6
+    grip:
+      point: {x: 0, y: 0.004399657, z: -0.06081307}
+      axis: {x: 0, y: 0, z: 1}
+      face: {x: 0, y: 1, z: 0}
+      radius: 0.004
+      curl: 1.2
+    useClip: 3
+    view:
+      at: {x: 0.15, y: -0.18, z: 0.4}
+      axis: {x: 0, y: 1, z: 0}
+      face: {x: 0, y: 0, z: 1}
+    viewRaised:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewMotion:
+    - time: 0.35
+      pose:
+        at: {x: 0.06, y: -0.1, z: 0.46}
+        axis: {x: 0, y: 1, z: 0}
+        face: {x: 0, y: 0, z: 1}
+    - time: 0.72
+      pose:
+        at: {x: 0.06, y: -0.1, z: 0.46}
+        axis: {x: 0, y: 1, z: 0}
+        face: {x: 0, y: 0, z: 1}
+    viewReload:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    tip: {x: 0, y: 0, z: 0}
+    support: {x: 0, y: 0, z: 0}
   - id: Item_Bucket
     prefab: {fileID: 3430230812204848703, guid: c7a94dcf2735acd42aefa24f2315c174, type: 3}
     icon: {fileID: 21300000, guid: 9697bff3ba979304fb9c28ec8393a52d, type: 3}
     footprint: {x: 0.17352057, y: 0.16171591}
     height: 0.26001316
+    hold: 0
+    grip:
+      point: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+      radius: 0
+      curl: 0
+    useClip: 0
+    view:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewRaised:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewMotion: []
+    viewReload:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    tip: {x: 0, y: 0, z: 0}
+    support: {x: 0, y: 0, z: 0}
   - id: Item_Rope
     prefab: {fileID: 3430828510179519566, guid: 8886c336ce4ebb94abd4df658757cadd, type: 3}
     icon: {fileID: 21300000, guid: 689e86cc346f7354797e869473b40da0, type: 3}
     footprint: {x: 0.31800383, y: 0.29499987}
     height: 0.046884373
+    hold: 0
+    grip:
+      point: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+      radius: 0
+      curl: 0
+    useClip: 0
+    view:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewRaised:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewMotion: []
+    viewReload:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    tip: {x: 0, y: 0, z: 0}
+    support: {x: 0, y: 0, z: 0}
   - id: Item_Pulley
     prefab: {fileID: 4686986486232856848, guid: 09bbb5efcd355214db72ebd6193d9a10, type: 3}
     icon: {fileID: 21300000, guid: 495652e4609017147bae185bb2b9455c, type: 3}
     footprint: {x: 0.17, y: 0.29849336}
     height: 0.06900002
+    hold: 0
+    grip:
+      point: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+      radius: 0
+      curl: 0
+    useClip: 0
+    view:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewRaised:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewMotion: []
+    viewReload:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    tip: {x: 0, y: 0, z: 0}
+    support: {x: 0, y: 0, z: 0}
   - id: Item_Matches
     prefab: {fileID: 2029930611749925834, guid: 425d3ab98466ec940af71f74de2b0ce4, type: 3}
     icon: {fileID: 21300000, guid: c52073aa54bb05f44a8ac220a357d786, type: 3}
     footprint: {x: 0.036, y: 0.070499994}
     height: 0.017000008
+    hold: 0
+    grip:
+      point: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+      radius: 0
+      curl: 0
+    useClip: 0
+    view:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewRaised:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewMotion: []
+    viewReload:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    tip: {x: 0, y: 0, z: 0}
+    support: {x: 0, y: 0, z: 0}
   - id: Item_Firewood
     prefab: {fileID: 4355115039158351332, guid: de3d02b419ac5f044a5a2d0ad903a214, type: 3}
     icon: {fileID: 21300000, guid: 04e667bc6333cff4dadf0bfa302d0115, type: 3}
     footprint: {x: 0.25734642, y: 0.36488366}
     height: 0.12591487
+    hold: 0
+    grip:
+      point: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+      radius: 0
+      curl: 0
+    useClip: 0
+    view:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewRaised:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewMotion: []
+    viewReload:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    tip: {x: 0, y: 0, z: 0}
+    support: {x: 0, y: 0, z: 0}
   - id: Item_Radio
     prefab: {fileID: 1088786577082920406, guid: 819d37f739e63d347b4d980080eb38ad, type: 3}
     icon: {fileID: 21300000, guid: 265a8f1abe9600447bdb747316716a44, type: 3}
     footprint: {x: 0.0582, y: 0.17249998}
     height: 0.028100021
+    hold: 0
+    grip:
+      point: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+      radius: 0
+      curl: 0
+    useClip: 0
+    view:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewRaised:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewMotion: []
+    viewReload:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    tip: {x: 0, y: 0, z: 0}
+    support: {x: 0, y: 0, z: 0}
   - id: Item_Bag_Shingen
     prefab: {fileID: 6541385544370599521, guid: 764635d436ef4c540be841bb37f5078c, type: 3}
     icon: {fileID: 21300000, guid: 5db15feb25f32784db1899e42479ae97, type: 3}
     footprint: {x: 0.21618949, y: 0.20334564}
     height: 0.252375
+    hold: 0
+    grip:
+      point: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+      radius: 0
+      curl: 0
+    useClip: 0
+    view:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewRaised:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewMotion: []
+    viewReload:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    tip: {x: 0, y: 0, z: 0}
+    support: {x: 0, y: 0, z: 0}
   - id: Item_Remains
     prefab: {fileID: 5026830726723224187, guid: 6a47c4281ef3d4048b77da402e37bb60, type: 3}
     icon: {fileID: 21300000, guid: 91e060517df2f604eb79bef29971e2ab, type: 3}
     footprint: {x: 0.30625236, y: 0.24375215}
     height: 0.20648853
+    hold: 0
+    grip:
+      point: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+      radius: 0
+      curl: 0
+    useClip: 0
+    view:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewRaised:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewMotion: []
+    viewReload:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    tip: {x: 0, y: 0, z: 0}
+    support: {x: 0, y: 0, z: 0}
+  - id: Item_Tonic
+    prefab: {fileID: 6825673532117667190, guid: 179e8b7595063234e83c1de9e3fc4885, type: 3}
+    icon: {fileID: 21300000, guid: 68c3055834a3f034cadf645ed0e7bb10, type: 3}
+    footprint: {x: 0.032440394, y: 0.03225501}
+    height: 0.092099994
+    hold: 5
+    grip:
+      point: {x: 0, y: 0.036, z: 0.00013}
+      axis: {x: 0, y: 1, z: 0}
+      face: {x: 0, y: 0, z: -1}
+      radius: 0.016
+      curl: 1
+    useClip: 2
+    view:
+      at: {x: 0.17, y: -0.19, z: 0.4}
+      axis: {x: 0, y: 1, z: 0}
+      face: {x: 0, y: 0, z: 1}
+    viewRaised:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewMotion:
+    - time: 0.28
+      pose:
+        at: {x: 0.02, y: -0.085, z: 0.2}
+        axis: {x: -0.10002001, y: -0.5001, z: -0.8601721}
+        face: {x: -0.69310325, y: 0.69310325, z: 0.1980295}
+    - time: 0.78
+      pose:
+        at: {x: 0.02, y: -0.085, z: 0.2}
+        axis: {x: -0.10002001, y: -0.5001, z: -0.8601721}
+        face: {x: -0.69310325, y: 0.69310325, z: 0.1980295}
+    viewReload:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    tip: {x: 0, y: 0, z: 0}
+    support: {x: 0, y: 0, z: 0}
+  - id: Item_Omamori
+    prefab: {fileID: 5506172697639367544, guid: 612d6e89a60d6fe44a7652cb25da9ad3, type: 3}
+    icon: {fileID: 21300000, guid: 536945d9fe2984a4ba8e765d32e96ea3, type: 3}
+    footprint: {x: 0.045, y: 0.11214084}
+    height: 0.009360655
+    hold: 6
+    grip:
+      point: {x: 0, y: 0.00309, z: -0.03207}
+      axis: {x: 0, y: 0, z: 1}
+      face: {x: 0, y: 1, z: 0}
+      radius: 0.006
+      curl: 1.2
+    useClip: 3
+    view:
+      at: {x: 0.15, y: -0.18, z: 0.4}
+      axis: {x: 0, y: 1, z: 0}
+      face: {x: 0, y: 0, z: 1}
+    viewRaised:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewMotion:
+    - time: 0.35
+      pose:
+        at: {x: 0.06, y: -0.1, z: 0.46}
+        axis: {x: 0, y: 1, z: 0}
+        face: {x: 0, y: 0, z: 1}
+    - time: 0.72
+      pose:
+        at: {x: 0.06, y: -0.1, z: 0.46}
+        axis: {x: 0, y: 1, z: 0}
+        face: {x: 0, y: 0, z: 1}
+    viewReload:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    tip: {x: 0, y: 0, z: 0}
+    support: {x: 0, y: 0, z: 0}
+  - id: Item_DipNeedle
+    prefab: {fileID: 6877987023954768745, guid: d5b1be138b6804b4795b38d08a3ca432, type: 3}
+    icon: {fileID: 21300000, guid: d27984fb2762b89498e59ca4a392b4da, type: 3}
+    footprint: {x: 0.07, y: 0.09788161}
+    height: 0.017500013
+    hold: 4
+    grip:
+      point: {x: 0, y: 0.009, z: 0.02606}
+      axis: {x: 0, y: 0, z: 1}
+      face: {x: 0, y: -1, z: 0}
+      radius: 0.006
+      curl: 1.25
+    useClip: 1
+    view:
+      at: {x: 0.17, y: -0.19, z: 0.4}
+      axis: {x: 0, y: 1, z: 0}
+      face: {x: 0, y: 0, z: 1}
+    viewRaised:
+      at: {x: 0.05, y: -0.08, z: 0.32}
+      axis: {x: 0, y: 1, z: 0}
+      face: {x: 0, y: 0, z: 1}
+    viewMotion: []
+    viewReload:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    tip: {x: 0, y: 0, z: 0}
+    support: {x: 0, y: 0, z: 0}
+  - id: Item_BloodMirror
+    prefab: {fileID: 9064541735161783018, guid: e9b04161fadf2954f9e3451ebae9588c, type: 3}
+    icon: {fileID: 21300000, guid: 03d4084e749faf141aea11b209126e06, type: 3}
+    footprint: {x: 0.1104, y: 0.2077}
+    height: 0.0061000325
+    hold: 4
+    grip:
+      point: {x: 0, y: 0.0025, z: -0.05635}
+      axis: {x: 0, y: 0, z: 1}
+      face: {x: 0, y: -1, z: 0}
+      radius: 0.008
+      curl: 1.2
+    useClip: 1
+    view:
+      at: {x: 0.17, y: -0.19, z: 0.4}
+      axis: {x: 0, y: 1, z: 0}
+      face: {x: 0, y: 0, z: 1}
+    viewRaised:
+      at: {x: 0.05, y: -0.17, z: 0.33}
+      axis: {x: 0, y: 0.97072834, z: -0.2401802}
+      face: {x: 0, y: 0.2401802, z: 0.97072834}
+    viewMotion: []
+    viewReload:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    tip: {x: 0, y: 0, z: 0}
+    support: {x: 0, y: 0, z: 0}
+  - id: Item_Thermometer
+    prefab: {fileID: 9104685638738702051, guid: 4cd90840143f3a348b072daf6906a09e, type: 3}
+    icon: {fileID: 21300000, guid: 8bcfdebff55bb6b44a6d3b2814febb6f, type: 3}
+    footprint: {x: 0.042, y: 0.20999998}
+    height: 0.01770002
+    hold: 0
+    grip:
+      point: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+      radius: 0
+      curl: 0
+    useClip: 0
+    view:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewRaised:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewMotion: []
+    viewReload:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    tip: {x: 0, y: 0, z: 0}
+    support: {x: 0, y: 0, z: 0}
+  - id: Item_MetalDetector
+    prefab: {fileID: 6650319689848176113, guid: 9f6b2458121aae24f939ba7be2820dd6, type: 3}
+    icon: {fileID: 21300000, guid: a96f0a131fbb156469667bb48d8feefc, type: 3}
+    footprint: {x: 0.23738663, y: 1.1941437}
+    height: 0.27424246
+    hold: 1
+    grip:
+      point: {x: 0.03329, y: 0.09128, z: 0.55534}
+      axis: {x: 0.09595, y: 0.98085, z: 0.16949}
+      face: {x: 0.0011799964, y: 0.19532938, z: -0.980737}
+      radius: 0.016
+      curl: 1
+    useClip: 0
+    view:
+      at: {x: 0.25, y: -0.22, z: 0.46}
+      axis: {x: -0.06576922, y: 0.97437006, z: 0.21512185}
+      face: {x: -0.28646138, y: -0.20005411, z: 0.93697286}
+    viewRaised:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewMotion: []
+    viewReload:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    tip: {x: -0.0047729104, y: 0.0211986, z: -0.51629686}
+    support: {x: 0, y: 0, z: 0}
+  - id: Item_Nata
+    prefab: {fileID: 2419628608219879430, guid: c11acb13fe859e44493e863aa3b9ffd4, type: 3}
+    icon: {fileID: 21300000, guid: ba500458a1d2f9d4daa39e50b6e3a8e7, type: 3}
+    footprint: {x: 0.34300673, y: 0.05587942}
+    height: 0.027534915
+    hold: 8
+    grip:
+      point: {x: -0.10546, y: 0.01359, z: 0.01012}
+      axis: {x: 0.9999904, y: -0.004350002, z: 0.00056000025}
+      face: {x: -0.00055999734, y: -0.25391877, z: -0.96722543}
+      radius: 0.013
+      curl: 1.15
+    useClip: 4
+    view:
+      at: {x: 0.22, y: -0.24, z: 0.4}
+      axis: {x: -0.15019539, y: 0.5507164, z: 0.8210681}
+      face: {x: 0, y: 0, z: 1}
+    viewRaised:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewMotion:
+    - time: 0.12
+      pose:
+        at: {x: 0.24, y: -0.02, z: 0.3}
+        axis: {x: -0.10088665, y: 0.85753655, z: -0.5044333}
+        face: {x: 0, y: 0.5070201, z: 0.86193424}
+    - time: 0.3
+      pose:
+        at: {x: 0.12, y: -0.14, z: 0.4}
+        axis: {x: -0.1003569, y: 0.15053536, z: 0.9834976}
+        face: {x: 0, y: -1, z: 0}
+    - time: 0.42
+      pose:
+        at: {x: 0.04, y: -0.36, z: 0.36}
+        axis: {x: -0.1506872, y: -0.6027488, z: 0.7835734}
+        face: {x: 0, y: -0.79262394, z: -0.6097108}
+    viewReload:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    tip: {x: 0, y: 0, z: 0}
+    support: {x: 0, y: 0, z: 0}
+  - id: Item_Kama
+    prefab: {fileID: 529675129668383675, guid: 3677ec2a2a932d741aa1e3a45b04a18f, type: 3}
+    icon: {fileID: 21300000, guid: e2abb6117f82e9243abe3fdf2c79efc9, type: 3}
+    footprint: {x: 0.19029763, y: 0.3443493}
+    height: 0.02569337
+    hold: 8
+    grip:
+      point: {x: -0.08051, y: 0.01146, z: -0.06214}
+      axis: {x: 0.00015999976, y: 0.004789993, z: 0.99998856}
+      face: {x: 0.9977023, y: -0.067750156, z: 0.00016000037}
+      radius: 0.012
+      curl: 1.15
+    useClip: 6
+    view:
+      at: {x: 0.22, y: -0.25, z: 0.4}
+      axis: {x: -0.09950372, y: 0.79602975, z: 0.5970223}
+      face: {x: 0, y: 0, z: 1}
+    viewRaised:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewMotion:
+    - time: 0.15
+      pose:
+        at: {x: 0.34, y: -0.14, z: 0.3}
+        axis: {x: 0.57436645, y: 0.5438297, z: 0.6118436}
+        face: {x: 0.7198463, y: -0.34202012, z: 0.6040228}
+    - time: 0.4
+      pose:
+        at: {x: 0.02, y: -0.16, z: 0.42}
+        axis: {x: -0.6840673, y: 0.30963147, z: 0.66043943}
+        face: {x: -0.52654076, y: -0.57357645, z: 0.6275069}
+    - time: 0.55
+      pose:
+        at: {x: -0.14, y: -0.26, z: 0.34}
+        axis: {x: -0.9096252, y: 0.3908709, z: 0.14071956}
+        face: {x: -0.83651626, y: -0.5, z: 0.22414395}
+    viewReload:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    tip: {x: 0, y: 0, z: 0}
+    support: {x: 0, y: 0, z: 0}
+  - id: Item_Bokken
+    prefab: {fileID: 8451634174537007787, guid: b274b4298f760f849a2cbb62c64fefb1, type: 3}
+    icon: {fileID: 21300000, guid: f7e20f340f9622447857430ee871a506, type: 3}
+    footprint: {x: 0.07792112, y: 1.0204754}
+    height: 0.06757494
+    hold: 8
+    grip:
+      point: {x: 0.00288, y: 0.03694, z: -0.31852}
+      axis: {x: 0.0033400005, y: -0.040100005, z: 0.9991901}
+      face: {x: -0.9862478, y: -0.16523963, z: -0.0033399926}
+      radius: 0.014
+      curl: 1.1
+    useClip: 8
+    view:
+      at: {x: 0.22, y: -0.26, z: 0.38}
+      axis: {x: -0.25069034, y: 0.6217121, z: 0.74204344}
+      face: {x: 0, y: 0, z: 1}
+    viewRaised:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewMotion:
+    - time: 0.25
+      pose:
+        at: {x: 0.14, y: 0.1, z: 0.22}
+        axis: {x: -0.10002001, y: 0.5001, z: -0.8601721}
+        face: {x: 0, y: 0.8645072, z: 0.50262046}
+    - time: 0.38
+      pose:
+        at: {x: 0.06, y: -0.1, z: 0.46}
+        axis: {x: -0.049875468, y: 0.049875468, z: 0.99750936}
+        face: {x: 0, y: -1, z: 0}
+    - time: 0.5
+      pose:
+        at: {x: 0.04, y: -0.34, z: 0.4}
+        axis: {x: -0.09993008, y: -0.54961544, z: 0.8294196}
+        face: {x: 0, y: -0.8335922, z: -0.5523804}
+    viewReload:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    tip: {x: 0, y: 0, z: 0}
+    support: {x: 0, y: 0, z: 0}
+  - id: Item_Shotgun
+    prefab: {fileID: 4882665474481270630, guid: 1172365c1afa6774aa9695143a6a8ac6, type: 3}
+    icon: {fileID: 21300000, guid: 3b1041ebb8059e94294c572996b77308, type: 3}
+    footprint: {x: 0.1935148, y: 1.1125}
+    height: 0.04499648
+    hold: 9
+    grip:
+      point: {x: -0.02164, y: 0.02064, z: -0.25575}
+      axis: {x: -0.90379816, y: -0.042039916, z: 0.42588913}
+      face: {x: 0, y: 0, z: 1}
+      radius: 0.017
+      curl: 1
+    useClip: 0
+    view:
+      at: {x: 0.17004645, y: -0.19950877, z: 0.16974676}
+      axis: {x: -0.088709176, y: 0.89186096, z: 0.44352528}
+      face: {x: -0.19603133, y: -0.029404707, z: 0.98015666}
+    viewRaised:
+      at: {x: 0.042951368, y: -0.13471127, z: 0.0999822}
+      axis: {x: -0.020729883, y: 0.92022675, z: 0.3908361}
+      face: {x: -0.052918047, y: 0.037798617, z: 0.99788326}
+    viewMotion: []
+    viewReload:
+      at: {x: 0.070264235, y: -0.19642168, z: 0.4888917}
+      axis: {x: -0.14614189, y: 0.82223773, z: 0.5500615}
+      face: {x: -0.10025087, y: -0.15711464, z: 0.98247886}
+    tip: {x: 0, y: 0, z: 0}
+    support: {x: 0, y: 0, z: 0}
+  - id: Item_ShellBox
+    prefab: {fileID: 2461360422964319977, guid: 137f0860e0910314eaf446f9f8a01ee7, type: 3}
+    icon: {fileID: 21300000, guid: 36b4b89bb27bc9b49bb143a850608a12, type: 3}
+    footprint: {x: 0.114, y: 0.114}
+    height: 0.072000004
+    hold: 0
+    grip:
+      point: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+      radius: 0
+      curl: 0
+    useClip: 0
+    view:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewRaised:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewMotion: []
+    viewReload:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    tip: {x: 0, y: 0, z: 0}
+    support: {x: 0, y: 0, z: 0}
+  - id: Item_Gasoline
+    prefab: {fileID: 1744665953840846452, guid: 05b864b536851c84d849ed54f1a67212, type: 3}
+    icon: {fileID: 21300000, guid: 8d933d447f769df4c8b73d792517df7e, type: 3}
+    footprint: {x: 0.17174388, y: 0.3503299}
+    height: 0.45515996
+    hold: 0
+    grip:
+      point: {x: 0, y: 0.44765994, z: 0.000000029802322}
+      axis: {x: 1, y: 0, z: 0}
+      face: {x: 0, y: 1, z: 0}
+      radius: 0.01
+      curl: 1
+    useClip: 0
+    view:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewRaised:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    viewMotion: []
+    viewReload:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+    tip: {x: 0.03970703, y: 0.4185904, z: -0.12978463}
+    support: {x: 0, y: 0.005, z: 0.17016499}

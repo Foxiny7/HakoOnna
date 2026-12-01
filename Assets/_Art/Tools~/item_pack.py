@@ -50,6 +50,18 @@ ORDER = [
     ("Item_Remains", "尸骨布包"),
     ("Item_Bag_Zuda", "包 1：頭陀袋"),
     ("Item_Bag_Shingen", "包 2：信玄袋"),
+    # fourth batch, 2026-11-29
+    ("Item_Tonic", "提神药（気付け薬）"),
+    ("Item_Omamori", "御守（お守り）"),
+    ("Item_DipNeedle", "伏角计（古い伏角計）"),
+    ("Item_BloodMirror", "血银镜（柄鏡）"),
+    ("Item_Thermometer", "寒暖计（寒暖計）"),
+    ("Item_MetalDetector", "金属探测仪"),
+    ("Item_Nata", "柴刀（鉈）"),
+    ("Item_Kama", "镰刀（鎌）"),
+    ("Item_Bokken", "木刀"),
+    ("Item_Shotgun", "猎枪（上下双管）"),
+    ("Item_ShellBox", "散弹盒"),
 ]
 ONLY = [a for a in sys.argv[3:] if not a.startswith("--")]          # optional: pack and tile only these models
 TAG = next((a[6:] for a in sys.argv[3:] if a.startswith("--tag=")), "")
@@ -142,6 +154,47 @@ def main():
     p = os.path.join(SHEET_DIR, f"items_review_{datetime.date.today().isoformat()}{'_' + TAG if TAG else ''}.jpg")
     sheet.save(p, quality=88)
     print("sheet", p, sheet.size)
+    states_sheet(blocks, p)
+
+
+def states_sheet(blocks, p):
+    """Second sheet next to the first (<sheet>_states.jpg): the looks an item takes in play (the needle in the dark,
+    blood on the mirror, the gun broken open), from item_build.py's <Model>_s<k>.png and <Model>_states.json."""
+    import json
+    T, G, LAB, CAP = 360, 10, 40, 30
+    rows = []
+    for model, label, _tiles in blocks:
+        jp = os.path.join(REVIEW, f"{model}_states.json")
+        if not os.path.exists(jp):
+            continue
+        with open(jp, encoding="utf-8") as f:
+            caps = json.load(f)
+        tiles = []
+        for k, cap in enumerate(caps):
+            ip = os.path.join(REVIEW, f"{model}_s{k}.png")
+            if os.path.exists(ip):
+                tiles.append((Image.open(ip).convert("RGB").resize((T, T), Image.LANCZOS), cap))
+        if tiles:
+            rows.append((label, tiles))
+    if not rows:
+        return None
+    n = max(len(t) for _l, t in rows)
+    W = G * 6 + n * T + (n - 1) * G
+    H = G * 2 + len(rows) * (LAB + T + CAP + G * 2)
+    sheet = Image.new("RGB", (W, H), (24, 24, 26))
+    dr = ImageDraw.Draw(sheet)
+    f1, f2 = font(22), font(16)
+    for r, (label, tiles) in enumerate(rows):
+        y0 = G * 2 + r * (LAB + T + CAP + G * 2)
+        dr.text((G * 3, y0 + 4), label + "：状态", fill=(235, 232, 225), font=f1)
+        for i, (im, cap) in enumerate(tiles):
+            x = G * 3 + i * (T + G)
+            sheet.paste(im, (x, y0 + LAB))
+            dr.text((x + 2, y0 + LAB + T + 6), cap, fill=(200, 196, 188), font=f2)
+    q = p.replace(".jpg", "_states.jpg")
+    sheet.save(q, quality=88)
+    print("states sheet", q, sheet.size)
+    return q
 
 
 main()

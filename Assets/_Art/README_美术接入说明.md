@@ -1052,7 +1052,7 @@ Sprite icon = entry.icon;                                   // 物品栏
 7. 声音：文件名在 `Docs/HakoOnna_Audio_ElevenLabs_Brief.md` 第 8 节；等设计者挑好、剪好放进 `Assets/_Game/Resources/Foley/` 以后再接。
 
 **这次不做 / 还没有的：**
-- 拿在手上的位置和朝向：美术还没给，【待定】。先沿用现在手上占位的做法。
+- 拿在手上的位置、朝向和手的动作：见下面“物品拿在手上：拿法和手的动作”一节（2026-11-30）。没有拿法的（水桶、绳子、柴……）不拿在手上。
 - 木桶、绳子、滑轮装到井上的样子，焚烧炉：见下面“尸骨路线：井和焚烧炉”一节。符纸贴在容器上、烧掉的样子见下一节。
 - 尸骨布包背在背上、挂在井绳上：见下面“探索者身上背的东西”一节。
 - 頭陀袋（`Item_Bag_Zuda`）：用户选了信玄袋，这个不用了，不在目录里，文件先留着。
@@ -1063,6 +1063,235 @@ Sprite icon = entry.icon;                                   // 物品栏
 1. 9 种物品丢在木地板、榻榻米、石头地上，都贴着地，不悬空、不陷进去；多个客户端看到的朝向一样。
 2. 放进 8 种容器，不穿出容器，和别的东西不重叠（一抱柴和一盘绳子最大，木桶和包最高，约 25 cm；重点看下駄箱、米びつ）。
 3. 物品栏里的图标都看得出是什么（包不进格子，它的图标留给提示用）。
+
+### 物品模型：第四批 11 件（2026-11-29，外观已定稿，还没接进游戏）
+对应 `Docs/HakoOnna_Originality_Rework.md` 4.3 的“第四批”：7.6 的提神药、御守和 4 件情报物品，2.6 击杀路线的 4 件武器和散弹盒。规则（秒数、远近、伤害、散弹 a、b）都在返工文档里，这里只讲模型和表现怎么用。
+
+**有什么：**
+- 和上一节一样：预制体 `Assets/_Art/Resources/Items/<id>.prefab`，目录 `ItemArtCatalog` 加了这 11 条（现在一共 20 条），图标 `Assets/_Art/Textures/Items/Icons/Icon_<名字>.png`。图标一览 `Docs/screenshots/items/items_icons_2026-11-29_b4.png`。
+- 有自己材质的零件，`Editor/ItemArtSetup.Parts.cs` 按模型里的名字配：
+  - `Glass` 是玻璃：伏角计的表盘玻璃、寒暖计的玻璃管。透明，不投影。
+  - `NeedleLume` 是伏角计针上的夜光漆，自己发绿光，黑里看得见。
+  - `MirrorFace` 是血银镜的镜面：旧锡镜，有一点冷光【建议】；血是盖在上面 0.1 mm 的一层 `MirrorBlood`。
+- 会动的三件带一个表现脚本。纯表现：不同步、不放声音，每个客户端自己调。轴和方向是编辑器从模型算好写进去的，不要手改。
+
+| 物品 | 脚本 | 怎么调 |
+|---|---|---|
+| 伏角计 | `DipNeedleVisual` | `SetReading(1)` 她在楼上，针往上翘；`SetReading(-1)` 在楼下，往下垂；`SetReading(0)` 同一层，平着。针摆过去、晃几下才停。拿在手上时设 `Held = true`，针会轻轻抖 |
+| 血银镜 | `BloodMirrorVisual` | `Show(BloodMirrorVisual.Range.Far / Mid / Near)`：远 = 边上一圈血，中 = 一半，近 = 整面；血从边上往里漫，1.6 秒到整面。`Clear()` 退干净，2.5 秒 |
+| 猎枪 | `ShotgunVisual` | `Break(true)` 掰开（枪管往下转 40°，0.22 秒），`Break(false)` 合上；`SetLoaded(0–2)` 弹膛里有几发（先下管）；`SetEjected(true)` 两发退出来 2.5 cm |
+
+| id | 是什么 | 占地 X × Z（cm） | 高（cm） |
+|---|---|---|---|
+| `Item_Tonic` | 提神药（立着的小药瓶） | 3.2 × 3.2 | 9.2 |
+| `Item_Omamori` | 御守 | 4.5 × 11.2 | 0.9 |
+| `Item_DipNeedle` | 伏角计 | 7.0 × 9.8 | 1.8 |
+| `Item_BloodMirror` | 血银镜 | 11.0 × 20.8 | 0.6 |
+| `Item_Thermometer` | 寒暖计 | 4.2 × 21.0 | 1.8 |
+| `Item_MetalDetector` | 金属探测仪 | 23.7 × 119.4 | 27.4 |
+| `Item_Nata` | 柴刀 | 34.3 × 5.6 | 2.8 |
+| `Item_Kama` | 镰刀 | 19.0 × 34.4 | 2.6 |
+| `Item_Bokken` | 木刀 | 7.8 × 102.0 | 6.8 |
+| `Item_Shotgun` | 猎枪（侧躺） | 19.4 × 111.3 | 4.5 |
+| `Item_ShellBox` | 散弹盒 | 11.4 × 11.4 | 7.2 |
+
+**接入步骤（给玩法）：**
+1. `ItemKind` 里加这 11 种，再在 `ItemKind → id` 的对照表里加上表第一列。界面上显示的名字用中文，见返工文档 2.4。
+2. 地上、容器里、物品栏：和上一节第 2–4 步一样。木刀约 1 m、猎枪约 1.1 m，只放进放得下的容器（長持、押入れ一类，返工文档 2.6）；金属探测仪约 1.2 m，也一样。放进去时检查不穿出去。
+3. 寒暖计：带在身上就在 HUD 上一直显示她的能量档（7.6），模型只在地上和容器里出现。
+4. 伏角计：拿在手上时设 `Held = true`。用一下时按她在哪层调 `SetReading`（1 分钟一次、她在附近给能量，见 7.6）；收起来设 `Held = false`。
+5. 血银镜：用一下按远近调 `Show`，过几秒再 `Clear()`，显示多久由玩法定。远近的米数是 7.6 的【占位】。
+6. 猎枪：拿在手上时掰开、退壳、塞弹、合上由 `ExplorerHands.Reload(n)` 管，开枪的上跳由 `ExplorerHands.Use()` 管（下一节），不要再自己调下面这些。`ShotgunVisual` 本身的接口：装弹是 `Break(true)` → `SetEjected(true)` → `SetLoaded(n)` → `SetEjected(false)` → `Break(false)`；开一枪 `SetLoaded` 减 1（先打下管）。开枪的火光、声音不在这个脚本里。
+7. 提神药、御守、金属探测仪、柴刀、镰刀、木刀、散弹盒：只有模型，没有脚本。
+
+**这次不做 / 还没有的：**
+- 拿在手上的位置、朝向和手的动作（美术设定 5.2 的拿法）：2026-11-30 做了，见下一节“物品拿在手上：拿法和手的动作”。
+- 御守用掉时线断的样子：和自救 QTE 的提示音一起做（返工文档 7.6）。
+- 金属探测仪拿着时探头左右扫：2026-11-30 做了（`ExplorerHands`，下一节）。
+- 她挨打越多身上越破、被打死倒下消失：她的模型那边的事（2.6）。
+- 声音：还没做。
+
+**要检查的：**
+1. 11 件丢在木地板、榻榻米、石头地上都贴着地；放进容器不穿出去，长的三件重点看。
+2. 黑屋子里（拿着别的物品时手电收着）：伏角计的夜光针、血银镜的血看得清。
+3. 血银镜的血离远、斜着看都不闪。
+4. 猎枪掰开、合上时，枪管不穿进机匣，散弹跟着枪管走。
+
+### 物品拿在手上：拿法和手的动作（2026-11-30，外观已定稿，还没接进游戏）
+对应美术设定 5.2：拿法表；规则 1 一次只拿一件，手电也是其中一件。
+
+**有什么：**
+- 运行时脚本 `Scripts/ExplorerHands.cs`（`HakoOnna.Art.ExplorerHands`），加在探索者模型（`ExplorerVisual` 那个物体）上。
+  - 它生成手上那件物品的模型，放进右手（猎枪两只手），管举起来、用一次、装弹时手和物品怎么动。
+  - 纯表现：不同步、不放声音，每个客户端自己调。
+- 控制器 `Explorer.controller` 加了两层，状态、过渡一模一样，`ExplorerHands` 一起切：
+  - 第 1 层 `Hands`：只管上半身（遮罩 `Explorer_UpperBody.mask`：身体、头、两条胳膊、手指）。
+  - 第 2 层 `HandsLegs`：只管根（身体的位置和朝向）和两条腿（遮罩 `Explorer_Legs.mask`）。站着不动时调上来，整个人播片段，和审核图一样；走着、蹲着时是 0，腿照常走。
+  - 默认权重都是 0。两层的权重和播哪个状态都由 `ExplorerHands` 设，程序不要碰。
+  - 片段都来自已经在用的 Quaternius UAL 1、2（CC0），用户 2026-11-29 看审核图挑的：
+
+  | 片段（`HandsClip`） | 来源 | 用在 |
+  |---|---|---|
+  | `HoldUp` | `Idle_Torch_Loop`，镜像成右手 | 拿法 4 举到眼前：血银镜、伏角计 |
+  | `Drink` | `Consume`，镜像 | 拿法 5：提神药 |
+  | `Push` | `Spell_Simple_Shoot`，镜像 | 拿法 6：御守、符纸 |
+  | `NataChop` → `NataRecover` | `Sword_Regular_A` → `_Rec` | 柴刀，控制器里自动接上 |
+  | `KamaHook` → `KamaRecover` | `Melee_Hook` → `_Rec` | 镰刀，同上 |
+  | `BokkenSwing` | `Sword_Attack` | 木刀 |
+  | `GunReady`、`GunAim`、`GunShoot`、`GunReload` | `Pistol_Idle_Loop`、`Pistol_Aim_Neutral`、`Pistol_Shoot`、`Pistol_Reload`，只取上半身 | 猎枪 |
+
+- `Resources/Items/ExplorerHandsTracks.asset`：每个片段整段全身播时胯的朝向，生成 `Explorer.controller` 时一起生成，不要手改。
+  - 为什么要它：这些片段做的时候整个人是转着身的（推的时候侧过去 40° 多，柴刀劈的时候转了大半圈）。走着用时腿照常走，胯不跟着转，胳膊会冲着旁边。
+  - `ExplorerHands` 拿这里的朝向把上半身拧回片段里的样子，分到脊柱、胸、上胸三节上。
+  - 腿不动，所以有上限：转身最多 60°，弯腰、侧倾最多 20°。走着挥刀幅度比站着小。
+- 物品目录 `ItemArtCatalog` 每条加了“拿在手上”的数据：
+  - `hold` 拿法、`grip` 握点、`useClip`；
+  - 第一人称的 `view`、`viewRaised`、`viewMotion`、`viewReload`；
+  - 探测仪的 `tip`。
+
+  由 `Hako/Art/物品：材质、预制体和目录` 生成，不要手改。
+- 拿在手上的 10 件：
+
+  | 拿法 | 物品 |
+  |---|---|
+  | 1 | 金属探测仪 |
+  | 4 | 血银镜、伏角计 |
+  | 5 | 提神药 |
+  | 6 | 御守、符纸 |
+  | 8 | 柴刀、镰刀、木刀 |
+  | 9 | 猎枪 |
+
+  别的（寒暖计、水桶、绳子、柴、包……）`hold = None`，`Hold` 它们等于收起来。
+- 猎枪的 `ShotgunVisual` 加了这些位置（编辑器算好的）：枪托、弹膛、枪口方向、前托、每发散弹底火。
+  - 拿在手上时，掰开、退壳、塞弹、合上都由 `ExplorerHands.Reload` 管。
+  - 不要再按上一节第 6 步自己调 `Break`、`SetEjected`、`SetLoaded`。
+
+```csharp
+using HakoOnna.Art;
+
+var hands = ExplorerHands.For(visual);   // 没有就加上；每个模型一个
+hands.View = firstPersonView;            // 自己那份手臂（跟着镜头的节点）；别人的、自己的影子那份不设（null）
+hands.Hold("Item_Nata");                 // 拿出来（目录里的 id）；null 收起来
+hands.SetRaised(true);                   // 举到眼前（拿法 4）、猎枪抵肩；false 放下
+hands.Use();                             // 喝、推、挥、开枪；正在用、装弹时返回 false。动作长 hands.UseSeconds
+hands.Reload(2);                         // 猎枪装 1 或 2 发，长 ExplorerHands.ReloadSeconds(n)
+hands.Reaching = true;                   // 程序用右手伸向门把、容器（PlaceHand）期间：物品跟着右手；伸完设回 false
+hands.Clear();                           // 被抓、死了：马上收起来，不做过渡
+hands.Item;                              // 手上那件的模型：拿它的 BloodMirrorVisual / DipNeedleVisual 设血和针
+hands.Holding; hands.Style; hands.Raised; hands.Busy;
+```
+
+**怎么动：**
+
+别人看到的（`View` = null）：
+- 站着不动（不蹲、在地上、`ExplorerVisual` 没在做动作）：两层都上来，整个人播片段，和审核图一样。劈、勾的时候脚也跟着迈。
+  - 站没站着看控制器的 `Speed`、`Crouch`、`Grounded` 参数（`ExplorerVisual.Animate` 设的）：低于 0.2 m/s 算站着，高于 0.6 m/s 算走着，中间混，换过去 0.2 秒。
+- 走着、蹲着：只播上半身，腿照常走；上半身按 `ExplorerHandsTracks` 拧过去（有上限，见上面）。物品跟着片段里的右手。
+- 探测仪不跟片段：往前低下去，探头离地 4 cm，左右扫（±22°，2.4 秒一个来回）。
+- 猎枪也不跟片段：按身体摆，在端着、抵肩、装弹之间过渡，两只手用 IK 握上去。
+- 抵肩时枪管指向眼睛前方，上下看由 `Animate` 的 `lookPitch` 带着上身。所以**拿着猎枪时别人也要知道他的俯仰角**。现在只在手电亮着时同步（探索者那节第 6 步）。
+
+自己看到的（`View` = 镜头）：
+- 不用片段，两层权重一直是 0。物品按镜头摆（像 FPS 里拿在手上的模型），右手用 IK 握上去。
+- 换东西：旧的往下出画面（0.2 秒），新的再从下面上来（0.2 秒）。
+- 喝、推、挥：按目录里的 `viewMotion` 走一遍。
+- 开枪：枪口往上跳 10°，往后坐 3 cm。
+- 装弹：枪摆到画面中间偏下，左手一发一发塞。
+
+用一次多长：
+- 提神药 1.33 秒；御守、符纸 0.50 秒；柴刀 1.32 秒（劈接着收）；镰刀 0.99 秒（勾接着收）；木刀 1.53 秒。
+- 猎枪开枪 0.63 秒。
+- 装弹：0.4 + 0.55 × 发数 + 0.3 秒（1 发 1.25 秒，2 发 1.80 秒）。
+- 效果什么时候算（喝下去、砍中、打中）由玩法定，动作只是表现。
+
+手上没东西时，这个脚本什么骨头都不碰。
+
+**接入步骤（给玩法）：**
+1. 每个客户端、每个探索者模型调 `ExplorerHands.For(visual)`。
+   - 自己有两份（探索者那节第 2 步）。手臂那份设 `hands.View = view`（`First-person view` 节点）。
+   - 站直的影子那份不设，它上面的物品只投影子。
+   - 先 `SetFirstPerson`，再 `Hold`。
+2. 手上拿什么：
+   - 物品栏选中的物品变了就 `Hold(id)`。`ItemKind → id` 的对照表见上一节第 1 步。
+   - 选中手电或者空手时 `Hold(null)`。
+   - 手电还是现在的做法（左手、`lampModel`）。规则 1 一次只拿一件：拿着别的物品时手电收起来，左手不握手电，正好给猎枪用。
+3. 同步：
+   - 拿着哪件、举没举起来，要所有人都知道。例如一个 `NetworkVariable<int>` 记物品，一个 `bool` 记举着。
+   - 用一次、装弹是一次性的事件（RPC）。别的客户端收到后调 `Use()`、`Reload(n)`。
+   - 拿着猎枪时同步俯仰角（瞄准的方向）。
+   - 速度、蹲、在不在地上照常每帧给 `ExplorerVisual.Animate`（现在就是这样）；`ExplorerHands` 靠它判断站没站着。
+4. 举起来：
+   - 拿法 4（血银镜、伏角计）：看的时候 `SetRaised(true)`，看完 `false`。镜子上的血、伏角计的针照上一节第 4、5 步，拿 `hands.Item` 上的脚本设。
+   - 猎枪：按住瞄准时 `SetRaised(true)`。
+5. 用：喝提神药、推御守或符纸、挥刀、开枪时调 `Use()`。
+   - 返回 false（正在用、装弹）时不要算效果。
+   - 猎枪不抵肩也能开（只往上跳，身体不播开枪）。要不要允许由玩法定【待定】。
+6. 伸手开门、开容器（`PlaceVisualHands` 里右手 `PlaceHand`）期间设 `Reaching = true`，物品跟着右手走；伸完设回 false。
+7. 被抓、死了、旁观：`Clear()`。拖进去的演出要接管整个骨架；在探索者那边的 `BeginDragIn` 前面调。
+8. 专用服务器不生成模型，也就不用 `ExplorerHands`。
+
+**还没做 / 待定：**
+- 拿法 7（倒汽油、拉桶）：2026-11-30 做了，见下一节。
+- 符纸的握法是从模型大小算的：捏住一头 18% 的地方，正面朝外。不是 `item_grips.py` 量的。
+- 拿着东西走路时，别人看到右手跟着走路的动作摆。只有举起来、用的时候才播这两层。
+- 声音：没做。
+
+**验证图（2026-11-30，用户看过，定稿）：**
+- `Docs/screenshots/items/items_hands_tp_2026-11-30.jpg`
+- `items_hands_weapons_tp_2026-11-30.jpg`
+- `items_hands_fp_2026-11-30.jpg`
+
+用游戏里的那一套（控制器 + 目录 + 脚本），每秒 30 帧从头推出来；第一人称镜头 75°（游戏的视角）。
+- 菜单 `Hako/Art/物品：拿在手上的验证图`。
+- 批处理 `HakoOnna.Art.EditorTools.ItemArtSetup.HandsBuildAndCheck`：物品目录 → 探索者控制器 → 拍图。要临时导入动作包，约 10 分钟。
+
+**要检查的（进游戏看）：**
+1. 自己拿着每件东西走、跑、蹲：东西在画面右下，不挡视线，不穿进镜头；换东西时一件下去，一件上来。
+2. 别人看拿着东西走：腿照常走，上身拿着；边走边举起来、喝、推、挥时腿不停。
+3. 别人看站着用：整个人播片段（劈、勾时脚跟着迈一下），用完回到站姿，脚不乱滑。
+4. 猎枪：别人看到两只手都在枪上，抵肩时枪口指着他看的方向；装弹时左手一发一发塞。
+5. 黑里（手电收着）：伏角计的夜光针、血银镜的血看得清（上一节要检查的第 2 条）。
+
+### 拿法 7：倒汽油、拉桶（2026-11-30 进 Unity，2026-12-01 用户看验证图定稿，还没接进游戏）
+对应美术设定 5.2“拿法 7”。两只手都用 IK：倒汽油的身体是 `Farm_Watering`（控制器的 Hands、HandsLegs 两层加了 `Hands_Pour`，3.8 秒），拉桶的身体是站着的 `Idle_Loop`（第 0 层，不加片段）。运行时在 `Scripts/ExplorerHands.TwoHands.cs`，和上一节是同一个 `ExplorerHands`。
+
+**场景（已经打过补丁，不用重新生成）：**
+- 井：挡块 `Props/Dressing_Blockers/Blocker_Well` 从一整块 1.5 × 1.25 m 改成贴着井圈的十字形三块；`InteractPoint` 挪到西南边（井坐标 (−0.79, −0.46)，离中心 0.91 m，+Z 朝井）；新加 `ActionStand`（井坐标 (−0.62, −0.32)，朝柱子上的绳子）。
+- 焚烧炉：`InteractPoint` 挪到 (−0.06, 0.71)（离中心 0.72 m，原来 1 m），也是倒汽油时站的地方（`ActionStand` 就是它）。
+- 补丁是菜单 `Hako/Art/2b 场景补丁：井和焚烧炉的站点（拿法 7）`，只改这几样；生成器也一起改了，重新生成结果一样。
+- 汽油桶 `Item_Gasoline` 进了物品目录（`ItemArtCatalog`，现在 21 件）：拿法 None，选中时手上是空的，只在倒汽油时拿出来。目录里记着中间那根提手（横跨桶宽，2026-11-30 改的；之前当成顺着桶长，倒汽油时手腕折了）、出油口、左手兜的桶底靠后那条边。只重填汽油桶这一条：批处理 `ItemArtSetup.TwoHandsCanCheck`（顺便拍验证图）。
+
+```csharp
+var hands = ExplorerHands.For(visual);   // 每个模型一个；自己的两份（手臂那份、站直的影子那份）都要调
+hands.Pour(incinerator);                 // 倒汽油：手上的东西马上收起来，拿出汽油桶浇一遍，hands.PourSeconds（3.8 秒）后自己结束
+hands.Haul(well);                        // 拉桶：两只手握绳子，跟着 well.BucketDepth 一上一下地倒，直到 EndTwoHands
+hands.EndTwoHands();                     // 松手、读完、打断：两只手松开（0.2 秒），模型挪回原地（0.3 秒）
+bool busy = hands.TwoHanded;             // 还在做（包括往回挪的 0.3 秒）
+Vector3 lean = hands.ActionOffset;       // 第一人称：镜头这一帧该挪多少（水平，世界坐标）
+```
+
+**接入步骤（给玩法）：**
+1. 倒汽油（炉边四步的第 3 步）：开始时所有客户端对这个探索者调 `hands.Pour(inc)`；放完（`PourSeconds`）再 `inc.SetGasoline(true)`。读条就用 `PourSeconds` 长【建议】。半路被抓、松手：`EndTwoHands()`，不设汽油。
+2. 拉桶（打捞）：按住开始时调 `hands.Haul(well)`。按住期间照旧每帧设 `well.SalvageProgress`（上面“尸骨路线”第 2 步），手自己跟着桶走：桶放下去时往上送绳子，在水里不动，提上来时往下拉。松手、读完都调 `EndTwoHands()`。
+3. 开始前把手电收起来（`lampModel` 藏起来，左手不再 IK 到手电上），`PlaceVisualHands` 不要再摆右手。`TwoHanded` 变回 false 以后再 `Hold` 回原来的东西、拿回手电。
+4. 第一人称：每帧摆镜头时加上 `hands.ActionOffset`（拉桶时镜头往前挪 0.22 m，和人一起挪到柱子旁；倒汽油时差不多是 0）。不加的话手臂自己往前补，低头可能看到肩膀。读条期间人不能走（现在就是这样）。
+   - 模型是从人现在站的地方挪到站点的：人离 `InteractPoint` 越远，0.3 秒里滑得越远。只在离 `InteractPoint` 0.6 m 以内能触发，或者触发时先把人放到 `InteractPoint` 上【建议】。
+5. 被抓、死了：照旧 `Clear()`，两只手的动作一起停，模型马上回到原地。
+6. 同步：开始、结束是事件（RPC），别的客户端收到后调同样的 `Pour`、`Haul`、`EndTwoHands`。拉桶的手跟着 `SalvageProgress` 走，它本来就要同步。
+7. 专用服务器不生成模型，不用调。
+
+**没做的：**
+- 流出来的油：用户 2026-11-30 说不加。浇完只有 `SetGasoline` 的湿痕。
+- 声音：倒汽油、拉绳子都没有专门的声音（打捞用现有的 `Well_Salvage_Loop.wav`）。
+
+**验证图（2026-11-30，用户 2026-12-01 看了定稿）：** `Docs/screenshots/items/items_hold_two_check_2026-11-30.jpg`。打完场景补丁以后 EditMode 113/113 通过。菜单 `Hako/Art/物品：拿法 7（两只手）的验证图`；批处理 `HakoOnna.Art.EditorTools.ItemArtSetup.TwoHandsBuildAndCheck`（物品目录 → 探索者控制器 → 场景补丁 → 拍图，要临时导入动作包，约 10 分钟），只拍图用 `CheckTwoHands`（约 5 分钟）。人站在触发点上，游戏里的那一套每秒 30 帧推，第一人称镜头跟着 `ActionOffset` 挪。
+- 用户第一次看说“手都歪掉了”，当天改了（美术设定 5.2“拿法 7”有原因）。倒汽油时右手保持片段里手腕的弯度，拳头只绕小臂转。桶挂在提手下面往前倾，出油口朝右前方 25°。左手兜住桶底靠后那条边。拉桶时握绳子的手腕最多弯 25°。
+- 日志里每张图都有手腕弯多少度。改完以后，倒汽油右手最多 23°（和片段一样）、左手 31°；拉桶右 18°、左 29°。出油口离炉子中心最远 0.23 m，最低 1.05 m。
+
+**要检查的（进游戏看）：**
+1. 倒汽油：别人看到右手握在桶顶上、手腕是直的，桶跟着右手左右扫、往炉子那边倾，出油口一直在炉口里面；左手托着桶底后面，桶底不戳进肚子；拎着、放下时桶贴着腿，不插进腿里。自己看到桶在画面下面，看得到炉口。
+2. 拉桶：触发后人挪到柱子旁，两只手握在绳子上，不穿进柱子；桶放下去、提上来时手的方向对；松手时手松开、人挪回来。
+3. 从勝手口、从院子两边都能走到井和焚烧炉的触发点，不被十字形的挡块卡住。
 
 ### 符纸贴在容器上、烧掉（2026-11-28，外观已定稿，还没接进游戏）
 对应 `Docs/HakoOnna_Originality_Rework.md` 2.1。规则等开发计划 V1.5，这里只讲表现怎么调。
@@ -1159,7 +1388,7 @@ carry.SetRemains(true);                          // 背上尸骨布包；false =
 **场景里有什么（重新生成过）：**
 - `Gameplay/Well_Ido`（`HakoOnna.Art.WellVisual`）：在原来的井上。井上现成的滑轮、绳子、木桶去掉了，横梁下只留一个铁钩；三件由程序装一件显示一件。
 - `Gameplay/Incinerator_Shokyakuro`（`HakoOnna.Art.IncineratorVisual`）：生锈铁桶焚烧炉，世界坐标 (2.5, 0, 25.9)，井东南约 2.5 m，勝手口那条飞石小路西边约 1.5 m。自带一个 `BoxCollider`（0.62 × 0.97 × 0.62 m）。
-- 两个物体下面各有一个 `InteractPoint`（探索者站的地方，+Z 朝着井 / 炉子）。
+- 两个物体下面各有一个 `InteractPoint`（探索者站的地方，+Z 朝着井 / 炉子）。2026-11-30 拿法 7 挪过：井的在西南边、离中心 0.91 m，焚烧炉的离中心 0.72 m；井还多了一个 `ActionStand`，挡块 `Blocker_Well` 改成了十字形三块（见上面“拿法 7：倒汽油、拉桶”）。
 - 45 个容器的位置没变；钥匙点只有井盖上的 `KeySpawn_BackYard_01` 挪了 10 cm（原来挨着的木桶没了）。
 
 ```csharp
@@ -1188,9 +1417,9 @@ inc.ResetAll();                                // 回到空炉子
 
 **接入步骤（给 GPT）：**
 1. 装部件读条完成：所有客户端调 `well.SetInstalled(part, true)`；声音 `Well_Install_Pulley / Rope / Bucket.wav`。
-2. 打捞：按住期间每帧 `well.SalvageProgress = 已按秒数 / 10`，声音 `Well_Salvage_Loop.wav`；松手设回 0；读完设 `well.Remains = WellRemains.Raised`、`SalvageProgress = 0`，声音 `Well_HaulUp.wav`。
+2. 打捞：按住期间每帧 `well.SalvageProgress = 已按秒数 / 10`，声音 `Well_Salvage_Loop.wav`；松手设回 0；读完设 `well.Remains = WellRemains.Raised`、`SalvageProgress = 0`，声音 `Well_HaulUp.wav`。按住开始时对这个人调 `hands.Haul(well)`，松手、读完调 `hands.EndTwoHands()`（拿法 7）。
 3. 有人把尸骨背走：`well.Remains = WellRemains.Taken`，同时对那个探索者调 `ExplorerCarry.For(v).SetRemains(true)`（见上面“探索者身上背的东西”）。
-4. 炉边四步：依次 `SetRemains(true)`（同时 `carry.SetRemains(false)`）、`SetWood(true)`、`SetGasoline(true)`、`Ignite()`；声音是 `Burn_` 开头那几条。
+4. 炉边四步：依次 `SetRemains(true)`（同时 `carry.SetRemains(false)`）、`SetWood(true)`、`SetGasoline(true)`、`Ignite()`；声音是 `Burn_` 开头那几条。倒汽油先 `hands.Pour(inc)`，放完（`hands.PourSeconds`）再 `SetGasoline(true)`（拿法 7）。
 5. 烧满 `burnSeconds`：`inc.BurnOut()`，声音 `Burn_End.wav`。
 6. 迟加入 / 重连：按现在的状态把上面的调用依次补一遍，火已经在烧就用 `Ignite(true)`。
 7. 新的一局：`inc.ResetAll()`；井把三件设回 false、`Remains = InWell`、`SalvageProgress = 0`。

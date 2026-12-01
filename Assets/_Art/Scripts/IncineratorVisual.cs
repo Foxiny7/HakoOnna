@@ -33,7 +33,8 @@ namespace HakoOnna.Art
         [SerializeField] Light glow;
         [SerializeField] float glowPeak = 3.2f;
         [SerializeField] float flameRate = 45f, emberRate = 25f, smokeRate = 8f;
-        [Tooltip("探索者站的地方")] [SerializeField] Transform interactPoint;
+        [Tooltip("探索者站的地方，也是倒汽油时站的地方（离炉子中心 0.72 m，2026-11-30 拿法 7 从 1 m 挪近）")]
+        [SerializeField] Transform interactPoint;
 
         float age = -1f;      // 点着了多久；< 0 = 没点着
         float dying = -1f;    // 烧完了多久；< 0 = 还没烧完
@@ -47,6 +48,8 @@ namespace HakoOnna.Art
         public bool IsBurntOut => dying >= 0f;
         /// <summary>探索者站的地方，+Z 朝炉子。</summary>
         public Transform InteractPoint => interactPoint;
+        /// <summary>倒汽油时模型站的地方（拿法 7，ExplorerHands.Pour 用）：就是 InteractPoint，站在这里出油口正好落在炉口里。</summary>
+        public Transform ActionStand => interactPoint;
 
         public void SetRemains(bool on) { if (remains != null) remains.SetActive(on); }
         public void SetWood(bool on) { if (wood != null) wood.SetActive(on); }

@@ -29,9 +29,13 @@ namespace HakoOnna.Art
     /// 程序这样用（接入步骤见 Assets/_Art/README_美术接入说明.md 的“探索者模型”）：
     ///   var v = ExplorerVisual.Spawn("Daisuke", playerRoot);   // 脚底在 playerRoot 的原点，脸朝 +Z
     ///   v.SetFirstPerson(true);                                // 本地玩家：只画手臂（和手表 / 发圈），身体只留影子
+    ///   （游戏里本地玩家用两份：手臂那份挂在跟着镜头走的节点下，SetFirstPerson(true, false)，眼睛对在镜头上；
+    ///    影子那份站在玩家根节点下，SetFirstPerson(true) 再 SetArmsHidden(true)。见 NetworkPlayer.Explorer.cs）
     ///   v.Animate(velocity, crouched, grounded, lookPitch);    // 每帧调（Update 里）：走、跑、蹲、腾空、抬头低头
     ///   v.PlayAction(ExplorerAction.ChestOpen);                // 伸手、拿起、跪下摆弄、掀箱盖、对讲机；v.StopAction() 回到走 / 站
+    ///   v.HoldAction(ExplorerAction.KneelWork);                // 一直做下去（队友翻箱子），v.ReleaseAction() 做完、站起来
     ///   v.PlaceHand(left, wrist, rotation, elbowHint);         // 在 LateUpdate 里每帧调：把一只手摆到世界坐标的某个位置
+    ///   v.GripHand(left, curl, thumb);                         // PlaceHand 之后每帧调：手指握住手里的东西（手电筒）
     ///   v.Eyes                                                 // 两眼中间，跟着头动，+Z 朝前；站直时男 1.60 m、女 1.55 m
     ///
     /// 模型里的网格：Body（整个人）、Arms（只有上臂到指尖，第一人称用，平时不画）、
@@ -78,6 +82,11 @@ namespace HakoOnna.Art
 
         float bodyYaw, speedNow, lookPitch;
         bool backward, animated, inAction;
+        // HoldAction
+        ExplorerAction held;
+        bool holding, releasing, swinging;
+        float swingClock;
+        const float HurryRate = 5f;   // 放开以后，中间剩下那段按几倍速放过去
 
         public string ExplorerName => explorerName;
         public Animator Animator => animator;
@@ -103,10 +112,18 @@ namespace HakoOnna.Art
         /// <summary>
         /// 本地玩家自己：on = 只画 Arms 和手腕上的东西，Body 和眼镜不画（keepShadow 时仍然投影子）。
         /// 别人看到的：off（默认）= 画 Body、眼镜和手腕上的东西，不画 Arms。
+        /// keepShadow = false：这个模型什么影子都不投（手腕上的东西也不投）。手臂跟着镜头走的第一人称（view model）用，
+        /// 影子另外放一个站直的模型来投：SetFirstPerson(true) 再 SetArmsHidden(true)，就只剩身体的影子。
         /// </summary>
         public void SetFirstPerson(bool on, bool keepShadow = true)
         {
             FirstPerson = on;
+            foreach (var r in wristItems)
+            {
+                if (r == null) continue;
+                r.enabled = true;
+                r.shadowCastingMode = on && !keepShadow ? ShadowCastingMode.Off : ShadowCastingMode.On;
+            }
             var hidden = keepShadow ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
             if (body != null)
             {
@@ -124,6 +141,17 @@ namespace HakoOnna.Art
                 arms.enabled = on;
                 arms.shadowCastingMode = ShadowCastingMode.Off;   // 影子由 Body 投，不重复
             }
+        }
+
+        /// <summary>
+        /// 第一人称时临时藏起手臂和手腕上的东西（被抓的演出里，免得挡住她的脸）；false 恢复。第三人称时什么都不做。
+        /// </summary>
+        public void SetArmsHidden(bool hidden)
+        {
+            if (!FirstPerson) return;
+            if (arms != null) arms.enabled = !hidden;
+            foreach (var r in wristItems)
+                if (r != null) r.enabled = !hidden;
         }
 
         /// <summary>
@@ -168,6 +196,7 @@ namespace HakoOnna.Art
         {
             if (animator == null || animator.runtimeAnimatorController == null) return;
             inAction = true;
+            holding = false;
             if (fade <= 0f) animator.Play(ActionState(action), 0, 0f);
             else animator.CrossFadeInFixedTime(ActionState(action), fade, 0);
         }
@@ -175,9 +204,102 @@ namespace HakoOnna.Art
         /// <summary>结束动作，回到站 / 走。</summary>
         public void StopAction(float fade = .2f)
         {
+            holding = false;
             if (animator == null || animator.runtimeAnimatorController == null || !inAction) return;
             inAction = false;
             animator.CrossFadeInFixedTime(StateStand, fade, 0);
+        }
+
+        /// <summary>
+        /// 播一个动作，并让它一直做下去，直到 ReleaseAction()：Interact 手一直伸在面前摆弄，KneelWork 一直跪着摆弄
+        /// （动作中间那段来回放，中点是正常速度）。别人看到队友翻箱子的整个过程用。别的动作拿不住，和 PlayAction 一样。
+        /// </summary>
+        public void HoldAction(ExplorerAction action, float fade = .15f)
+        {
+            PlayAction(action, fade);
+            holding = HoldSpan(action, out _);
+            held = action;
+            releasing = swinging = false;
+        }
+
+        /// <summary>
+        /// 让拿住的动作做完：中间剩下的那段快放过去，再正常放完（跪着的站起来）。
+        /// 刚 HoldAction 就放开 = 跪下去、拿一下、站起来（从地上捡东西）。
+        /// </summary>
+        public void ReleaseAction()
+        {
+            if (holding) releasing = true;
+        }
+
+        /// <summary>正在播（或正过渡到）一个动作。</summary>
+        public bool Acting
+        {
+            get
+            {
+                if (animator == null || animator.runtimeAnimatorController == null) return false;
+                if (IsActionState(animator.GetCurrentAnimatorStateInfo(0).shortNameHash)) return true;
+                return animator.IsInTransition(0) && IsActionState(animator.GetNextAnimatorStateInfo(0).shortNameHash);
+            }
+        }
+
+        /// <summary>现在正播着这个动作（不在过渡里），normalizedTime = 播到整段的多少（0–1）。</summary>
+        public bool InAction(ExplorerAction action, out float normalizedTime)
+        {
+            normalizedTime = 0f;
+            if (animator == null || animator.runtimeAnimatorController == null || animator.IsInTransition(0)) return false;
+            var state = animator.GetCurrentAnimatorStateInfo(0);
+            normalizedTime = state.normalizedTime;
+            return state.shortNameHash == ActionHashes[(int)action];
+        }
+
+        // 拿住时来回放的那一段（占整段的比例）。Interact：手伸在面前；KneelWork：.18 跪稳，.80 开始站起来
+        static bool HoldSpan(ExplorerAction action, out Vector2 span)
+        {
+            span = action switch
+            {
+                ExplorerAction.Interact => new Vector2(.22f, .55f),
+                ExplorerAction.KneelWork => new Vector2(.22f, .76f),
+                _ => Vector2.zero,
+            };
+            return span != Vector2.zero;
+        }
+
+        static readonly int[] ActionHashes = Array.ConvertAll((ExplorerAction[])Enum.GetValues(typeof(ExplorerAction)),
+            a => Animator.StringToHash(ActionState(a)));
+        static bool IsActionState(int hash) => Array.IndexOf(ActionHashes, hash) >= 0;
+
+        // 拿住的动作：Animator 每帧在所有 Update 之后才算姿势，这里先把时间设好（执行顺序 -100，在程序调 HoldAction 之前也没关系）
+        void Update()
+        {
+            if (!holding) return;
+            if (animator == null || animator.runtimeAnimatorController == null) { holding = false; return; }
+            int hash = ActionHashes[(int)held];
+            if (animator.IsInTransition(0))
+            {
+                // 还在过渡进来就等；过渡去了别的状态（StopAction、别的动作、播完）就不管了
+                if (animator.GetNextAnimatorStateInfo(0).shortNameHash != hash) holding = false;
+                return;
+            }
+            var state = animator.GetCurrentAnimatorStateInfo(0);
+            if (state.shortNameHash != hash) { holding = false; return; }
+            HoldSpan(held, out var span);
+            float t = state.normalizedTime, length = Mathf.Max(state.length, .01f);
+            if (releasing)
+            {
+                if (t < span.x) return;                        // 还在跪下去 / 伸出去：正常放
+                if (t >= span.y) { holding = false; return; }  // 剩下的（站起来、收手）正常放完，播完自己回到站
+                animator.Play(hash, 0, Mathf.Min(span.y, t + Time.deltaTime * HurryRate / length));
+                return;
+            }
+            float mid = (span.x + span.y) * .5f, half = (span.y - span.x) * .5f;
+            if (!swinging)
+            {
+                if (t < mid) return;                           // 先正常放到中点
+                swinging = true;
+                swingClock = 0f;
+            }
+            swingClock += Time.deltaTime;
+            animator.Play(hash, 0, mid + half * Mathf.Sin(swingClock / (half * length)));
         }
 
         void LateUpdate() => ApplyPose();
@@ -188,6 +310,8 @@ namespace HakoOnna.Art
         /// </summary>
         public void ApplyPose()
         {
+            Relax(leftFingers);
+            Relax(rightFingers);
             var p = transform.parent;
             if (p != null)
             {
@@ -231,6 +355,106 @@ namespace HakoOnna.Art
             upper.rotation = Quaternion.FromToRotation(lower.position - a, elbow - a) * upper.rotation;
             lower.rotation = Quaternion.FromToRotation(hand.position - lower.position, a + n * d - lower.position) * lower.rotation;
             hand.rotation = rotation * Quaternion.Inverse(left ? leftGrip : rightGrip);
+        }
+
+        /// <summary>
+        /// 同上，带权重：0 = 不动（手留在动作里的位置），1 = 正好摆到 wrist / rotation，中间 = 从动作里的手往目标过渡。
+        /// 手伸出去、收回来时用，免得一下跳过去。
+        /// </summary>
+        public void PlaceHand(bool left, Vector3 wrist, Quaternion rotation, Vector3 elbowHint, float weight)
+        {
+            var hand = left ? leftHand : rightHand;
+            if (hand == null || weight <= 0f) return;
+            if (weight < 1f)
+            {
+                wrist = Vector3.Lerp(hand.position, wrist, weight);
+                rotation = Quaternion.Slerp(hand.rotation * (left ? leftGrip : rightGrip), rotation, weight);
+            }
+            PlaceHand(left, wrist, rotation, elbowHint);
+        }
+
+        // ------------------------------------------------------------------ 握东西
+
+        sealed class Fingers
+        {
+            public readonly Transform[] bones = new Transform[15];      // 食指、中指、无名指、小指、拇指，各三节
+            public readonly Quaternion[] rest = new Quaternion[15];     // 预制体里的姿势（放松的手）
+            public Transform thumbTip;
+            public bool gripped;
+        }
+
+        static readonly string[] FingerNames = { "Index", "Middle", "Ring", "Pinky", "Thumb" };
+        static readonly string[] JointNames = { "Proximal", "Intermediate", "Distal" };
+        // 握拳时每节手指再弯多少度（在放松姿势上加）；小指那边握得紧一点
+        static readonly float[] CurlAngles = { 50f, 62f, 36f, 55f, 68f, 38f, 58f, 72f, 40f, 62f, 76f, 42f };
+        // 握拳时拇指三节的方向（沿手指、朝拇指那一侧、朝手心），拇指压在食指上
+        static readonly Vector3[] ThumbFist = { new(.70f, .30f, .65f), new(.75f, -.15f, .65f), new(.60f, -.50f, .60f) };
+        Fingers leftFingers, rightFingers;
+
+        void Awake()
+        {
+            leftFingers = FindFingers(leftHand, "Left_");
+            rightFingers = FindFingers(rightHand, "Right_");
+        }
+
+        static Fingers FindFingers(Transform hand, string side)
+        {
+            if (hand == null) return null;
+            var f = new Fingers();
+            foreach (var t in hand.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == side + "ThumbDistalEnd") f.thumbTip = t;
+                for (int i = 0; i < 15; i++)
+                    if (t.name == side + FingerNames[i / 3] + JointNames[i % 3])
+                    {
+                        f.bones[i] = t;
+                        f.rest[i] = t.localRotation;
+                    }
+            }
+            return f;
+        }
+
+        // 上一帧握过的手先放回放松的姿势（这一帧不再握的话就留在这儿，动作里有手指的话下一帧由动作接管）
+        static void Relax(Fingers f)
+        {
+            if (f == null || !f.gripped) return;
+            f.gripped = false;
+            for (int i = 0; i < 15; i++)
+                if (f.bones[i] != null) f.bones[i].localRotation = f.rest[i];
+        }
+
+        /// <summary>
+        /// 让一只手握住东西（手电筒的筒身）：在 LateUpdate 里每帧调，PlaceHand 之后。四指朝手心弯，拇指从另一边合上来。
+        /// curl = 握多紧（0 放松，1 握拳），thumb = 拇指合上多少（0 留在放松的位置，1 压到食指上）。哪帧不调，手就放松回去。
+        /// </summary>
+        public void GripHand(bool left, float curl = 1f, float thumb = 1f)
+        {
+            var f = left ? leftFingers : rightFingers;
+            var hand = left ? leftHand : rightHand;
+            if (f == null || hand == null) return;
+            f.gripped = true;
+            var g = hand.rotation * (left ? leftGrip : rightGrip);
+            Vector3 along = g * Vector3.forward, back = g * Vector3.up, across = g * Vector3.right;
+            for (int i = 0; i < 12; i++)
+            {
+                var b = f.bones[i];
+                if (b == null) continue;
+                b.localRotation = f.rest[i];
+                b.rotation = Quaternion.AngleAxis(CurlAngles[i] * curl, across) * b.rotation;   // 绕“右”转 = 手指朝手心
+            }
+            if (f.bones[12] == null) return;
+            float side = Vector3.Dot(f.bones[12].position - hand.position, across) >= 0f ? 1f : -1f;
+            for (int j = 0; j < 3; j++)
+            {
+                var b = f.bones[12 + j];
+                if (b == null) continue;
+                b.localRotation = f.rest[12 + j];
+                var next = j < 2 ? f.bones[13 + j] : f.thumbTip;
+                if (next == null || thumb <= 0f) continue;
+                var want = along * ThumbFist[j].x + across * (side * ThumbFist[j].y) - back * ThumbFist[j].z;
+                b.rotation = Quaternion.Slerp(Quaternion.identity,
+                    Quaternion.FromToRotation(next.position - b.position, want), thumb) * b.rotation;
+            }
         }
 
 #if UNITY_EDITOR

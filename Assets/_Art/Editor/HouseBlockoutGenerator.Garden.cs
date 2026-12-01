@@ -201,7 +201,8 @@ namespace HakoOnna.Art.EditorTools
             var wb = W(.5f, 19.5f);
             WellStone(mb, wb); // 第五轮：GardenStone.cs
             ShotDir("r5_well", wb + up * .9f, new Vector3(-.6f, 0f, -1f), 3.2f, .5f);
-            Blocker("Well", wb, 0, new Vector3(1.5f, .8f, 1.25f));
+            // 2026-11-30（拿法 7）：原来一整块 1.5 × 1.25 m，改成贴着井圈的十字形三块（RemainsRoute.cs 的 WellBlockers）
+            foreach (var (at, size) in WellBlockers) Blocker("Well", wb + at, 0, size);
 
             // 晾衣竿 + 一块白布
             float lx = -3.2f * gk, lz0 = 7.0f * gk, lz1 = 11.0f * gk;

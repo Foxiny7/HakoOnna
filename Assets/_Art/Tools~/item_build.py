@@ -1527,6 +1527,9 @@ ITEMS = {
 # second batch (2026-11-28): its builders live in item_build_r2.py and share this module's globals
 _R2 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "item_build_r2.py")
 exec(compile(open(_R2, encoding="utf-8").read(), _R2, "exec"))
+# fourth batch (2026-11-29): new intel items, consumables and the kill-route weapons, same pattern
+_R3 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "item_build_r3.py")
+exec(compile(open(_R3, encoding="utf-8").read(), _R3, "exec"))
 
 
 def reset_scene():
@@ -1635,8 +1638,29 @@ def split_long_islands(parts, max_aspect=4.0):
         print(f"  {ob.name}: {len(groups)} UV islands, {cut} long ones cut")
 
 
-def unwrap(parts, res):
+def weight_uvs(parts, weights):
+    """A builder's info['uv_weight'] = {source material name: factor}: scales those faces' smart-project UVs before
+    packing, so a part seen up close (the shotgun's engraved action) gets more of the atlas than its share of the
+    area. Only for a material that covers whole mesh pieces of its own: an island it shares with another would tear."""
+    for ob in parts:
+        me = ob.data
+        uv = me.uv_layers["bake"].data
+        names = [s.material.name if s.material else "" for s in ob.material_slots]
+        n = 0
+        for p in me.polygons:
+            f = weights.get(names[p.material_index]) if p.material_index < len(names) else None
+            if f:
+                for li in p.loop_indices:
+                    uv[li].uv = uv[li].uv * f
+                n += 1
+        if n:
+            print(f"  {ob.name}: {n} faces weighted in the atlas")
+
+
+def unwrap(parts, res, weights=None):
     smart_uv(parts)
+    if weights:
+        weight_uvs(parts, weights)
     split_long_islands(parts)
     sel(parts)
     bpy.ops.object.mode_set(mode='EDIT')
@@ -1797,7 +1821,7 @@ def export_fbx(model, objs):
     return path
 
 
-def review(model, objs, detail, info):
+def review(model, objs, detail, info, rot=None):
     sc = bpy.context.scene
     fz = info.get("floor_z", 0.0)
     pts = [ob.matrix_world @ v.co for ob in objs for v in ob.data.vertices]
@@ -1876,18 +1900,34 @@ def review(model, objs, detail, info):
     views = [(az, el, ctr, rad * 1.08) for az, el in info.get("views", [(-35, 32), (140, 38)])]
     if detail is not None:
         views.append((*info.get("detail_view", (-20, 40)), detail[0], detail[1]))
-    out = []
-    for i, (az, el, tgt, r) in enumerate(views):
+
+    def shoot(az, el, tgt, r, p):
         dvec = Vector((math.cos(math.radians(el)) * math.sin(math.radians(az)),
                        -math.cos(math.radians(el)) * math.cos(math.radians(az)), math.sin(math.radians(el))))
         dist = r / math.sin(math.atan(18.0 / 50.0)) * 1.04
         cd.clip_start = max(0.001, dist * 0.02)
         cam.location = tgt + dvec * dist
         cam.rotation_euler = (-dvec).to_track_quat('-Z', 'Y').to_euler()
-        p = os.path.join(REVIEW, f"{model}_{i}.png")
         sc.render.filepath = p
         bpy.ops.render.render(write_still=True)
-        out.append(p)
+        return p
+
+    out = [shoot(az, el, tgt, r, os.path.join(REVIEW, f"{model}_{i}.png")) for i, (az, el, tgt, r) in enumerate(views)]
+    # extra looks for the review sheet (blood on the mirror, the needle in the dark, the gun broken open):
+    # each state is (label, fn(parts by name, scene, rest rotation) -> (az, el, target, radius) or None, view)
+    for p in glob.glob(os.path.join(REVIEW, f"{model}_s*.png")) + glob.glob(os.path.join(REVIEW, f"{model}_states.json")):
+        os.remove(p)
+    states = info.get("states") or []
+    labels = []
+    for k, (label, fn, view) in enumerate(states):
+        v = fn({o.name: o for o in objs}, sc, rot) or view
+        az, el, tgt, r = v if len(v) == 4 else (v[0], v[1], ctr, rad * 1.08)
+        out.append(shoot(az, el, tgt, r, os.path.join(REVIEW, f"{model}_s{k}.png")))
+        labels.append(label)
+    if labels:
+        import json
+        with open(os.path.join(REVIEW, f"{model}_states.json"), "w", encoding="utf-8") as f:
+            json.dump(labels, f, ensure_ascii=False)
     return out
 
 
@@ -1902,8 +1942,19 @@ def run(model):
         tris = sum(len(p.vertices) - 2 for ob in parts + glass for p in ob.data.polygons)
         print(f"{model}: built, {tris} tris, {time.time() - t0:.1f} s")
         return
-    unwrap(parts, res)
+    unwrap(parts, res, info.get("uv_weight"))
+    # glass-type parts (own material, not in the atlas) and parts that move in the game (a needle, the barrels)
+    # must not shade the others in the AO bake: hide the first, move the second out of the way meanwhile
+    apart = {ob.name: Vector(info.get("bake_apart", {}).get(ob.name, (0.0, 0.0, 0.0))) for ob in parts}
+    for g in glass:
+        g.hide_render = True
+    for ob in parts:
+        ob.location += apart[ob.name]
     imgs = bake(model, parts, res, ao_dist)
+    for ob in parts:
+        ob.location -= apart[ob.name]
+    for g in glass:
+        g.hide_render = False
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SRC, model + ".blend"), compress=True)
     mat = export_material(model, imgs)
     to_export(parts, mat)
@@ -1912,18 +1963,35 @@ def run(model):
     allobs = parts + glass
     rot = info["rest"](allobs) if info.get("rest") else None
     det = info.get("detail")
-    size = None
+    size = off = None
     if info.get("place", True):
         size, off = place_rest(allobs, rot)
         if det is not None:
             det = (off @ (rot @ det[0] if rot is not None else det[0]), det[1])
+    set_pivots(allobs, info.get("pivots"), rot, off)
     export_fbx(model, allobs)
     tris = sum(len(p.vertices) - 2 for ob in allobs for p in ob.data.polygons)
     print(f"{model}: {tris} tris, size {tuple(round(c, 4) for c in size) if size else '-'}, "
           f"{time.time() - t0:.0f} s to export")
     if "--no-review" not in FLAGS:
-        review(model, allobs, det, info)
+        review(model, allobs, det, info, rot)
     print(f"{model}: done in {time.time() - t0:.0f} s")
+
+
+def set_pivots(objs, pivots, rot, off):
+    """Moves each named part's origin to its pivot (a build-space point), so Unity can turn the part there."""
+    for name, p in (pivots or {}).items():
+        q = Vector(p)
+        if rot is not None:
+            q = rot @ q
+        if off is not None:
+            q = off @ q
+        ob = next(o for o in objs if o.name == name)
+        ob.data.transform(Matrix.Translation(-q))
+        ob.data.update()
+        ob.location = q
+        print(f"  pivot {name}: {tuple(round(c, 4) for c in q)}")
+    bpy.context.view_layer.update()
 
 
 def main():

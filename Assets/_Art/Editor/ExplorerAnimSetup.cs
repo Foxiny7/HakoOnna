@@ -24,7 +24,7 @@ namespace HakoOnna.Art.EditorTools
     ///   [-explorerAnimOut 目录]。Probe 是把两个包里所有动作都拍一遍，挑动作时用。</item>
     /// </list>
     /// </summary>
-    internal static class ExplorerAnimSetup
+    internal static partial class ExplorerAnimSetup
     {
         public const string AnimDir = "Assets/_Art/Animations/Explorers";
         public const string SourceDir = AnimDir + "/_Source";
@@ -54,12 +54,12 @@ namespace HakoOnna.Art.EditorTools
 
         static string SourcePath(string lib) => $"{SourceDir}/{lib}.fbx";
         public static string ClipPath(string name) => $"{AnimDir}/Explorer_{name}.anim";
-        static string TakeOf(AnimationClip c) => c.name.Substring(c.name.LastIndexOf('|') + 1);
+        internal static string TakeOf(AnimationClip c) => c.name.Substring(c.name.LastIndexOf('|') + 1);
 
         // ------------------------------------------------------------------ 源文件
 
-        /// <summary>把包里的 FBX 拷进工程并导入；用完调 <see cref="DropSources"/>。</summary>
-        static void BringSources()
+        /// <summary>把包里的 FBX 拷进工程并导入；用完调 <see cref="DropSources"/>（物品拿法的审核图也用）。</summary>
+        internal static void BringSources()
         {
             ArtKit.EnsureFolder(SourceDir);
             foreach (var (lib, file) in Sources)
@@ -96,12 +96,12 @@ namespace HakoOnna.Art.EditorTools
             }
         }
 
-        static void DropSources()
+        internal static void DropSources()
         {
             AssetDatabase.DeleteAsset(SourceDir);
         }
 
-        static List<AnimationClip> Clips(string lib) =>
+        internal static List<AnimationClip> Clips(string lib) =>
             AssetDatabase.LoadAllAssetsAtPath(SourcePath(lib)).OfType<AnimationClip>()
                 .Where(c => !c.name.StartsWith("__preview__")).OrderBy(c => c.name, StringComparer.Ordinal).ToList();
 
@@ -139,6 +139,7 @@ namespace HakoOnna.Art.EditorTools
                     log.Append(string.Format(CultureInfo.InvariantCulture, "  {0,-11} ← {1} / {2,-24} {3:F2} s{4}{5}\n", name, lib, take, src.length,
                         src.isLooping ? "，循环" : "", speed[name] > .05f ? string.Format(CultureInfo.InvariantCulture, "，本来的速度 {0:F2} m/s", speed[name]) : ""));
                 }
+                CopyHandClips(log);   // Hands 层的片段（ExplorerAnimSetup.Hands.cs）
                 log.Append(string.Format(CultureInfo.InvariantCulture, "  源骨架 humanScale {0:F4}\n", sourceScale));
             }
             finally
@@ -217,6 +218,7 @@ namespace HakoOnna.Art.EditorTools
                 t.duration = .2f;
                 t.exitTime = Mathf.Max(.1f, 1f - .2f / clip.length);
             }
+            HandsLayer(ctrl);   // 第 1 层：物品拿在手上时的上半身（ExplorerAnimSetup.Hands.cs）
             EditorUtility.SetDirty(ctrl);
             AssetDatabase.SaveAssets();
         }

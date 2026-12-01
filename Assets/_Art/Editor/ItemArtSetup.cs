@@ -22,8 +22,9 @@ namespace HakoOnna.Art.EditorTools
     /// <item>命令行：Unity -batchmode -executeMethod HakoOnna.Art.EditorTools.ItemArtSetup.SetupAll -quit</item>
     /// </list>
     /// 新物品外观定稿后，把模型名加进 <see cref="Models"/> 再跑一次。
+    /// 有自己材质的零件（玻璃、夜光漆、镜面）和会动的物品（伏角计、血银镜、猎枪）见 ItemArtSetup.Parts.cs。
     /// </summary>
-    internal static class ItemArtSetup
+    internal static partial class ItemArtSetup
     {
         const string ModelDir = "Assets/_Art/Models/Items";
         const string TexDir = "Assets/_Art/Textures/Items";
@@ -34,11 +35,15 @@ namespace HakoOnna.Art.EditorTools
         const string RevTag = "HakoArtRev", Rev = "item1";
         const int IconSize = 256;
 
-        /// <summary>外观已定稿的物品（2026-11-28：第二批 7 件；同一天用户选了信玄袋当扩展背包的包，尸骨布包也定稿）。</summary>
+        /// <summary>外观已定稿的物品（2026-11-28：第二批 7 件；同一天用户选了信玄袋当扩展背包的包，尸骨布包也定稿。
+        /// 2026-11-29：第四批 11 件。2026-11-30：第一批的汽油桶，倒汽油（拿法 7）要用）。</summary>
         static readonly string[] Models =
         {
             "Item_Ofuda", "Item_Bucket", "Item_Rope", "Item_Pulley", "Item_Matches", "Item_Firewood", "Item_Radio",
             "Item_Bag_Shingen", "Item_Remains",
+            "Item_Tonic", "Item_Omamori", "Item_DipNeedle", "Item_BloodMirror", "Item_Thermometer", "Item_MetalDetector",
+            "Item_Nata", "Item_Kama", "Item_Bokken", "Item_Shotgun", "Item_ShellBox",
+            "Item_Gasoline",
         };
 
         static string Short(string model) => model.StartsWith("Item_", StringComparison.Ordinal) ? model.Substring(5) : model;
@@ -65,11 +70,15 @@ namespace HakoOnna.Art.EditorTools
                 Sprite icon = null;
                 try { icon = RenderIcon(model, prefab, bounds); }
                 catch (Exception e) { Debug.LogWarning($"[Hako Items] {model} 的图标没出来：{e.Message}"); }
-                entries.Add(new ItemArtCatalog.Entry
+                var entry = new ItemArtCatalog.Entry
                 {
                     id = model, prefab = prefab, icon = icon,
                     footprint = new Vector2(bounds.size.x, bounds.size.z), height = bounds.size.y,
-                });
+                };
+                FillHold(entry);   // 拿在手上（ExplorerHands）：拿法、握点、第一人称的姿势
+                if (model == CanModel) FillCan(entry);   // 拿法 7：汽油桶的提手、出油口、左手托的地方
+                entries.Add(entry);
+                if (entry.hold != HoldStyle.None) report.AppendLine($"  {model}: 拿法 {(int)entry.hold} {entry.hold}，片段 {entry.useClip}");
                 report.AppendLine($"  {model}: {bounds.size.x * 100f:0.0} × {bounds.size.z * 100f:0.0} × {bounds.size.y * 100f:0.0} cm" +
                                   $"（X × Z × 高），底面中心偏移 {bounds.center.x * 1000f:0.0}, {bounds.min.y * 1000f:0.0}, {bounds.center.z * 1000f:0.0} mm");
             }
@@ -199,12 +208,14 @@ namespace HakoOnna.Art.EditorTools
             bounds = renderers[0].bounds;
             foreach (var r in renderers)
             {
-                r.sharedMaterials = Enumerable.Repeat(mat, Mathf.Max(1, r.sharedMaterials.Length)).ToArray();
-                r.shadowCastingMode = ShadowCastingMode.On;
+                var m = PartMaterial(r.name, mat, out bool casts);
+                r.sharedMaterials = Enumerable.Repeat(m, Mathf.Max(1, r.sharedMaterials.Length)).ToArray();
+                r.shadowCastingMode = casts ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 r.receiveShadows = true;
                 r.lightProbeUsage = LightProbeUsage.BlendProbes;
                 bounds.Encapsulate(r.bounds);
             }
+            RigParts(model, go);
             string path = $"{PrefabDir}/{model}.prefab";
             var prefab = PrefabUtility.SaveAsPrefabAsset(go, path);
             Object.DestroyImmediate(go);
@@ -239,6 +250,16 @@ namespace HakoOnna.Art.EditorTools
 
                 AddLight("Key", new Vector3(48f, -35f, 0f), 1.6f, new Color(1f, .97f, .92f));
                 AddLight("Fill", new Vector3(25f, 130f, 0f), .7f, new Color(.80f, .86f, 1f));
+                if (model == "Item_BloodMirror")
+                {
+                    // 镜面照的是环境：预览场景的环境是深蓝的，图标里像一块深蓝的盘子；给它一间灰色的“屋子”
+                    var pg = new GameObject("StudioReflection");
+                    EditorSceneManager.MoveGameObjectToScene(pg, scene);
+                    var probe = pg.AddComponent<ReflectionProbe>();
+                    probe.mode = ReflectionProbeMode.Custom;
+                    probe.customBakedTexture = StudioCube();
+                    probe.size = Vector3.one * 20f;
+                }
 
                 var cg = new GameObject("IconCamera");
                 EditorSceneManager.MoveGameObjectToScene(cg, scene);
