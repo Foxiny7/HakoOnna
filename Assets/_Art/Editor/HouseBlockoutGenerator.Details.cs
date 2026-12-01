@@ -72,6 +72,8 @@ namespace HakoOnna.Art.EditorTools
             BuildGardenDressing(garden);
             // 2026-11-28：尸骨路线——井上能装的三件、后院的焚烧炉（RemainsRoute.cs）。也接在最后
             BuildRemainsRoute(root);
+            // 2026-12-01：土间门洞里那一条墙厚补上三和土，不然露出两块 y = 0 的面叠在一起闪（FloorSeams.cs）。也接在最后
+            DomaDoorwayFloors(arch);
             SaveDetailMeshes();
         }
 

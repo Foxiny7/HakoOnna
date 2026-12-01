@@ -58,8 +58,10 @@ namespace HakoOnna.Art.EditorTools
                     float gz0 = Mathf.Max(b.min.z, fr.yMin), gz1 = Mathf.Min(b.max.z, fr.yMax);
                     b = new Bounds(new Vector3((gx0 + gx1) * .5f, b.center.y, (gz0 + gz1) * .5f), new Vector3(gx1 - gx0, b.size.y, gz1 - gz0));
                 }
+                // 2026-12-01：顶面裁掉房子占的地方。房子底下原来也铺着这块地面，和土间灰盒地面同在 y = 0，
+                // 在门洞里露出来就两块面叠在一起闪（FloorSeams.cs）
                 var gmb = new MeshBatch();
-                gmb.Box(D.Ground, b.center, b.size);
+                GardenGroundBox(gmb, D.Ground, b.center, b.size);
                 gmb.Build(parent, "GardenGround", false);
             }
 
