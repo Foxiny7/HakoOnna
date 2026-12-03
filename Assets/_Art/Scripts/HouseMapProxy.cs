@@ -10,7 +10,7 @@ namespace HakoOnna.Art
     ///   所以不需要专门的层，也不会被别人看到。</item>
     /// <item>材质是纯色的（HakoOnna/MapUnlit）：不受光、不受雾。看它的相机要关掉后期（renderPostProcessing = false），不然会被压得很暗。</item>
     /// <item>一楼、二楼、土蔵各是一个子节点，可以错开摆放（<see cref="Explode"/>）或单独隐藏（<see cref="ShowGroup"/>）。</item>
-    /// <item>探索者视图（2026-11-26 起，<see cref="SetExplorerView"/>）：多显示院子地面、围墙、竹篱笆、三个出口、金庫、仏壇；
+    /// <item>探索者视图（2026-11-26 起，<see cref="SetExplorerView"/>）：多显示院子地面、围墙、竹篱笆、三个出口、金庫（仏壇 2026-12-03 去掉）；
     ///   后院的两条连接线不画（那是“箱女一次转移够得着”，不是能走的路）；容器先全部刷成黄色（<see cref="ExplorerUnopened"/>），
     ///   开过的由玩法刷成绿色（<see cref="ExplorerOpened"/>，2026-11-26 用户定）。“你在这里”用 <see cref="Highlight"/> 高亮一个房间。</item>
     /// </list>
@@ -38,9 +38,9 @@ namespace HakoOnna.Art
 
         /// <summary>和 graph.rooms 一一对应：“你在这里”的高亮地板，平时关着。没有地板的房间（二楼的两个楼梯井）为 null。</summary>
         public Renderer[] roomHighlights = System.Array.Empty<Renderer>();
-        /// <summary>只在探索者视图里显示的节点（院子地面、围墙、竹篱笆、出口、金庫、仏壇），平时关着。挂在一楼那一组下面，跟着一楼一起显示 / 隐藏。</summary>
+        /// <summary>只在探索者视图里显示的节点（院子地面、围墙、竹篱笆、出口、金庫），平时关着。挂在一楼那一组下面，跟着一楼一起显示 / 隐藏。</summary>
         public GameObject[] explorerOnly = System.Array.Empty<GameObject>();
-        /// <summary>探索者视图里要写名字的地方（出口、金庫、仏壇），名字在 <see cref="landmarkLabels"/> 里，一一对应。
+        /// <summary>探索者视图里要写名字的地方（三个出口、金庫），名字在 <see cref="landmarkLabels"/> 里，一一对应。
         /// 和 <see cref="roomAnchors"/> 一样在地面高度，名字照房间名的写法往上抬 1 m 写。</summary>
         public Transform[] landmarks = System.Array.Empty<Transform>();
         public string[] landmarkLabels = System.Array.Empty<string>();

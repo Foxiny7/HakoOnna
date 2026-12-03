@@ -210,27 +210,29 @@
 
 ## 探索者地图（2026-11-26）
 
-- **起因**：用户 2026-11-23 定探索者也要地图（方案见 `Docs/HakoOnna_ExplorerMap_Proposal.md`）：按键打开的 HUD 地图，界面自带，不占背包格；画房子、容器、金庫和仏壇、“你在这里”；没有代价（能走能跑，不出声）。2026-11-26 用户又定：容器没开过是黄色，开过是绿色。什么算“开过”、怎么算“在视野里看见”队友开过的，写在 `Docs/HakoOnna_DevPlan_V1.4.md` 3.7 节（【建议】，设计者还没点头）。
+- **起因**：用户 2026-11-23 定探索者也要地图（方案见 `Docs/HakoOnna_ExplorerMap_Proposal.md`）：按键打开的 HUD 地图，界面自带，不占背包格；画房子、容器、金庫和仏壇（仏壇 2026-12-03 去掉，见下）、“你在这里”；没有代价（能走能跑，不出声）。2026-11-26 用户又定：容器没开过是黄色，开过是绿色。什么算“开过”、怎么算“在视野里看见”队友开过的，写在 `Docs/HakoOnna_DevPlan_V1.4.md` 3.7 节（【建议】，设计者还没点头）。
 - **做法**：不另做模型，在藏起来的女孩用的 `HouseMapProxy` 上加一个“探索者视图”（`SetExplorerView`）。藏起来的女孩那边看到的和以前一样。
   - **你在这里**：每个有地板的房间一块红色高亮地板，一共 22 块（二楼两个楼梯井没有地板）。`Highlight(room)` 只亮一间。
   - **探索者专用的东西**都挂在 `groups[0]/ExplorerOnly` 下，平时关着：
     - 院子地面和围墙，大门处留口；
     - 三道竹篱笆，范围取 `Structure/GardenFences` 的碰撞体；
     - 3 个出口：玄関口、勝手口、表門。每个出口是门洞里一条白门槛，加门外一个尖朝外的白箭头；
-    - 金庫（青色），仏壇（紫色）。
+    - 金庫（青色）。原来还有仏壇（紫色），2026-12-03 去掉了：超度那条路线在返工里删了，没有玩法再用到它（用户同意）。
   - **出口是自动找的**：一楼不是窗的开口里，只有一个房间挨着的那些，再加围墙的大门。钉死的旧门、玻璃拉门、窗都不算。找到的不是 3 个时，生成日志会警告。
-  - **名字挂点**：`landmarks` / `landmarkLabels`，3 个出口加金庫、仏壇。写法和房间名一样，由玩法用 OnGUI 写。
+  - **能开的两组玻璃拉门留门洞**（2026-12-03）：`GlassDoor_Engawa_1`（座敷前）、`GlassDoor_EngawaE_1`（東縁側东面）V1.4 起能用室外钥匙打开、走进主庭园，所以矮墙上留了门洞，两种视图都一样。图上不画锁，也不算出口（主庭园四周是竹篱笆和围墙）。另外两组（`_0`）照旧锁着，还画成墙。生成时按场景里 `Doors/` 下这两扇门的位置找墙上的开口，找不到时日志里会警告。这一条和去掉仏壇，用户 2026-12-03 看图后定稿。
+  - **名字挂点**：`landmarks` / `landmarkLabels`，3 个出口加金庫（2026-12-03 起没有仏壇）。写法和房间名一样，由玩法用 OnGUI 写。
   - **容器**：探索者视图一打开，全部刷成 `HouseMapProxy.ExplorerUnopened`（黄）。玩法再按每个人自己的记录，把开过的刷成 `ExplorerOpened`（绿）。绿色比黄色暗一截，分不清红绿的玩家靠亮度也能分开。
   - **后院的两条蓝线不画**（風呂↔土蔵、台所↔土蔵）：它们表示藏起来的女孩一次转移够得着，不是能走的路。土蔵留在原地，用 `Explode(gap, 0)`。
 - **场景里只多了地图**：
   - 全是内置立方体，没有碰撞体，不投影。
   - 细节网格文件按网格内容和 HEAD 比对过，没有变。容器 45 个：0 变动。
-  - 新材质：`Materials/Detail/MP_MapHere / Ground / Fence / Bamboo / Exit / Safe / Altar.mat`，都用 `HakoOnna/MapUnlit`。
+  - 新材质：`Materials/Detail/MP_MapHere / Ground / Fence / Bamboo / Exit / Safe.mat`，都用 `HakoOnna/MapUnlit`（`MP_MapAltar.mat` 2026-12-03 跟仏壇一起删了）。
 - **代码**：
   - `Scripts/HouseMapProxy.cs`：新增 `Highlight`、`SetExplorerView`、`ExplorerView`、`roomHighlights`、`explorerOnly`、`landmarks`、`landmarkLabels` 和两个颜色常量。
   - `Editor/HouseBlockoutGenerator.MapExplorer.cs`：生成这些东西，在 `BuildMapProxy` 的最后调用。
+  - `Editor/HouseBlockoutGenerator.MapPatch.cs`（2026-12-03）：菜单“Hako/Art/9d 只重建 3D 地图（场景里别的不动）”，命令行 `HouseBlockoutGenerator.PatchMapProxyAndShoot`。只删掉、重建 `Gameplay/HouseMapProxy`，三块外壳网格写回原来的网格资源，场景里别的东西都不动（别的会话还没提交的场景补丁不会被冲掉），最后拍审图截图。
 - **审图**：
-  - 菜单“Hako/Art/9c 3D 地图截图检查（箱女 / 探索者视图）”，命令行 `MapSnapshot.GenerateAndShoot`（含重新生成，约 3 分钟）。
+  - 菜单“Hako/Art/9c 3D 地图截图检查（箱女 / 探索者视图）”，命令行 `MapSnapshot.GenerateAndShoot`（含重新生成，约 3 分钟）。只改了地图时，用上面的 9d（不重新生成）。
   - 出 6 张图到 `Docs/screenshots/detail/`：`map_ghost_all`（藏起来的女孩视图，用来确认没变），`map_explorer_1F_ima`、`_1F_yard`、`_2F`、`_all`、`_top`。
   - 房间名是玩法用 OnGUI 写的，相机拍不到。所以每张图旁边存了一个 `.json`，记下字的位置；`python -I Assets/_Art/Tools~/map_labels.py` 把字和颜色说明叠上去，出 `*_labeled.png`。
 - **接入步骤**：见下面“给程序”的“探索者地图”一节。
@@ -662,12 +664,12 @@ map.Show(false);                  // 关地图
 **4. 楼梯**
 - 不用改代码。`Step_NN` 的名字和位置没变（`HouseFoley` 照旧）；`WalkRamp` 加宽到 3.48 m。
 
-### 探索者地图：`HouseMapProxy` 的探索者视图（2026-11-26）
+### 探索者地图：`HouseMapProxy` 的探索者视图（2026-11-26；2026-12-03 去掉仏壇、能开的玻璃拉门留门洞）
 对应 `Docs/HakoOnna_ExplorerMap_Proposal.md` 第 3 节。
 
 **已定的规则**：
 - 按键打开的 HUD 地图，探索者界面自带，不是物品。
-- 画房子、容器、金庫、仏壇、你在这里。
+- 画房子、容器、金庫、你在这里（仏壇 2026-12-03 去掉了，用户同意）。
 - 开着能走能跑，不出声，不给藏起来的女孩能量；不影响手电。
 - 容器没开过是黄色、开过是绿色（用户 2026-11-26 定）。什么算“开过”、怎么算“在视野里看见”队友开过的，见 `Docs/HakoOnna_DevPlan_V1.4.md` 3.7 节（【建议】）。
 - 不新增网络数据：地图的一切都只在本地。
@@ -676,16 +678,17 @@ map.Show(false);                  // 关地图
 ```csharp
 var map   = session.Map;                         // 和藏起来的女孩同一个 HouseMapProxy
 var graph = session.Routes;
-map.SetExplorerView(true);                       // 探索者视图：院子、围墙、竹篱笆、3 个出口、金庫、仏壇；后院两条线不画；容器全刷成黄色
+map.SetExplorerView(true);                       // 探索者视图：院子、围墙、竹篱笆、3 个出口、金庫；后院两条线不画；容器全刷成黄色
 map.SetExplorerView(false);                      // 藏起来的女孩视图：和以前一样（容器去掉颜色）
 map.Highlight(room);                             // 你在这里：只亮这一间（红）；-1 全关。房间没变时什么都不做，可以每帧调
 map.Tint(box, HouseMapProxy.ExplorerOpened);     // 开过的刷绿；没开过的黄色是 HouseMapProxy.ExplorerUnopened
 map.roomHighlights[room]                         // 和 graph.rooms 一一对应；二楼两个楼梯井没有地板，是 null（这两个不写名字）
-map.landmarks[i].position, map.landmarkLabels[i] // 玄関口、勝手口、表門、金庫、仏壇的名字挂点（地面高度，写法同 roomAnchors）
+map.landmarks[i].position, map.landmarkLabels[i] // 玄関口、勝手口、表門、金庫的名字挂点（地面高度，写法同 roomAnchors；仏壇 2026-12-03 去掉）
 ```
 - 探索者专用的东西挂在一楼那一组下面（`groups[0]/ExplorerOnly`），`ShowGroup(0, false)` 时会跟着藏起来。
 - `SetExplorerView(true)` 会把**所有**容器先刷回黄色。所以先调它，再按自己的记录刷绿。`Tint` 本身不分视图，什么时候都能调。
 - 图上没有人、物品、秘密出口和候选地毯；容器里有什么、有没有人，图上看不出来。
+- 能用室外钥匙打开的两组玻璃拉门（`GlassDoor_Engawa_1`、`GlassDoor_EngawaE_1`）在矮墙上是门洞，两种视图都一样；锁没锁图上看不出来（2026-12-03）。
 
 **程序要做的事（可以直接照抄给 ChatGPT）**
 
@@ -844,7 +847,7 @@ if (Mapping)
 4. 打开地图前手电开着，关上地图后还开着。
 5. 容器：没开过是黄色，开过是绿色。藏起来的女孩藏在里面、里面有什么、别人（自己没看见）开过的，都看不出来。
 6. 图上没有任何人，没有秘密出口和候选地毯。
-7. 院子、围墙、竹篱笆、3 个出口（玄関口、勝手口、表門）、金庫、仏壇都在图上，出口、金庫、仏壇有名字。后院两条蓝线不显示，土蔵在原地。
+7. 院子、围墙、竹篱笆、3 个出口（玄関口、勝手口、表門）、金庫都在图上，出口、金庫有名字；没有仏壇（2026-12-03 去掉）。座敷前、東縁側东面两组能开的玻璃拉门是门洞，另外两组是墙。后院两条蓝线不显示，土蔵在原地。
 8. 没有新增网络数据（同步变量、RPC）。
 9. 藏起来的女孩的地图和以前一样：后院蓝线在，没有院子和出口，容器按能不能转移上色。
 
@@ -956,6 +959,7 @@ bool placed = cv.FitItemSlot(slot, sizes);
 
 - 三间房都只有这一扇通往廊下的板戸。便所里的 `Door_Benjo_Stall` 是隔间的门，不上锁。
 - 另外两组玻璃拉门 `GlassDoor_Engawa_0`（次の間、仏間前）、`GlassDoor_EngawaE_0`（東縁側北头，朝后院）照旧锁着，只能晃。
+- 3D 地图（`HouseMapProxy`）上，能开的这两组画成门洞，另外两组画成墙（2026-12-03）。
 ```csharp
 door.SetLocked(true);    // 上锁：门立刻关上（开着就直接到位，不播动画、不触发 Closed）并锁住；之后 IsOpen 不起作用，按 E 调 Rattle()
 door.SetLocked(false);   // 开锁：只解除锁定，门还是关着；之后和别的门一样开关

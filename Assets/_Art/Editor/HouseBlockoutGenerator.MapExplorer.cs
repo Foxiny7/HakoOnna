@@ -9,8 +9,10 @@ namespace HakoOnna.Art.EditorTools
     /// <list type="bullet">
     /// <item>“你在这里”：每个有地板的房间一块红色高亮地板（roomHighlights），平时关着。</item>
     /// <item>一楼那一组下面的 ExplorerOnly 节点，平时关着：院子地面、围墙（大门处留口）、三道竹篱笆、
-    ///   三个出口（门洞里一条白色门槛 + 门外一个尖朝外的白箭头）、金庫、仏壇。</item>
-    /// <item>出口、金庫、仏壇的名字挂点（landmarks / landmarkLabels），和房间锚点一样在地面高度。</item>
+    ///   三个出口（门洞里一条白色门槛 + 门外一个尖朝外的白箭头）、金庫。</item>
+    /// <item>出口、金庫的名字挂点（landmarks / landmarkLabels），和房间锚点一样在地面高度。</item>
+    /// <item>2026-12-03：仏壇不画了（超度路线在返工里去掉了）；室外钥匙能开的两组玻璃拉门在矮墙上留门洞（两种视图都是，
+    ///   见 MapGardenGlassDoors）。场景里只重建地图用 HouseBlockoutGenerator.PatchMapProxy（MapPatch.cs）。</item>
     /// </list>
     /// 全部用内置立方体，不新增网格，细节网格文件的内容不会跟着变。位置都从已经生成好的场景里取：
     /// 地图在 BuildDetails 的最后才建，这时家具搬家、保险箱模型都已经到位。
@@ -62,6 +64,40 @@ namespace HakoOnna.Art.EditorTools
             return any;
         }
 
+        /// <summary>
+        /// V1.4 3.4：室外钥匙能开的两组玻璃拉门（座敷前一组、東縁側东面一组）。2026-12-03 起地图上和别的门一样画成门洞，
+        /// 不标锁（V1.4 3.7）；别的玻璃拉门和窗照样是墙。名字要和玩法 LocalSession.Loot.cs 的 GardenDoors 一样
+        /// （BuildDoors 按“GlassDoor_房间_序号”起名）。
+        /// </summary>
+        static readonly string[] MapGardenGlassDoors = { "GlassDoor_Engawa_1", "GlassDoor_EngawaE_1" };
+
+        /// <summary>两组门在场景里的范围（门扇、门框）。地图在 BuildDoors 之后才建，找得到；找不到的那组 size 为 0，地图上照旧是墙。</summary>
+        static Bounds[] GardenGlassDoorBounds(Transform gameplay)
+        {
+            var doors = gameplay.parent.Find("Doors");
+            var found = new Bounds[MapGardenGlassDoors.Length];
+            for (int i = 0; i < found.Length; i++)
+            {
+                var door = doors != null ? doors.Find(MapGardenGlassDoors[i]) : null;
+                if (door != null && TryRendererBounds(door, out var b)) found[i] = b;
+                else Debug.LogWarning($"[Hako Art] 3D 地图：找不到能开的玻璃拉门 Doors/{MapGardenGlassDoors[i]}，地图上它还是墙");
+            }
+            return found;
+        }
+
+        /// <summary>墙上这一段玻璃拉门是两组里的第几组（门洞中点落在那组门的水平范围里，放宽 0.3 m）；都不是返回 -1。</summary>
+        static int GardenGlassDoorAt(Bounds[] doors, Edge e, Gap g, float fl)
+        {
+            var mid = OnWall(e, (g.a + g.b) / 2, fl + 1f, 0f);
+            for (int i = 0; i < doors.Length; i++)
+            {
+                var b = doors[i];
+                if (b.size == Vector3.zero) continue;
+                if (Mathf.Abs(mid.x - b.center.x) <= b.extents.x + .3f && Mathf.Abs(mid.z - b.center.z) <= b.extents.z + .3f) return i;
+            }
+            return -1;
+        }
+
         static void BuildMapExplorerView(HouseMapProxy proxy, Transform gameplay, List<Room> rooms)
         {
             // 颜色避开探索者视图里已经有意思的颜色：容器黄 / 绿、你在这里红、楼梯线蓝
@@ -71,7 +107,6 @@ namespace HakoOnna.Art.EditorTools
             var bambooMat = MapMat("MP_MapBamboo", new Color(.6f, .5f, .3f));
             var exitMat = MapMat("MP_MapExit", new Color(.95f, .95f, .9f));
             var safeMat = MapMat("MP_MapSafe", new Color(.25f, .8f, .9f));
-            var altarMat = MapMat("MP_MapAltar", new Color(.78f, .5f, .98f));
 
             // ---- 你在这里：每个有地板的房间一块高亮地板（盖在地板上 2 cm 厚，四边让出矮墙）----
             proxy.roomHighlights = new Renderer[rooms.Count];
@@ -186,29 +221,14 @@ namespace HakoOnna.Art.EditorTools
             }
             else Debug.LogWarning("[Hako Art] 3D 地图：找不到保险箱（Gameplay/Safe_Kinko）");
 
-            // ---- 仏壇（仏間东墙）：只写“仏壇”，超度怎么做还没定（V1.3 待定第 8 项）----
-            string altarInfo = "没找到";
-            var altar = gameplay.Find("MemorialPoint_Butsudan");
-            if (altar != null)
-            {
-                Vector3 c, size;
-                if (TryRendererBounds(altar, out var ab)) { c = ab.center; size = ab.size; }
-                else { c = altar.position; size = new Vector3(1.2f, 1.6f, .6f); }
-                var room = RoomAt(c, G0);
-                float fl = room != null ? FloorY(room) : c.y;
-                MapCube(extra, "Map_Altar", new Vector3(c.x, fl + .5f, c.z),
-                    new Vector3(Mathf.Max(.6f, size.x * .9f), 1f, Mathf.Max(.45f, size.z * .9f)), altarMat);
-                Landmark("仏壇", new Vector3(c.x, fl, c.z));
-                altarInfo = $"{room?.id} ({c.x:F2}, {c.z:F2})";
-            }
-            else Debug.LogWarning("[Hako Art] 3D 地图：找不到仏壇（Gameplay/MemorialPoint_Butsudan）");
+            // 仏壇 2026-12-03 起不画了：超度那条路线在返工里去掉了，没有玩法再用到它（用户同意）
 
             proxy.explorerOnly = new[] { extra.gameObject };
             proxy.landmarks = landmarks.ToArray();
             proxy.landmarkLabels = labels.ToArray();
             extra.gameObject.SetActive(false);
             Debug.Log($"[Hako Art] 3D 地图（探索者视图）：高亮地板 {plates} 块，围墙 {fenceRuns} 段，竹篱笆 {bamboo} 段，" +
-                      $"出口 {exitNames.Count} 个（{string.Join(" ", exitNames)}），金庫 {safeInfo}，仏壇 {altarInfo}");
+                      $"出口 {exitNames.Count} 个（{string.Join(" ", exitNames)}），金庫 {safeInfo}");
         }
     }
 }

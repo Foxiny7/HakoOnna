@@ -294,6 +294,10 @@ namespace HakoOnna.Art.EditorTools
             }
             int Group(Room r) => r.group == G1 ? 1 : r.group == GKura ? 2 : 0;
 
+            // 2026-12-03：室外钥匙能开的两组玻璃拉门在矮墙上留门洞（MapExplorer.cs 的 MapGardenGlassDoors）
+            var gardenGlass = GardenGlassDoorBounds(gameplay);
+            var gardenGlassCut = new bool[gardenGlass.Length];
+
             proxy.roomAnchors = new Transform[rooms.Count];
             for (int i = 0; i < rooms.Count; i++)
             {
@@ -326,12 +330,22 @@ namespace HakoOnna.Art.EditorTools
                     if (!HasWall(room, e)) continue;
                     var cuts = new List<Vector2>();
                     foreach (var gap in GapsOn(room, e))
-                        if (!gap.window) cuts.Add(new Vector2(gap.a, gap.b)); // 门和敞开的口子留空；窗和玻璃拉门照样是墙
+                    {
+                        // 门和敞开的口子留空；窗和玻璃拉门照样是墙，只有室外钥匙能开的那两组玻璃拉门也留空
+                        int garden = gap.glass ? GardenGlassDoorAt(gardenGlass, e, gap, fl) : -1;
+                        if (garden >= 0) gardenGlassCut[garden] = true;
+                        if (!gap.window || garden >= 0) cuts.Add(new Vector2(gap.a, gap.b));
+                    }
                     foreach (var run in Minus(e.from, e.to, cuts))
                         WallBox(mb, wallMat, e, run.x, run.y, fl, fl + MapWallHeight, 0f, MapWallThick);
                 }
             }
             for (int g = 0; g < 3; g++) batches[g].Build(proxy.groups[g], "MapShell_" + groupNames[g], false);
+            var openedGlass = MapGardenGlassDoors.Where((_, k) => gardenGlassCut[k]).ToArray();
+            if (openedGlass.Length == MapGardenGlassDoors.Length)
+                Debug.Log($"[Hako Art] 3D 地图：能开的玻璃拉门留了门洞：{string.Join(" ", openedGlass)}");
+            else
+                Debug.LogWarning($"[Hako Art] 3D 地图：能开的玻璃拉门应该留 {MapGardenGlassDoors.Length} 个门洞，只留了 {openedGlass.Length} 个：{string.Join(" ", openedGlass)}");
 
             // ---- 容器的小方块（一个容器一个物体，程序按下标上色）----
             proxy.containerMarkers = new Renderer[graph.containers.Length];
@@ -385,7 +399,7 @@ namespace HakoOnna.Art.EditorTools
                 var d = kura / nk - main / nm;
                 proxy.kuraDirection = Mathf.Abs(d.x) > Mathf.Abs(d.z) ? new Vector3(Mathf.Sign(d.x), 0f, 0f) : new Vector3(0f, 0f, Mathf.Sign(d.z));
             }
-            // 2026-11-26：探索者视图（你在这里、院子、出口、金庫、仏壇；MapExplorer.cs）
+            // 2026-11-26：探索者视图（你在这里、院子、出口、金庫；MapExplorer.cs。仏壇 2026-12-03 去掉）
             BuildMapExplorerView(proxy, gameplay, rooms);
             proxy.Refresh();
             rootT.gameObject.SetActive(false);
