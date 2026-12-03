@@ -1,5 +1,5 @@
 """Download the approved Poly Haven models: the 1K FBX plus the 1K maps we use, md5-checked.
-usage: dl_ph_models.py <catalog dir with files_<id>.json> <out dir> id ...
+usage: dl_ph_models.py <catalog dir with files_<id>.json> <out dir> id[:res] ...   (res defaults to 1k)
 
 Maps: diffuse / nor_gl / arm as JPG, alpha / opacity as PNG, for every material set
 (keys "Diffuse", "nor_gl", "arm", "Alpha" and the prefixed "<set>_diff", "<set>_nor_gl", ...).
@@ -29,11 +29,13 @@ def fetch(url, md5, dst):
     print(f"ok {os.path.basename(dst)} {os.path.getsize(dst) / 1e6:.2f} MB")
 
 
-for aid in sys.argv[3:]:
+for spec in sys.argv[3:]:
+    aid, _, res = spec.partition(":")
+    res = res or "1k"
     data = json.load(open(os.path.join(cat, f"files_{aid}.json"), encoding="utf-8"))
     d = os.path.join(out, aid)
     os.makedirs(d, exist_ok=True)
-    fbx = data["fbx"]["1k"]["fbx"]
+    fbx = data["fbx"][res]["fbx"]
     fetch(fbx["url"], fbx["md5"], os.path.join(d, os.path.basename(fbx["url"])))
     for key, by_res in data.items():
         if key in ("blend", "gltf", "usd", "fbx"):
@@ -41,6 +43,6 @@ for aid in sys.argv[3:]:
         if not (key in KEEP or key.endswith(SUFFIX)):
             continue
         fmt = "png" if key.lower().endswith(("alpha", "opacity")) else "jpg"
-        m = by_res["1k"][fmt]
+        m = by_res[res][fmt]
         fetch(m["url"], m["md5"], os.path.join(d, os.path.basename(m["url"])))
 print(f"TOTAL {total / 1e6:.1f} MB")

@@ -16,6 +16,8 @@ namespace HakoOnna.Art.EditorTools
     internal static class DM
     {
         public static Material PaperOld, ShojiOld, Stain, Rust, Weathered, Ofuda, Blood, Scratch, Rope;
+        /// <summary>玄関钉死旧门上的符纸：同一张符纸，下半截烧掉了、边上焦黑，有的撕掉一角（返工 4.2，2026-12-02）。</summary>
+        public static Material OfudaBurnt;
 
         static Color C(float r, float g, float b) => new Color(r, g, b, 1f);
         static float Sat(float x) => Mathf.Clamp01(x);
@@ -38,6 +40,7 @@ namespace HakoOnna.Art.EditorTools
             // 后来钉上去的木板：比老门板浅得多，一眼能看出是封门
             Weathered = Lit("MH_BoardWeathered", grain, C(.62f, .54f, .43f), .05f, new Vector2(.8f, 2.5f));
             Ofuda = Cutout("MH_Ofuda", ofuda, .5f, .06f);
+            OfudaBurnt = Cutout("MH_OfudaBurnt", AlphaTex("T_OfudaBurnt", 128, 384, OfudaBurntF(OfudaF()), TextureWrapMode.Clamp, TextureWrapMode.Clamp), .5f, .03f);
             Blood = Cutout("MH_BloodHand", hand, .5f, .28f);
             Scratch = Cutout("MH_Scratches", scratch, .5f, .12f);
             Rope = Lit("MH_StrawRope", rope, Color.white, .04f, new Vector2(7f, 7f));
@@ -314,6 +317,33 @@ namespace HakoOnna.Art.EditorTools
                 foreach (var s in strokes) ink = Mathf.Min(ink, Capsule(p, s.a, s.b, s.r));
                 if (ink < 0f && Noise.Fbm(u, v, 12, 36, 2, 707) > .24f) c = C(.04f, .03f, .03f);
                 c.a = a;
+                return c;
+            };
+        }
+
+        /// <summary>
+        /// 烧过的符纸（T_OfudaBurnt）：从下往上烧掉三到五成，烧到的边参差不齐；边上一圈焦黑，再往上一段烤成焦黄；
+        /// 右上角撕掉一块；纸上有两三个烧穿的小洞。整张纸都更暗、更旧。
+        /// </summary>
+        static Func<float, float, Color> OfudaBurntF(Func<float, float, Color> paper)
+        {
+            return (u, v) =>
+            {
+                var c = paper(u, v);
+                float alpha = c.a;
+                // 烧到哪里：沿着纸宽起伏（v 从下往上 0–1）
+                float front = .30f + .16f * Noise.Fbm(u, 0f, 3, 1, 3, 811) + .05f * Noise.Fbm(u, v, 14, 6, 2, 812);
+                float above = v - front;
+                // 右上角撕掉一块；烧穿的小洞
+                bool torn = u > .62f && v > .86f - .1f * Noise.Fbm(u, v, 7, 7, 2, 814);
+                float hole = Noise.Fbm(u, v, 6, 18, 3, 815) - .74f;
+                if (above < 0f || torn || hole > 0f) return new Color(0f, 0f, 0f, 0f);
+                // 边上一圈焦黑，再往上一段烤成焦黄；整张纸被烟熏得更暗
+                float k = Mathf.Min(above, -hole * .5f);
+                if (k < .035f) c = Color.Lerp(C(.035f, .025f, .02f), c, Sat(k / .035f) * .25f);
+                else if (k < .14f) c = Color.Lerp(C(.36f, .24f, .12f), c, Sat((k - .035f) / .105f));
+                c *= .78f;
+                c.a = alpha;
                 return c;
             };
         }

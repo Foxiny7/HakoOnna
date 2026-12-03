@@ -515,31 +515,12 @@ namespace HakoOnna.Art.EditorTools
                 }
             }
 
-            // 柱：转角、约 1.82 m 一根、窗两侧；门边已有门框柱
+            // 柱：转角、约 1.82 m 一根、窗两侧；门边已有门框柱（位置见 WallPosts，廊灯也挂在这些柱子上）
             if (!kura)
             {
-                float pw = doma ? .15f : .105f, pp = doma ? .035f : .02f;
-                var posts = new List<float> { lo + pw / 2, hi - pw / 2 };
-                int n = Mathf.Max(1, Mathf.RoundToInt((hi - lo) / 1.82f));
-                for (int i = 1; i < n; i++) posts.Add(Mathf.Lerp(lo, hi, i / (float)n));
-                foreach (var g in gaps) if (!g.door) { posts.Add(g.a - pw / 2); posts.Add(g.b + pw / 2); }
-                posts.Sort();
-                float last = -999f;
-                foreach (float s in posts)
-                {
-                    if (s - pw / 2 < lo - .001f || s + pw / 2 > hi + .001f || s - last < pw) continue;
-                    bool blocked = false;
-                    foreach (var g in gaps)
-                    {
-                        float pad = g.door ? .07f : 0f;
-                        if (s + pw / 2 > g.a - pad + .002f && s - pw / 2 < g.b + pad - .002f) blocked = true;
-                    }
-                    foreach (var sc in sealedCuts)
-                        if (s + pw / 2 > sc.x - .07f && s - pw / 2 < sc.y + .07f) blocked = true;
-                    if (blocked) continue;
+                float pw = PostWidth(room), pp = PostDepth(room);
+                foreach (float s in WallPosts(room, e))
                     WallBox(mb, doma ? D.BeamDark : D.Post, e, s - pw / 2, s + pw / 2, fl, cy, T - .005f, T + pp);
-                    last = s;
-                }
             }
 
             // 长押 + 欄間
@@ -574,6 +555,45 @@ namespace HakoOnna.Art.EditorTools
                 else if (!g.door)
                     WallBox(mb, D.TrimMid, e, g.a, g.b, g.bottom - .01f, g.bottom + .04f, -.01f, T + .02f); // 二楼栏杆扶手
             }
+        }
+
+        static float PostWidth(Room room) => IsDoma(room) ? .15f : .105f;
+        /// <summary>柱面凸出墙面多少。</summary>
+        static float PostDepth(Room room) => IsDoma(room) ? .035f : .02f;
+
+        /// <summary>
+        /// 这面墙上立柱的位置（沿墙坐标 s，柱的中心）：转角、约 1.82 m 一根、窗两侧；门边已有门框柱，钉死的旧门那一段不立。
+        /// WallDetails 画柱子、OilLamps.cs 挑挂灯的柱子都用这一份（2026-11-29 从 WallDetails 里提出来，结果不变）。
+        /// </summary>
+        static List<float> WallPosts(Room room, Edge e)
+        {
+            var gaps = GapsOn(room, e);
+            var sealedCuts = SealedSpansOn(room, e);
+            InnerSpan(room, e, out float lo, out float hi);
+            float pw = PostWidth(room);
+            var posts = new List<float> { lo + pw / 2, hi - pw / 2 };
+            int n = Mathf.Max(1, Mathf.RoundToInt((hi - lo) / 1.82f));
+            for (int i = 1; i < n; i++) posts.Add(Mathf.Lerp(lo, hi, i / (float)n));
+            foreach (var g in gaps) if (!g.door) { posts.Add(g.a - pw / 2); posts.Add(g.b + pw / 2); }
+            posts.Sort();
+            var res = new List<float>();
+            float last = -999f;
+            foreach (float s in posts)
+            {
+                if (s - pw / 2 < lo - .001f || s + pw / 2 > hi + .001f || s - last < pw) continue;
+                bool blocked = false;
+                foreach (var g in gaps)
+                {
+                    float pad = g.door ? .07f : 0f;
+                    if (s + pw / 2 > g.a - pad + .002f && s - pw / 2 < g.b + pad - .002f) blocked = true;
+                }
+                foreach (var sc in sealedCuts)
+                    if (s + pw / 2 > sc.x - .07f && s - pw / 2 < sc.y + .07f) blocked = true;
+                if (blocked) continue;
+                res.Add(s);
+                last = s;
+            }
+            return res;
         }
 
         static MeshBatch GlassMB;

@@ -15,7 +15,8 @@ namespace HakoOnna.Art.EditorTools
     /// 探索者的动作和 Animator 控制器。
     /// <list type="bullet">
     /// <item>来源：Quaternius 的 Universal Animation Library 1、2 免费版（CC0，2026-11-28 从 itch.io 下载，
-    ///   压缩包解在 Assets/_Art/Import~/r9_animations，不进仓库）。</item>
+    ///   压缩包解在 Assets/_Art/Import~/r9_animations，不进仓库）。站着不动的 Idle 是自己做的（2026-12-01）：
+    ///   Tools~/explorer_idle.py 用 UAL1 的骨架搭、导出 Source~/Explorers/Explorer_IdleRelaxed.fbx，这里和包里的 FBX 一样导入。</item>
     /// <item>包里的 FBX 每个 24 MB、几十个动作，所以不放进工程：这里把它临时拷进 _Source、按 Humanoid 导入、
     ///   把用到的动作另存成独立的 .anim（Humanoid 肌肉曲线，和原文件无关），再把 _Source 删掉。</item>
     /// <item>控制器 Explorer.controller：站（静止 / 走 / 慢跑按速度混合）、蹲、腾空，外加几个一次性和循环的动作
@@ -33,20 +34,24 @@ namespace HakoOnna.Art.EditorTools
         const string Stamp = "hako-explorer-anim-2";
         const string DefaultCheckDir = "Temp/explorer_anim_check";
 
-        /// <summary>库名 → 压缩包解开后的 FBX。_RM 是带位移的版本，只用来读每个动作本来的速度。</summary>
+        /// <summary>库名 → 压缩包解开后的 FBX。_RM 是带位移的版本，只用来读每个动作本来的速度。
+        /// Relaxed 是自己做的站立待机（Tools~/explorer_idle.py 用 UAL1 的骨架从 T 姿势搭的，进仓库），写的是从工程根算的路径。</summary>
         static readonly (string lib, string file)[] Sources =
         {
             ("UAL1", "ual1/x/Universal Animation Library[Standard]/Unity/UAL1_Standard.fbx"),
             ("UAL1_RM", "ual1/x/Universal Animation Library[Standard]/Unity/UAL1_Standard_RM.fbx"),
             ("UAL2", "ual2/x/Universal Animation Library 2[Standard]/Unity/UAL2_Standard.fbx"),
             ("UAL2_RM", "ual2/x/Universal Animation Library 2[Standard]/Unity/UAL2_Standard_RM.fbx"),
+            ("Relaxed", "Assets/_Art/Source~/Explorers/Explorer_IdleRelaxed.fbx"),
         };
 
         /// <summary>工程里的名字（Explorer_&lt;名字&gt;.anim）← 哪个包的哪个动作。</summary>
         static readonly (string name, string lib, string take)[] Takes =
         {
             // 只留游戏里用得上的（用户 2026-11-28：只要必要的动作）。要加别的：在这里加一行，再在 ExplorerAction 里加一项
-            ("Idle", "UAL1", "Idle_Loop"), ("Walk", "UAL1", "Walk_Loop"), ("Jog", "UAL1", "Jog_Fwd_Loop"),
+            // 站着不动：包里的 Idle_Loop 像格斗游戏的架势（用户 2026-11-30），换成自己做的放松站姿，
+            // 用户 2026-12-01 看对比图选了 C2（重心在右腿、左膝放松，加呼吸，4 秒一循环）
+            ("Idle", "Relaxed", "Idle_Relaxed_C2_Loop"), ("Walk", "UAL1", "Walk_Loop"), ("Jog", "UAL1", "Jog_Fwd_Loop"),
             ("CrouchIdle", "UAL1", "Crouch_Idle_Loop"), ("CrouchWalk", "UAL1", "Crouch_Fwd_Loop"), ("JumpAir", "UAL1", "Jump_Loop"),
             ("Interact", "UAL1", "Interact"), ("PickUp", "UAL1", "PickUp_Table"), ("KneelWork", "UAL1", "Fixing_Kneeling"),
             ("ChestOpen", "UAL2", "Chest_Open"), ("Radio", "UAL2", "Idle_TalkingPhone_Loop"),
@@ -64,9 +69,12 @@ namespace HakoOnna.Art.EditorTools
             ArtKit.EnsureFolder(SourceDir);
             foreach (var (lib, file) in Sources)
             {
-                string from = Path.Combine(ImportDir, file);
+                bool own = file.StartsWith("Assets/", StringComparison.Ordinal);
+                string from = own ? file : Path.Combine(ImportDir, file);
                 if (!File.Exists(from))
-                    throw new InvalidOperationException("缺少 " + from + "（Quaternius Universal Animation Library 免费版，解压到 Import~/r9_animations）");
+                    throw new InvalidOperationException("缺少 " + from + (own
+                        ? "（Tools~/explorer_idle.py 生成，要先解开 UAL1 的压缩包）"
+                        : "（Quaternius Universal Animation Library 免费版，解压到 Import~/r9_animations）"));
                 if (!File.Exists(SourcePath(lib))) File.Copy(from, SourcePath(lib));
             }
             AssetDatabase.Refresh();
@@ -251,13 +259,33 @@ namespace HakoOnna.Art.EditorTools
 
         static float EyesWhenCrouched(float pose)
         {
-            var v = ExplorerVisual.Spawn("Daisuke", null);
-            v.Animator.SetBool(ExplorerVisual.ParamCrouch, true);
-            v.Animator.SetFloat(ExplorerVisual.ParamCrouchPose, pose);
-            for (int i = 0; i < 20; i++) v.Animator.Update(.05f);
-            float y = v.Eyes.position.y;
-            Object.DestroyImmediate(v.gameObject);
-            return y;
+            // Build 里控制器刚重建、重新导入过，这时 Resources.Load 给的预制体上 Animator 的控制器是空的（指着旧的那个），
+            // 根本不播：Animate 直接返回，设参数报 “Animator is not playing an AnimatorController”。8bfa012 到 2026-12-01
+            // 量到的一直是不动的姿势（1.609 m），CrouchPose 落到 1，蹲着两眼 0.82 m。所以预制体从 AssetDatabase 拿，
+            // Avatar 和控制器当场再设一遍，再像游戏里一样每一步都设参数（ExplorerVisual.Animate），最后确认真的在蹲
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(ExplorerSetup.PrefabPath("Daisuke"));
+            var v = Object.Instantiate(prefab).GetComponent<ExplorerVisual>();
+            try
+            {
+                var a = v.Animator;
+                a.avatar = AssetDatabase.LoadAllAssetsAtPath(ExplorerSetup.ModelPath("Daisuke")).OfType<Avatar>().First();
+                a.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
+                a.Rebind();
+                a.Update(0f);
+                for (int i = 0; i < 20; i++)
+                {
+                    v.Animate(Vector3.zero, true, true, 0f, .05f);
+                    a.SetFloat(ExplorerVisual.ParamCrouchPose, pose);
+                    a.Update(.05f);
+                }
+                if (!a.GetCurrentAnimatorStateInfo(0).IsName("Crouch") || a.IsInTransition(0))
+                    throw new InvalidOperationException("蹲姿校准：Animator 没进 Crouch 状态，量不到蹲着的眼高");
+                return v.Eyes.position.y;
+            }
+            finally
+            {
+                Object.DestroyImmediate(v.gameObject);
+            }
         }
 
         /// <summary>控制器（没建过就是 null）和蹲着走那个动作本来的速度：ExplorerSetup 建预制体时写进 ExplorerVisual。</summary>

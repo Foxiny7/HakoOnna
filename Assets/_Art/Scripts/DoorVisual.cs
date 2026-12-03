@@ -65,6 +65,9 @@ namespace HakoOnna.Art
         public event Action Rattled;
 
         public bool Locked => locked;
+        /// <summary>开 / 关动画的时长（秒）：门的声音按它对齐停住、撞合的那一下（DoorFoley）。</summary>
+        public float OpenSeconds => openSeconds;
+        public float CloseSeconds => closeSeconds;
         /// <summary>开局状态（锁着的门永远是 false）。</summary>
         public bool StartsOpen => startOpen && !locked;
         /// <summary>当前动画开度：0 = 完全关上，1 = 完全打开。</summary>

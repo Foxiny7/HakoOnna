@@ -48,6 +48,7 @@ namespace HakoOnna.Art.EditorTools
         {
             if (Occupied == null || KeepOut == null) return;
             int placed = 0, extra = 0, centered = 0;
+            LampCtx.Clear();
             var missed = new List<string>();
             var perRoom = new List<string>();
             FixtureWarnings.Clear();
@@ -84,6 +85,7 @@ namespace HakoOnna.Art.EditorTools
                 extra += floorMore + wallMore;
                 perRoom.Add($"{room.id} 中{nc}+{n}+{floorMore}+{wallMore}");
                 Abandon(k, ctx); // 第三轮：碎纸、墙皮、落叶、蜘蛛网、物置塌顶（最后放，只占剩下的地）
+                KeepLampCtx(ctx); // 2026-11-29：廊灯挑柱子要用这间房的禁区和摆好的家具（OilLamps.cs），不改这里的摆放
                 k.mb.Build(parent, "Furn_Fill_" + room.id);
             }
             Debug.Log($"[Hako Art] 按房间补家具：中央家具组 {centered} 组 + 清单 {placed} 件 + 按空墙补 {extra} 件（{string.Join("，", perRoom)}）" +

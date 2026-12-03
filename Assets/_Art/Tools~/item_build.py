@@ -730,7 +730,26 @@ def mat_flash_nickel(name="src_flash_nickel", flat=False):
     b = M.mul(y, 110.0 / 0.0225)
     h = M.mul(M.math("SINE", M.add(a, b)), M.math("SINE", M.math("SUBTRACT", a, b)))
     knm = M.mul(M.rng(y, -0.1160, -0.1155), M.rng(y, -0.1006, -0.1011))
-    nrm = M.bump(M.add(M.mul(h, knm), M.mul(n1, 0.05)), 0.55, 0.0005)
+    hgt = M.add(M.mul(h, knm), M.mul(n1, 0.05))
+    if not flat:
+        # 2026-12-01 (the user: not a plain tube): pressed flutes along the grip, a straight-knurled band round the
+        # head, three turned grooves on the neck and two rolled beads by the tail cap. Old dirt sits in all of them.
+        flm = M.mul(M.rng(y, -0.0900, -0.0860, smooth=True), M.rng(y, 0.0300, 0.0260, smooth=True))
+        flute = M.mul(M.rng(M.math("SINE", M.mul(th, 26.0)), -0.2, 0.9, smooth=True), flm)
+        bzm = M.mul(M.rng(y, 0.0930, 0.0936), M.rng(y, 0.1120, 0.1114))
+        bez = M.mul(M.rng(M.math("SINE", M.mul(th, 96.0)), -0.6, 0.6), bzm)
+        gvm = M.mul(M.rng(y, 0.0395, 0.0400), M.rng(y, 0.0475, 0.0470))
+        grv = M.mul(M.rng(M.math("SINE", M.mul(y, 2.0 * math.pi / 0.0026)), 0.3, 0.9, smooth=True), gvm)
+        bdm = M.mul(M.rng(y, -0.0985, -0.0980), M.rng(y, -0.0925, -0.0930))
+        bead = M.mul(M.rng(M.math("SINE", M.mul(y, 2.0 * math.pi / 0.0030)), -0.5, 0.8, smooth=True), bdm)
+        hgt = M.add(hgt, M.add(M.add(M.mul(flute, 1.6), M.mul(bez, 0.9)), M.add(M.mul(grv, -1.4), M.mul(bead, 1.2))))
+        pit = M.add(M.add(M.mul(M.math("SUBTRACT", flm, flute), 0.30), M.mul(M.math("SUBTRACT", bzm, bez), 0.35)),
+                    M.add(M.mul(grv, 0.75), M.mul(M.math("SUBTRACT", bdm, bead), 0.35)))
+        pit = M.mul(pit, M.rng(M.noise(o, 70.0, 4, 0.6), 0.30, 0.62))
+        base = M.mix(base, srgb(0.11, 0.09, 0.06), pit)
+        rough = M.add(rough, M.mul(pit, 0.35))
+        metal = M.math("SUBTRACT", metal, M.mul(pit, 0.6), clamp=True)
+    nrm = M.bump(hgt, 0.55, 0.0005)
     return M.out(base, rough, metal, nrm)
 
 
@@ -785,7 +804,16 @@ def build_flashlight():
             (0.0276, 0.1168), (0.0270, 0.1160), (0.0205, 0.1085), (0.0132, 0.1013), (0.0074, 0.0963),
             (0.0056, 0.0948), (0.0, 0.0944)]
     segmat = [N] * 30 + [C] * (len(prof) - 1 - 30)
-    mb.lathe(prof, 28, segmat)
+    mb.lathe(prof, 40, segmat)
+    # hanging bail on the tail cap (2026-12-01): a wire staple soldered to the cap and a ring through it, drooping
+    st = [(0.0042 * math.cos(math.pi * k / 8), -0.1200 - 0.0042 * math.sin(math.pi * k / 8), 0.0) for k in range(9)]
+    mb.sweep(st, 0.0011, 8, N, up=(0, 0, 1))
+    rr, tilt = 0.0105, math.radians(52.0)
+    D = Vector((0.0, -math.cos(tilt), -math.sin(tilt)))
+    c0 = Vector((0.0, -0.1229, 0.0)) + D * rr
+    ring = [c0 + Vector((1, 0, 0)) * (rr * math.cos(2 * math.pi * k / 28)) + D * (rr * math.sin(2 * math.pi * k / 28))
+            for k in range(28)]
+    mb.sweep(ring, 0.0010, 8, N, closed=True)
     # bulb
     f0 = math.asin(0.0030 / 0.0042)
     bp = [(0.0042 * math.sin(f0 + (math.pi - f0) * k / 6), 0.1000 - 0.0042 * math.cos(f0 + (math.pi - f0) * k / 6))
@@ -812,7 +840,10 @@ def build_flashlight():
         # lying on its side: switch up, tilted so the bezel and the tail cap both touch the floor
         a = math.atan2(0.0325 - 0.0225, 0.24)
         return Matrix.Rotation(a, 4, "X")
-    return dict(parts=[body], glass=[glass], rest=rest, detail=(Vector((0.0, 0.09, 0.0)), 0.06))
+    # "Axis": the barrel's own frame for whoever holds it (Unity: +Z along the beam, +Y the switch side), origin at
+    # the middle of the straight part of the body
+    return dict(parts=[body], glass=[glass], rest=rest, detail=(Vector((0.0, 0.09, 0.0)), 0.06),
+                anchors={"Axis": Matrix.Translation((0.0, -0.030, 0.0))})
 
 
 def planar_uv(ob, ax_u, ax_v, size):
@@ -1512,7 +1543,7 @@ def build_gasoline():
 ITEMS = {
     # model name: (builder, atlas size, AO distance)
     "Item_WhiteWoodenStake": (build_stake, 1024, 0.02),
-    "Item_Flashlight": (build_flashlight, 1024, 0.02),
+    "Item_Flashlight": (build_flashlight, 2048, 0.02),
     "Item_GateKey": (build_key, 1024, 0.01),
     "Item_Pliers": (build_pliers, 2048, 0.03),
     "Item_Diary_Notebook": (build_notebook, 1024, 0.01),
@@ -1530,6 +1561,21 @@ exec(compile(open(_R2, encoding="utf-8").read(), _R2, "exec"))
 # fourth batch (2026-11-29): new intel items, consumables and the kill-route weapons, same pattern
 _R3 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "item_build_r3.py")
 exec(compile(open(_R3, encoding="utf-8").read(), _R3, "exec"))
+# fifth batch (2026-12-01): 郁子的相框 and the batteries, same pattern
+_R4 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "item_build_r4.py")
+exec(compile(open(_R4, encoding="utf-8").read(), _R4, "exec"))
+# sixth batch (2026-12-01): the map, same pattern
+_R5 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "item_build_r5.py")
+exec(compile(open(_R5, encoding="utf-8").read(), _R5, "exec"))
+# seventh batch (2026-12-01): the three everyday keys (V1.4 3.2), same pattern
+_R6 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "item_build_r6.py")
+exec(compile(open(_R6, encoding="utf-8").read(), _R6, "exec"))
+# seventh batch (2026-12-01): the trap, the film and the car key, same pattern
+_R7 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "item_build_r7.py")
+exec(compile(open(_R7, encoding="utf-8").read(), _R7, "exec"))
+# eighth batch (2026-12-02): the kokkuri sheet, same pattern
+_R8 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "item_build_r8.py")
+exec(compile(open(_R8, encoding="utf-8").read(), _R8, "exec"))
 
 
 def reset_scene():
@@ -1657,8 +1703,10 @@ def weight_uvs(parts, weights):
             print(f"  {ob.name}: {n} faces weighted in the atlas")
 
 
-def unwrap(parts, res, weights=None):
+def unwrap(parts, res, weights=None, fix=None):
     smart_uv(parts)
+    if fix:                 # a builder's info['uv_fix'](parts): its own UVs for some faces before packing
+        fix(parts)
     if weights:
         weight_uvs(parts, weights)
     split_long_islands(parts)
@@ -1942,7 +1990,7 @@ def run(model):
         tris = sum(len(p.vertices) - 2 for ob in parts + glass for p in ob.data.polygons)
         print(f"{model}: built, {tris} tris, {time.time() - t0:.1f} s")
         return
-    unwrap(parts, res, info.get("uv_weight"))
+    unwrap(parts, res, info.get("uv_weight"), info.get("uv_fix"))
     # glass-type parts (own material, not in the atlas) and parts that move in the game (a needle, the barrels)
     # must not shade the others in the AO bake: hide the first, move the second out of the way meanwhile
     apart = {ob.name: Vector(info.get("bake_apart", {}).get(ob.name, (0.0, 0.0, 0.0))) for ob in parts}
@@ -1969,7 +2017,20 @@ def run(model):
         if det is not None:
             det = (off @ (rot @ det[0] if rot is not None else det[0]), det[1])
     set_pivots(allobs, info.get("pivots"), rot, off)
-    export_fbx(model, allobs)
+    # named frames given in build space (the flashlight's barrel axis): exported as empties in the rest pose
+    marks = []
+    for name, m in (info.get("anchors") or {}).items():
+        e = bpy.data.objects.new(name, None)
+        bpy.context.scene.collection.objects.link(e)
+        w = m.copy()
+        if rot is not None:
+            w = rot.to_4x4() @ w
+        if off is not None:
+            w = off @ w
+        e.matrix_world = w
+        marks.append(e)
+    bpy.context.view_layer.update()
+    export_fbx(model, allobs + marks)
     tris = sum(len(p.vertices) - 2 for ob in allobs for p in ob.data.polygons)
     print(f"{model}: {tris} tris, size {tuple(round(c, 4) for c in size) if size else '-'}, "
           f"{time.time() - t0:.0f} s to export")

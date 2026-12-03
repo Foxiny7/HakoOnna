@@ -304,11 +304,21 @@ namespace HakoOnna.Art.EditorTools
             var root = new GameObject("Flashlight");
             try
             {
-                Part(root.transform, "Barrel", barrel, new Vector3(.047f, .075f, .047f), Vector3.zero);
-                Part(root.transform, "Lens", bulb, new Vector3(.065f, .018f, .065f), Vector3.forward * .08f);
+                // 2026-12-01：和对局里一样用带贴图的手电筒模型（ItemArtSetup.Ground.cs）；没有模型时退回两个圆柱
+                var held = ItemArtSetup.AddHeldFlashlight(root.transform);
+                bool model = held != null;
+                // 菜单里手电筒是开着的：灯头的玻璃用那块一直发亮的材质
+                if (model)
+                    foreach (var r in held.GetComponentsInChildren<MeshRenderer>(true))
+                        if (r.name == "Glass") r.sharedMaterial = bulb;
+                if (!model)
+                {
+                    Part(root.transform, "Barrel", barrel, new Vector3(.047f, .075f, .047f), Vector3.zero);
+                    Part(root.transform, "Lens", bulb, new Vector3(.065f, .018f, .065f), Vector3.forward * .08f);
+                }
                 var beam = new GameObject("Beam").AddComponent<Light>();
                 beam.transform.SetParent(root.transform, false);
-                beam.transform.localPosition = Vector3.forward * .11f;
+                beam.transform.localPosition = Vector3.forward * (model ? .155f : .11f);
                 beam.type = LightType.Spot;
                 beam.color = BeamColour;
                 beam.intensity = BeamIntensity;

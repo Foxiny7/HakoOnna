@@ -1,0 +1,151 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7020103470032202699
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8111375863588519441}
+  m_Layer: 0
+  m_Name: Face
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8111375863588519441
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7020103470032202699}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.45161146, y: 0.25549543, z: 0.13673681, w: 0.8438437}
+  m_LocalPosition: {x: -0.00000005029142, y: 0.06757114, z: -0.00000011688097}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4694305609022019248}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1915759998569500504
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: a5a023ac36390e046b6fac3193a3c246, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a5a023ac36390e046b6fac3193a3c246, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a5a023ac36390e046b6fac3193a3c246, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a5a023ac36390e046b6fac3193a3c246, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a5a023ac36390e046b6fac3193a3c246, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a5a023ac36390e046b6fac3193a3c246, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a5a023ac36390e046b6fac3193a3c246, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a5a023ac36390e046b6fac3193a3c246, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a5a023ac36390e046b6fac3193a3c246, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a5a023ac36390e046b6fac3193a3c246, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -5738699129695093562, guid: a5a023ac36390e046b6fac3193a3c246, type: 3}
+      propertyPath: m_UpdateWhenOffscreen
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: a5a023ac36390e046b6fac3193a3c246, type: 3}
+      propertyPath: m_Name
+      value: HakoOnna_Hunter
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: a5a023ac36390e046b6fac3193a3c246, type: 3}
+      propertyPath: m_CullingMode
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 6607804874090535400, guid: a5a023ac36390e046b6fac3193a3c246, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8111375863588519441}
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a5a023ac36390e046b6fac3193a3c246, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7444838356530339261}
+  m_SourcePrefab: {fileID: 100100000, guid: a5a023ac36390e046b6fac3193a3c246, type: 3}
+--- !u!1 &1609839231342899721 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: a5a023ac36390e046b6fac3193a3c246, type: 3}
+  m_PrefabInstance: {fileID: 1915759998569500504}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7444838356530339261
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1609839231342899721}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd6c46d5c95440d4ea79d0023806a594, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HakoOnna.Art::HakoOnna.Art.HakoOnnaHunter
+  clips:
+  - {fileID: -6121729709449355590, guid: 4479f02cbc879214ba7feadb90265504, type: 3}
+  - {fileID: 653663784165822928, guid: 4479f02cbc879214ba7feadb90265504, type: 3}
+  - {fileID: -2295938738181029526, guid: 4479f02cbc879214ba7feadb90265504, type: 3}
+  - {fileID: -1352977382461291782, guid: 4479f02cbc879214ba7feadb90265504, type: 3}
+  - {fileID: -2494871852678637029, guid: 4479f02cbc879214ba7feadb90265504, type: 3}
+  - {fileID: 3425311454808829800, guid: 4479f02cbc879214ba7feadb90265504, type: 3}
+  - {fileID: -1146806911359313326, guid: 4479f02cbc879214ba7feadb90265504, type: 3}
+  - {fileID: 252263957638594767, guid: 4479f02cbc879214ba7feadb90265504, type: 3}
+  - {fileID: -5030866067614950412, guid: 4479f02cbc879214ba7feadb90265504, type: 3}
+  face: {fileID: 8111375863588519441}
+  mouth: {fileID: 7746586705015067513}
+  sway: 1
+  hairPull: 0.1
+  hairDrag: 0.12
+  clothPull: 0.16
+  clothDrag: 0.2
+  swayLimit: 55
+  alive: 1
+  aliveAmount: 1
+--- !u!4 &4694305609022019248 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6607804874090535400, guid: a5a023ac36390e046b6fac3193a3c246, type: 3}
+  m_PrefabInstance: {fileID: 1915759998569500504}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7746586705015067513 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -1074317413311538143, guid: a5a023ac36390e046b6fac3193a3c246, type: 3}
+  m_PrefabInstance: {fileID: 1915759998569500504}
+  m_PrefabAsset: {fileID: 0}

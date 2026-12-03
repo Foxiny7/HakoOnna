@@ -313,10 +313,10 @@ namespace HakoOnna.Art.EditorTools
                 {
                     (-.4f, -.54f, "两只手抓着绳子"), (-.48f, -.6f, "一起往下拉"), (-.38f, -.6f, "右手松开往上换"),
                 };
-                var idle = Take("UAL1", "Idle_Loop");
+                var idle = AssetDatabase.LoadAssetAtPath<AnimationClip>(ExplorerAnimSetup.ClipPath("Idle"));   // 控制器里站着的待机（2026-12-01 起是放松的 C2）
                 Vector3 from = w.TransformPoint(new Vector3(.75f, 1.55f, -1.6f)), at = w.TransformPoint(new Vector3(-.42f, 1f, -.2f));
                 StandLog("拉桶候选 B", w, stand);
-                var row = new Row { group = "third", title = "拿法 7 拉桶（美穂）— 候选 B：站在西边柱子旁，拉滑轮另一头的绳子（真用滑轮的拉法），两只手一上一下往下倒（程序动）；身体是站着的 Idle_Loop" };
+                var row = new Row { group = "third", title = "拿法 7 拉桶（美穂）— 候选 B：站在西边柱子旁，拉滑轮另一头的绳子（真用滑轮的拉法），两只手一上一下往下倒（程序动）；身体是站着的待机（控制器的 Explorer_Idle，2026-12-01 起是放松的 C2）" };
                 for (int i = 0; i < steps.Length; i++)
                 {
                     var v = Stand("Miho", stand, facing, idle, 0f, out var h);

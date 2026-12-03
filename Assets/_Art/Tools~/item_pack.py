@@ -62,6 +62,22 @@ ORDER = [
     ("Item_Bokken", "木刀"),
     ("Item_Shotgun", "猎枪（上下双管）"),
     ("Item_ShellBox", "散弹盒"),
+    # fifth batch, 2026-12-01
+    ("Item_PhotoFrame", "郁子的相框（写真立て）"),
+    ("Item_Batteries", "电池（単1 两节）"),
+    # sixth batch, 2026-12-01
+    ("Item_Map", "地图（宅子的平面图，間取圖）"),
+    # seventh batch, 2026-12-01
+    ("Item_Trap", "捕兽夹（虎挟み）"),
+    ("Item_TrapSprung", "捕兽夹：夹过以后（合上，坏了）"),
+    ("Item_Film", "胶卷"),
+    ("Item_CarKey", "直樹的车钥匙"),
+    # eighth batch, 2026-12-02
+    ("Item_Kokkuri", "狐狗狸的纸（こっくりさん，五个人的名字）"),
+    # seventh batch, 2026-12-01
+    ("Item_BoxKey", "普通钥匙（开容器）"),
+    ("Item_RoomKey", "房间钥匙"),
+    ("Item_GardenKey", "室外钥匙（玻璃拉门）"),
 ]
 ONLY = [a for a in sys.argv[3:] if not a.startswith("--")]          # optional: pack and tile only these models
 TAG = next((a[6:] for a in sys.argv[3:] if a.startswith("--tag=")), "")

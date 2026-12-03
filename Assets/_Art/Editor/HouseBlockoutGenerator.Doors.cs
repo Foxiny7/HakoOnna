@@ -930,7 +930,8 @@ namespace HakoOnna.Art.EditorTools
                     float off = i * .0035f; // 交叉的木板上下错开一点
                     Plank(mb, e, pa, pb, .14f - .02f * (i & 1), bt0 + off, bt1 + off, rnd);
                 }
-                // 符纸：门板、木板、门柱上贴满
+                // 符纸：门板、木板、门柱上贴满。玄関这扇的符纸烧焦、撕破了（返工 4.2，2026-12-02 定：山伏死在门边）
+                var paper = spec.boardRoom == "Genkan" ? DM.OfudaBurnt : DM.Ofuda;
                 int count = 8 + rnd.Next(4);
                 for (int i = 0; i < count; i++)
                 {
@@ -938,10 +939,10 @@ namespace HakoOnna.Art.EditorTools
                     float y = doorFloor + .35f + R01(rnd) * (h - .6f);
                     float d = R01(rnd) < .45f ? bt1 + .02f : face;
                     float sc = .9f + R01(rnd) * .25f;
-                    DecalOn(mb, DM.Ofuda, e, s, y, d + .0015f, .085f * sc, .27f * sc, (R01(rnd) - .5f) * 18f, false);
+                    DecalOn(mb, paper, e, s, y, d + .0015f, .085f * sc, .27f * sc, (R01(rnd) - .5f) * 18f, false);
                 }
-                DecalOn(mb, DM.Ofuda, e, lo - .028f, top - .45f, T + .025f + .0015f, .05f, .24f, 0f, false);
-                DecalOn(mb, DM.Ofuda, e, hi + .028f, top - .55f, T + .025f + .0015f, .05f, .24f, 0f, false);
+                DecalOn(mb, paper, e, lo - .028f, top - .45f, T + .025f + .0015f, .05f, .24f, 0f, false);
+                DecalOn(mb, paper, e, hi + .028f, top - .55f, T + .025f + .0015f, .05f, .24f, 0f, false);
                 // 血手印：门板上两个（大人的，往外推的样子）；门框两边的灰泥墙上再各按一个
                 // （土间那面的门板是深色板戸，印在门板上看不见，印在墙上才显眼）
                 for (int i = 0; i < 2; i++)

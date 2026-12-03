@@ -455,10 +455,22 @@ namespace HakoOnna.Art
         }
 
         /// <summary>
+        /// 每帧 <see cref="Place"/> 摆完以后调（第三人称上半身已经按片段拧过去了）。程序在这里把左手再握回手电上：
+        /// 左手拿手电、右手拿单手的物品（用户 2026-12-03），程序自己的 LateUpdate 比这里早，拧腰会把左手带走。
+        /// </summary>
+        public Action AfterPlace;
+
+        /// <summary>
         /// 每帧调一次：LateUpdate 里自动调；编辑器里出图时在 Animator.Update、ExplorerVisual.ApplyPose 之后自己调。
-        /// 摆物品，手握上去。手上没东西时什么都不做。
+        /// 摆物品，手握上去。手上没东西时什么都不做（<see cref="AfterPlace"/> 照样调）。
         /// </summary>
         public void Place()
+        {
+            PlaceItem();
+            AfterPlace?.Invoke();
+        }
+
+        void PlaceItem()
         {
             if (visual == null) return;
             if (two != Two.None)
@@ -570,7 +582,8 @@ namespace HakoOnna.Art
 
         // 第一人称（跟着镜头的手臂）：不投影子（影子由站直的那份身体投），和手臂一样收程序的补光（渲染层）。
         // 自己那份站直、只投影子的身体（SetFirstPerson(true)、没有 View）：物品也只投影子，不然低头会看到第二件。
-        // 预制体里本来就不投影子的零件（玻璃）一直不投
+        // 预制体里本来就不投影子的零件（玻璃、相框里的照片）在这份上整个不画（forceRenderingOff）：它们照常画出来的话，
+        // 自己的画面里会有一张照片飘在空中（用户 2026-12-03 截图：相框举起来时照片悬在头前面）
         void Dress(GameObject go, bool forView)
         {
             var like = forView ? visual.Arms : visual.Body;
@@ -578,7 +591,8 @@ namespace HakoOnna.Art
             foreach (var r in go.GetComponentsInChildren<Renderer>(true))
             {
                 if (forView) r.shadowCastingMode = ShadowCastingMode.Off;
-                else if (visual.FirstPerson && r.shadowCastingMode != ShadowCastingMode.Off) r.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+                else if (visual.FirstPerson && r.shadowCastingMode == ShadowCastingMode.Off) r.forceRenderingOff = true;
+                else if (visual.FirstPerson) r.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
                 // 只投影子的那份：渲染层和身体完全一样（游戏把这份身体单放一层，自己的手电不给它投影）
                 if (!forView && visual.FirstPerson && like != null) r.renderingLayerMask = layers;
                 else r.renderingLayerMask |= layers;

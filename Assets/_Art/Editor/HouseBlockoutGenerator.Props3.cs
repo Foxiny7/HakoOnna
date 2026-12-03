@@ -209,7 +209,9 @@ namespace HakoOnna.Art.EditorTools
         {
             k.Model("oil_tin", new Vector3(-.16f, 0, .12f), Rf(rng, -20f, 20f));
             k.Model("oil_tin", new Vector3(.02f, 0, .15f), Rf(rng, 60f, 120f), 1f, null, 0f, 90f); // 倒了的
-            k.Model("Lantern_01", new Vector3(.2f, 0, .17f), Rf(rng, 0f, 360f));
+            // 2026-11-29：原来这里放一盏煤油提灯（Lantern_01）。能点的廊灯用的是同一种灯，摆设的这盏去掉，免得玩家去点它（OilLamps.cs）。
+            // 随机数照旧取一次，后面的东西摆法不变
+            Rf(rng, 0f, 360f);
             k.C(D.Water, .03f, .001f, .21f, .12f, .12f, .002f, 16); // 漏出来的油渍
         }
 
@@ -277,7 +279,9 @@ namespace HakoOnna.Art.EditorTools
         static void DrawLanternHook(Kit k, System.Random rng)
         {
             k.B(D.Iron, 0, .33f, .02f, .012f, .012f, .05f);           // 墙上的钉子
-            k.Model("Lantern_01", new Vector3(0, .33f - .294f + .005f, .065f), Rf(rng, -15f, 15f));
+            // 2026-11-29：钉子上原来挂着一盏煤油提灯（Lantern_01）。能点的廊灯用的是同一种灯，摆设的这盏摘掉，只留空钉子（OilLamps.cs）。
+            // 随机数照旧取一次
+            Rf(rng, -15f, 15f);
         }
 
         /// <summary>

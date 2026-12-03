@@ -43,6 +43,10 @@ namespace HakoOnna.Art.EditorTools
                 new Vector3(-.98625f, -.16524f, -.00334f), .014f, 1.1f),
             ["Item_Shotgun"] = new Grip(new Vector3(-.02164f, .02064f, -.25575f), new Vector3(-.9038f, -.04204f, .42589f),
                 new Vector3(0f, 0f, 1f), .017f, 1f),
+            // 郁子的相框（item_grips.py，2026-12-01）：右边框中间，拳头包着框条（2.0 × 1.3 cm），指节朝背面。
+            // 握柄从照片的上边往相框中间斜 24°、再绕握柄转 5°（ItemArtSetup.ReviewFrameHold 量的）：不斜的话，
+            // 第三人称 Idle_Torch_Loop（镜像）里相框的长边歪 22.5°，斜了以后是平的
+            ["Item_PhotoFrame"] = new Grip(new Vector3(.0967f, .00895f, 0f), new Vector3(-.4067f, 0f, .9135f), new Vector3(.0796f, -.9962f, .0354f), .0085f, 1f),
         };
         /// <summary>猎枪的前托（左手，手心朝上托着，拇指朝枪口），跟着枪管转。</summary>
         static readonly Grip ShotgunForend = new Grip(new Vector3(-.03962f, .0198f, .06625f), new Vector3(0f, 0f, 1f),
@@ -91,6 +95,22 @@ namespace HakoOnna.Art.EditorTools
         static readonly ViewPose NataCarry = V(.22f, -.24f, .40f, new Vector3(-.15f, .55f, .82f), Fwd);
         static readonly ViewPose KamaCarry = V(.22f, -.25f, .40f, new Vector3(-.1f, .8f, .6f), Fwd);
         static readonly ViewPose BokkenCarry = V(.22f, -.26f, .38f, new Vector3(-.25f, .62f, .74f), Fwd);
+        // 郁子的相框（2026-12-01）：按照片中心摆，长边水平，照片正对着眼睛（上边往外仰的角度 = 眼睛往下看它的角度）。
+        // 拿着：画面右下，露出上面一半（照片是糊的）；举起来看：镜头正前方略低、离眼睛 30 cm，整个相框都在画面里
+        static readonly Vector3 FramePhoto = new Vector3(0f, .00595f, 0f);     // 照片中心（预制体根节点的坐标，item_grips.py）
+        static readonly Vector3 FrameCarryAt = new Vector3(.10f, -.23f, .40f), FrameRaisedAt = new Vector3(0f, -.055f, .30f);
+        const float FrameCarryTilt = 30f, FrameRaisedTilt = 10f;
+        static readonly ViewPose FrameCarry = FrameView(FrameCarryAt, FrameCarryTilt);
+        static readonly ViewPose FrameRaised = FrameView(FrameRaisedAt, FrameRaisedTilt);
+
+        /// <summary>相框在镜头坐标里的姿势：照片中心放到 photo，长边朝右，照片朝镜头，上边往外仰 tilt 度。握点和握法从 Grips 来。</summary>
+        static ViewPose FrameView(Vector3 photo, float tilt)
+        {
+            float t = tilt * Mathf.Deg2Rad;
+            var rot = Quaternion.LookRotation(new Vector3(0f, Mathf.Cos(t), Mathf.Sin(t)), new Vector3(0f, Mathf.Sin(t), -Mathf.Cos(t)));
+            var g = Grips[PhotoFrameModel];
+            return new ViewPose(photo + rot * (g.point - FramePhoto), rot * g.axis, rot * g.face);
+        }
 
         /// <summary>
         /// 拿在手上的物品（美术设定 5.2）。不在这里的（水桶、绳子、柴、包……）不拿在手上：拿法 0、2、3、7 由程序和 ExplorerVisual 的动作管。
@@ -104,6 +124,7 @@ namespace HakoOnna.Art.EditorTools
             ["Item_BloodMirror"] = new HoldSpec(HoldStyle.HoldUp, HandsClip.HoldUp, SmallCarry,
                 V(.05f, -.17f, .33f, new Vector3(0f, .97f, -.24f), new Vector3(0f, .24f, .97f))),
             ["Item_DipNeedle"] = new HoldSpec(HoldStyle.HoldUp, HandsClip.HoldUp, SmallCarry, V(.05f, -.08f, .32f, Vector3.up, Fwd)),
+            ["Item_PhotoFrame"] = new HoldSpec(HoldStyle.HoldUp, HandsClip.HoldUp, FrameCarry, FrameRaised),
             // 拿法 5：举到嘴边停一下再放回来
             ["Item_Tonic"] = new HoldSpec(HoldStyle.Drink, HandsClip.Drink, SmallCarry, default, K(.28f, TonicDrink), K(.78f, TonicDrink)),
             // 拿法 6：推向她的脸，停一下再收回来
@@ -530,6 +551,8 @@ namespace HakoOnna.Art.EditorTools
                 Loop(torch, 3), infoFrom, infoAt, 32f, true, t => t.GetComponent<BloodMirrorVisual>().Snap(BloodMirrorVisual.Range.Mid));
             ClipRow(cam, key, rows, "t04_dip", "拿法 4 举到眼前：伏角计（直樹）— Idle_Torch_Loop（镜像成右手）", "Naoki", "Item_DipNeedle",
                 Loop(torch, 3), infoFrom, infoAt, 32f, true, t => t.GetComponent<DipNeedleVisual>().Snap(1));
+            ClipRow(cam, key, rows, "t04_frame", "拿法 4 举在胸口前：郁子的相框（健太）— Idle_Torch_Loop（镜像成右手；别人看到的是背面）", "Kenta",
+                PhotoFrameModel, Loop(torch, 3), infoFrom, infoAt, 32f, true);
             ClipRow(cam, key, rows, "t05_tonic", "拿法 5 往嘴边：提神药（美穂）— Consume（镜像成右手）", "Miho", "Item_Tonic",
                 Once(Take("UAL2", "Consume"), 5), infoFrom, infoAt, 32f, true);
             ClipRow(cam, key, rows, "t06_spell", "拿法 6 推向她：御守（健太）— 候选 A：Spell_Simple_Shoot（镜像成右手）", "Kenta", "Item_Omamori",
@@ -726,7 +749,7 @@ namespace HakoOnna.Art.EditorTools
                 Object.DestroyImmediate(v.gameObject);
             }
 
-            var info = new Row { group = "first", title = "第一人称 拿法 1、4：探测仪、血银镜、伏角计（平视；右手 IK，不用片段；左手垂在画面外）" };
+            var info = new Row { group = "first", title = "第一人称 拿法 1、4：探测仪、血银镜、伏角计、郁子的相框（平视；右手 IK，不用片段；左手垂在画面外）" };
             for (int i = 0; i < 2; i++)
             {
                 var v = Me("Daisuke", out var eye);
@@ -743,6 +766,9 @@ namespace HakoOnna.Art.EditorTools
                 t => t.GetComponent<BloodMirrorVisual>().Snap(BloodMirrorVisual.Range.Mid));
             One(info, "f04_dip", "伏角计：举到眼前（她在楼上，针往上翘）", "Naoki", "Item_DipNeedle",
                 new Vector3(.05f, -.08f, .32f), Vector3.up, Vector3.forward, t => t.GetComponent<DipNeedleVisual>().Snap(1));
+            One(info, "f04_frame_0", "郁子的相框：拿着（糊掉的旧照片）", "Kenta", PhotoFrameModel, FrameCarry.at, FrameCarry.axis, FrameCarry.face);
+            One(info, "f04_frame_1", "郁子的相框：举起来看（照片里是茶箪笥）", "Kenta", PhotoFrameModel, FrameRaised.at, FrameRaised.axis,
+                FrameRaised.face, t => t.GetComponent<PhotoFrameVisual>().Snap("ChaTansu"));
             rows.Add(info);
 
             var use = new Row { group = "first", title = "第一人称 拿法 5、6：提神药、御守" };

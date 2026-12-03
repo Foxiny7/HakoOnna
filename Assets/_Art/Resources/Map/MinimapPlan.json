@@ -1,0 +1,205 @@
+{
+ "minX": -15.829999999999998,
+ "minZ": -14.919999999999998,
+ "sizeX": 69.88,
+ "sizeZ": 69.88,
+ "ppm": 29.307384087006298,
+ "floors": [
+  "MinimapPlan_1F",
+  "MinimapPlan_2F"
+ ],
+ "rooms": [
+  {
+   "id": "Genkan",
+   "floor": 0,
+   "minX": 0,
+   "minZ": 0,
+   "maxX": 10.92,
+   "maxZ": 10.01
+  },
+  {
+   "id": "Daidokoro",
+   "floor": 0,
+   "minX": 0,
+   "minZ": 10.01,
+   "maxX": 10.92,
+   "maxZ": 20.02
+  },
+  {
+   "id": "Tsugi",
+   "floor": 0,
+   "minX": 10.92,
+   "minZ": 2.73,
+   "maxX": 18.2,
+   "maxZ": 10.01
+  },
+  {
+   "id": "Butsuma",
+   "floor": 0,
+   "minX": 18.2,
+   "minZ": 2.73,
+   "maxX": 25.48,
+   "maxZ": 10.01
+  },
+  {
+   "id": "Zashiki",
+   "floor": 0,
+   "minX": 25.48,
+   "minZ": 2.73,
+   "maxX": 34.58,
+   "maxZ": 10.01
+  },
+  {
+   "id": "Ima",
+   "floor": 0,
+   "minX": 10.92,
+   "minZ": 10.01,
+   "maxX": 18.2,
+   "maxZ": 17.29
+  },
+  {
+   "id": "Nando",
+   "floor": 0,
+   "minX": 18.2,
+   "minZ": 10.01,
+   "maxX": 25.48,
+   "maxZ": 17.29
+  },
+  {
+   "id": "Oku",
+   "floor": 0,
+   "minX": 25.48,
+   "minZ": 10.01,
+   "maxX": 34.58,
+   "maxZ": 17.29
+  },
+  {
+   "id": "Engawa",
+   "floor": 0,
+   "minX": 10.92,
+   "minZ": 0,
+   "maxX": 34.58,
+   "maxZ": 2.73
+  },
+  {
+   "id": "EngawaE",
+   "floor": 0,
+   "minX": 34.58,
+   "minZ": 0,
+   "maxX": 37.31,
+   "maxZ": 20.02
+  },
+  {
+   "id": "Rouka",
+   "floor": 0,
+   "minX": 10.92,
+   "minZ": 17.29,
+   "maxX": 34.58,
+   "maxZ": 20.02
+  },
+  {
+   "id": "UraKaidan",
+   "floor": 0,
+   "minX": 7.28,
+   "minZ": 20.02,
+   "maxX": 10.92,
+   "maxZ": 29.12
+  },
+  {
+   "id": "Benjo",
+   "floor": 0,
+   "minX": 10.92,
+   "minZ": 20.02,
+   "maxX": 14.56,
+   "maxZ": 29.12
+  },
+  {
+   "id": "Furo",
+   "floor": 0,
+   "minX": 14.56,
+   "minZ": 20.02,
+   "maxX": 25.48,
+   "maxZ": 29.12
+  },
+  {
+   "id": "Kaidan",
+   "floor": 0,
+   "minX": 25.48,
+   "minZ": 20.02,
+   "maxX": 29.12,
+   "maxZ": 29.12
+  },
+  {
+   "id": "Kura",
+   "floor": 0,
+   "minX": 10.92,
+   "minZ": 34.58,
+   "maxX": 21.84,
+   "maxZ": 43.68
+  },
+  {
+   "id": "Shinshitsu",
+   "floor": 1,
+   "minX": 7.28,
+   "minZ": 10.01,
+   "maxX": 18.2,
+   "maxZ": 17.29
+  },
+  {
+   "id": "Washitsu2F",
+   "floor": 1,
+   "minX": 18.2,
+   "minZ": 10.01,
+   "maxX": 29.12,
+   "maxZ": 17.29
+  },
+  {
+   "id": "Rouka2F",
+   "floor": 1,
+   "minX": 7.28,
+   "minZ": 17.29,
+   "maxX": 29.12,
+   "maxZ": 20.02
+  },
+  {
+   "id": "StairW2F",
+   "floor": 1,
+   "minX": 7.28,
+   "minZ": 20.02,
+   "maxX": 10.92,
+   "maxZ": 26.39
+  },
+  {
+   "id": "Monooki",
+   "floor": 1,
+   "minX": 10.92,
+   "minZ": 20.02,
+   "maxX": 16.38,
+   "maxZ": 26.39
+  },
+  {
+   "id": "Kodomo",
+   "floor": 1,
+   "minX": 16.38,
+   "minZ": 20.02,
+   "maxX": 25.48,
+   "maxZ": 26.39
+  },
+  {
+   "id": "StairE2F",
+   "floor": 1,
+   "minX": 25.48,
+   "minZ": 20.02,
+   "maxX": 29.12,
+   "maxZ": 26.39
+  },
+  {
+   "id": "Rouka2FN",
+   "floor": 1,
+   "minX": 7.28,
+   "minZ": 26.39,
+   "maxX": 29.12,
+   "maxZ": 29.12
+  }
+ ]
+}

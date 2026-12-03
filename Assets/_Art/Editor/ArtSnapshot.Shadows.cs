@@ -29,6 +29,7 @@ namespace HakoOnna.Art.EditorTools
     ///   arms（1 = 加上第一人称手臂和手电筒的替身，看会不会挡光）、
     ///   only（只拍这几个机位，逗号分隔）、states（on / off，只拍开或关手电的那张）、ghost（1 = 箱女视角，照 GhostSight.cs）、
     ///   face（1 = 不拍机位，只拍开箱突脸的两张特写）。
+    ///   廊灯的机位和键（lamps、lampTier、lampRange、lampPeak、lampShadow、lampOut、flame、glassGlow、lampBudget）见 ArtSnapshot.Lamps.cs；only 可以用结尾的 * 匹配一串机位。
     /// </summary>
     public static partial class ArtSnapshot
     {
@@ -86,6 +87,9 @@ namespace HakoOnna.Art.EditorTools
                         yield return new ShadowView("box_" + kind.ToLowerInvariant(), ip.position + Vector3.up * 1.45f, centre);
                         break;
                     }
+
+            // 廊灯（2026-11-29，ArtSnapshot.Lamps.cs）
+            foreach (var lv in LampViews()) yield return lv;
 
             // 六间大房间的微光：站在灯下那圈光的斜外面 3.2 m，看灯下的地面和家具
             var landmarks = GameObject.Find("House_Blockout/Lighting/Landmarks");
@@ -226,8 +230,9 @@ namespace HakoOnna.Art.EditorTools
                         foreach (var v in views)
                         {
                             if (noShots) break;
-                            if (only != null && System.Array.IndexOf(only, v.name) < 0) continue;
+                            if (!OnlyMatch(only, v.name)) continue;
                             camGo.transform.SetPositionAndRotation(v.pos, Quaternion.LookRotation(v.look - v.pos, Vector3.up));
+                            ApplyLampBudget(v.pos); // 廊灯：和游戏一样只有最近几盏照亮周围（ArtSnapshot.Lamps.cs）
                             // aim=1：手电不和视线平行，而是照向视线正中看到的那一点（手拿着电筒指着看的地方）
                             beamGo.transform.localRotation = Quaternion.identity;
                             if (kv.TryGetValue("aim", out var am) && am == "1")
@@ -258,8 +263,9 @@ namespace HakoOnna.Art.EditorTools
                             var line = new System.Text.StringBuilder();
                             foreach (var v in views)
                             {
-                                if (only != null && System.Array.IndexOf(only, v.name) < 0) continue;
+                                if (!OnlyMatch(only, v.name)) continue;
                                 camGo.transform.SetPositionAndRotation(v.pos, Quaternion.LookRotation(v.look - v.pos, Vector3.up));
+                                ApplyLampBudget(v.pos);
                                 float ms = TimeView(cam, frames);
                                 sum += ms; n++;
                                 line.Append(string.Format(CultureInfo.InvariantCulture, " {0}={1:F2}", v.name, ms));
@@ -490,6 +496,8 @@ namespace HakoOnna.Art.EditorTools
                         if (added != null) Object.DestroyImmediate(added);
                     });
                 }
+
+            ApplyLampOverrides(kv, undo); // 廊灯：lamps / lampTier / lampRange / lampPeak / lampShadow（ArtSnapshot.Lamps.cs）
         }
 
         static void SetFieldTemp(object target, string field, string value, List<System.Action> undo)

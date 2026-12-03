@@ -136,6 +136,24 @@ def tag_ink():
     save(rgba((18, 14, 12), ink_finish(a, 11, blur=1.2, bleed=0.18, fade=0.35)), "tag_hyomon.png")
 
 
+# ---------------------------------------------------------------- key tags (V1.4 3.2, 2026-12-01): 箱 / 部屋 / 庭
+def key_tags():
+    """The three everyday keys' wooden tags, 3.5 x 9 cm, brushed with what the key opens (real words, like 表門:
+    they name the kind of key, they are no clue)."""
+    W, H = 448, 1152
+    for name, text, size, top, step, seed in (("tag_box.png", "箱", 330, 420, 0, 21),
+                                              ("tag_room.png", "部屋", 300, 330, 340, 22),
+                                              ("tag_garden.png", "庭", 330, 420, 0, 23)):
+        a = Image.new("L", (W, H), 0)
+        d = ImageDraw.Draw(a)
+        font = ImageFont.truetype(KAITI, size)
+        for i, ch in enumerate(text):
+            bb = d.textbbox((0, 0), ch, font=font)
+            d.text(((W - (bb[2] - bb[0])) / 2 - bb[0], top + i * step - bb[1]), ch, font=font, fill=255)
+        a = a.rotate(1.5 if seed % 2 else -2.0, resample=Image.BICUBIC)
+        save(rgba((18, 14, 12), ink_finish(a, seed, blur=1.2, bleed=0.18, fade=0.35)), name)
+
+
 # ---------------------------------------------------------------- gasoline can stencil
 def can_stencil():
     W, H = 1600, 900
@@ -954,10 +972,138 @@ def mirror_face_maps():
     print("wrote BloodMirror face maps to", od)
 
 
+# ================================================================ fifth batch (2026-12-01)
+# ---------------------------------------------------------------- 郁子的相框: her name on the backboard
+def frame_name():
+    """Her given name in brush ink down the back of the photo frame, a 30 x 75 mm column (item_build_r4.py puts it
+    right of the strut): 郁子 only, no surname and no date (art bible 5.1). 【建议】"""
+    W, H = 320, 800
+    a = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(a)
+    font = ImageFont.truetype(os.path.join(FONTS, "STXINGKA.TTF"), 250)
+    for i, ch in enumerate("郁子"):
+        bb = d.textbbox((0, 0), ch, font=font)
+        cw = bb[2] - bb[0]
+        d.text(((W - cw) / 2 - bb[0] + (i * 10 - 5), 90 + i * 330 - bb[1]), ch, font=font, fill=255)
+    a = a.rotate(-1.2, resample=Image.BICUBIC)
+    save(rgba((22, 18, 16), ink_finish(a, 1961, blur=1.0, bleed=0.15, fade=0.3)), "frame_name.png")
+
+
+def map_plan():
+    """The map item (rework 7.10): a hand-drawn 間取図 of the house in brush ink on a 210 x 150 mm sheet.
+    The rooms are the generator's own rectangles (HouseBlockoutGenerator.cs, metres: x0, z0, x1, z1), so the
+    drawing matches the house: the ground floor with the detached 土蔵 on the left, the upper floor on the right.
+    Kanji room names only: no digits (the floors are 階下 / 階上), no scale, no date (art bible 5.1)."""
+    W, H = 1400, 1000
+    rng = random.Random(710)
+    down = [("玄関", 0, 0, 5.46, 5.005), ("台所", 0, 5.005, 5.46, 10.01), ("次の間", 5.46, 1.365, 9.1, 5.005),
+            ("仏間", 9.1, 1.365, 12.74, 5.005), ("座敷", 12.74, 1.365, 17.29, 5.005), ("居間", 5.46, 5.005, 9.1, 8.645),
+            ("納戸", 9.1, 5.005, 12.74, 8.645), ("奥の間", 12.74, 5.005, 17.29, 8.645), ("縁側", 5.46, 0, 17.29, 1.365),
+            ("", 17.29, 0, 18.655, 10.01), ("廊下", 5.46, 8.645, 17.29, 10.01), ("", 3.64, 10.01, 5.46, 14.56),
+            ("便所", 5.46, 10.01, 7.28, 14.56), ("風呂", 7.28, 10.01, 12.74, 14.56), ("階段", 12.74, 10.01, 14.56, 14.56),
+            ("土蔵", 5.46, 17.29, 10.92, 21.84)]
+    up = [("寝室", 3.64, 5.005, 9.1, 8.645), ("和室", 9.1, 5.005, 14.56, 8.645), ("廊下", 3.64, 8.645, 14.56, 10.01),
+          ("", 3.64, 10.01, 5.46, 13.195), ("物置", 5.46, 10.01, 8.19, 13.195), ("子供部屋", 8.19, 10.01, 12.74, 13.195),
+          ("階段", 12.74, 10.01, 14.56, 13.195), ("", 3.64, 13.195, 14.56, 14.56)]
+    a = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(a)
+    font = ImageFont.truetype(KAITI, 30)
+    small = ImageFont.truetype(KAITI, 24)
+    big = ImageFont.truetype(KAITI, 66)    # STXINGKA has no 間; the old form 圖 suits a pre-war plan
+
+    def plan(rooms, ox, oy, s, x0, z1):
+        """z grows up the sheet (the front door at the bottom)."""
+        def P(x, z):
+            return (ox + (x - x0) * s, oy + (z1 - z) * s)
+        for name, ax, az, bx, bz in rooms:
+            c = [P(ax, az), P(bx, az), P(bx, bz), P(ax, bz)]
+            for k in range(4):          # each wall its own stroke, slightly overshooting like a ruled brush line
+                p, q = c[k], c[(k + 1) % 4]
+                e = 5.0 / max(1.0, math.dist(p, q))
+                p2 = (p[0] - (q[0] - p[0]) * e, p[1] - (q[1] - p[1]) * e)
+                q2 = (q[0] + (q[0] - p[0]) * e, q[1] + (q[1] - p[1]) * e)
+                stamp_line(d, [p2, q2], 4.2, 3.2, rng, jitter=0.5)
+            if not name:
+                continue
+            cx, cy = (c[0][0] + c[1][0]) / 2, (c[0][1] + c[2][1]) / 2
+            w, h = abs(c[1][0] - c[0][0]), abs(c[2][1] - c[0][1])
+            f = font if min(w, h) > 62 or max(w, h) > 150 else small
+            if w < 70 and h > w:       # narrow rooms: written downward
+                y = cy - len(name) * f.size / 2
+                for ch in name:
+                    bb = d.textbbox((0, 0), ch, font=f)
+                    d.text((cx - (bb[2] - bb[0]) / 2 - bb[0], y - bb[1]), ch, font=f, fill=235)
+                    y += f.size + 2
+            else:
+                bb = d.textbbox((0, 0), name, font=f)
+                d.text((cx - (bb[2] - bb[0]) / 2 - bb[0], cy - (bb[3] - bb[1]) / 2 - bb[1]), name, font=f, fill=235)
+
+    s = 38.0
+    plan(down, 70, 85, s, 0.0, 21.84)
+    plan(up, 880, 330, s, 3.64, 14.56)
+    for text, x, y in (("階下", 250, 28), ("階上", 1040, 262)):
+        d.text((x, y), text, font=font, fill=235)
+    for i, ch in enumerate("間取圖"):      # the title, down the right edge
+        d.text((1290, 60 + i * 74), ch, font=big, fill=255)
+    stamp_line(d, [(1268, 52), (1268, 300)], 3.5, 2.5, rng, jitter=0.5)
+    # the well and the gate, the way a household plan marks them
+    wx, wy = 70 + 0.5 * s + 30, 85 + (21.84 - 19.5) * s    # Garden.cs: the well at W(0.5, 19.5), west of the 土蔵
+    d.ellipse((wx - 20, wy - 20, wx + 20, wy + 20), outline=235, width=4)
+    d.text((wx + 30, wy - 16), "井戸", font=small, fill=235)
+    gx, gy = 70 + 2.7 * s, 85 + 21.84 * s + 30
+    stamp_line(d, [(gx - 40, gy), (gx + 40, gy)], 5.0, 4.0, rng, jitter=0.5)
+    d.text((gx + 52, gy - 16), "表門", font=small, fill=235)
+    a = a.rotate(0.5, resample=Image.BICUBIC)
+    save(rgba((24, 20, 18), ink_finish(a, 711, blur=0.8, bleed=0.12, fade=0.35)), "map_plan.png")
+
+
+def kokkuri_sheet():
+    """The intel item of rework 7.15, 狐狗狸的纸: the sheet the club used for こっくりさん, 260 x 180 mm. A red torii at
+    the top with はい and いいえ either side of it, and under it the five members' given names in a row, each in its
+    own ruled box: the coin slides to the name of whoever is nearest her. Written with a pen, not a brush (students,
+    late 1990s). No digits, no kana table (art bible 5.1: a real sheet has the numbers, this one leaves them out)."""
+    W, H = 1560, 1080
+    rng = random.Random(715)
+    red = Image.new("L", (W, H), 0)
+    rd = ImageDraw.Draw(red)
+    cx, top = W // 2, 110
+    # torii: two posts leaning in, the curved top beam, the tie beam under it
+    for s in (-1, 1):
+        stamp_line(rd, [(cx + s * 78, top + 40), (cx + s * 96, top + 250)], 13, 15, rng, jitter=0.6)
+    stamp_line(rd, [(cx - 150, top + 10), (cx - 80, top + 22), (cx, top + 26), (cx + 80, top + 22), (cx + 150, top + 10)], 17, 17, rng, jitter=0.6)
+    stamp_line(rd, [(cx - 112, top + 82), (cx + 112, top + 82)], 11, 11, rng, jitter=0.6)
+    stamp_line(rd, [(cx, top + 30), (cx, top + 78)], 9, 9, rng, jitter=0.5)
+    ink = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(ink)
+    big = ImageFont.truetype(KAITI, 92)
+    name = ImageFont.truetype(KAITI, 104)
+    for text, x in (("はい", cx - 470), ("いいえ", cx + 300)):
+        d.text((x, top + 90), text, font=big, fill=245)
+    # the five names, each written downward in a ruled box
+    names = ["大輔", "美穂", "健太", "由香", "直樹"]
+    bw, bh, gap = 220, 330, 46
+    left = cx - (5 * bw + 4 * gap) // 2
+    y0 = 560
+    for i, who in enumerate(names):
+        x = left + i * (bw + gap)
+        box = [(x, y0), (x + bw, y0), (x + bw, y0 + bh), (x, y0 + bh), (x, y0)]
+        for p, q in zip(box, box[1:]):
+            stamp_line(d, [p, q], 4.5, 4.0, rng, jitter=0.7)
+        yy = y0 + 42
+        for ch in who:
+            bb = d.textbbox((0, 0), ch, font=name)
+            d.text((x + bw / 2 - (bb[2] - bb[0]) / 2 - bb[0] + rng.uniform(-4, 4), yy - bb[1]), ch, font=name, fill=245)
+            yy += 124
+    ink = ink.rotate(-0.4, resample=Image.BICUBIC)
+    img = rgba((150, 30, 26), ink_finish(red, 716, blur=0.9, bleed=0.1, fade=0.3))
+    save(Image.alpha_composite(img, rgba((22, 24, 40), ink_finish(ink, 717, blur=0.7, fade=0.3))), "kokkuri_sheet.png")
+
+
 if __name__ == "__main__":
-    ALL = [tag_ink, can_stencil, ofuda, notebook_title, envelope_front, letter_paper, calendar_page, photo_front,
+    ALL = [tag_ink, key_tags, can_stencil, ofuda, notebook_title, envelope_front, letter_paper, calendar_page, photo_front,
            photo_back, match_label, radio_front, md_overlay, tonic_label, omamori_cloth, dip_dial, mirror_back,
-           mirror_blood, thermo_scale, shell_box, bokken_brand, gun_engrave, mirror_face_maps]
+           mirror_blood, thermo_scale, shell_box, bokken_brand, gun_engrave, mirror_face_maps, frame_name, map_plan,
+           kokkuri_sheet]
     want = set(sys.argv[2:])             # optional: only these functions
     for fn in ALL:
         if not want or fn.__name__ in want:

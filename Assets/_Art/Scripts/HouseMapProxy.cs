@@ -4,7 +4,7 @@ namespace HakoOnna.Art
 {
     /// <summary>
     /// 3D 地图用的简化房子：每个房间一块地板、半人高的矮墙（门洞留空）、每个容器一个小方块、楼梯和后院的连接线。
-    /// 由 HouseBlockoutGenerator 生成，挂在 House_Blockout/Gameplay/HouseMapProxy 上。箱女 / 箱人和探索者共用这一个。
+    /// 由 HouseBlockoutGenerator 生成，挂在 House_Blockout/Gameplay/HouseMapProxy 上。箱女和探索者共用这一个。
     /// <list type="bullet">
     /// <item>它放在真房子正下方很远的地方（见 <see cref="Depth"/>），平时整个物体是关着的，只有打开地图的那台客户端把它打开、用一台单独的相机看它。
     ///   所以不需要专门的层，也不会被别人看到。</item>

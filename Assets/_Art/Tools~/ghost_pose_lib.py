@@ -771,10 +771,14 @@ def main():
             report["Lunge_" + kind] = lres
             print("LUNGE", kind, json.dumps(lres))
             render_lunge(ctx, os.path.join(out_dir, kind + "_lunge"), F, body["body_lo"], body["body_hi"])
-            # the lunge itself: hiding pose -> this pose, bone by bone on its own clock (ghost_motion.py)
+            # the lunge itself: hiding pose -> this pose, bone by bone on its own clock, kept inside the container
+            # (ghost_motion.py)
             bpy.context.scene.camera = ctx["cam"]
             bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y = 960, 540
-            for i, (t, Gt, Pt) in enumerate(MOTION.frames(rig, hiding, (G, P))):
+            motion = MOTION.frames(rig, hiding, (G, P))
+            lres["motion_fit"] = MOTION.fit(rig, ctx, motion, kind, apply)
+            print("MOTION FIT", kind, json.dumps(lres["motion_fit"]))
+            for i, (t, Gt, Pt) in enumerate(motion):
                 apply(rig, Gt, Pt)
                 if blend or fbx:
                     key_action(rig, "Lunge_" + kind, (i + 1,))

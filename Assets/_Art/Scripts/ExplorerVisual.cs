@@ -457,6 +457,103 @@ namespace HakoOnna.Art
             }
         }
 
+        // 环握时每节手指从放松姿势最多再弯多少度、最多往回伸多少度；手指当成这么粗的圆条（半径，米）
+        static readonly float[] WrapMax = { 85f, 100f, 70f };
+        const float WrapOpen = 25f;
+        static readonly float[] WrapThick = { .0085f, .0075f, .0065f };
+        static readonly float[] ThumbThick = { .011f, .009f, .008f };
+
+        /// <summary>
+        /// 让一只手环握一根圆筒（手电筒的筒身）：在 LateUpdate 里每帧调，PlaceHand 之后，代替 GripHand。
+        /// point = 筒轴上的一点，axis = 筒轴方向（世界坐标），radius = 筒的半径。
+        /// 四指一节一节往手心弯，弯到碰上筒面为止；拇指从另一边绕着筒轴合上来，也是碰上为止。够不到筒的手指弯到头（握拳）。
+        /// GripHand 是不管手里东西多粗的握拳，筒粗了手指会插进去、筒斜着手指会攥在筒外面（用户 2026-12-01）。
+        /// </summary>
+        public void WrapHand(bool left, Vector3 point, Vector3 axis, float radius)
+        {
+            var f = left ? leftFingers : rightFingers;
+            var hand = left ? leftHand : rightHand;
+            if (f == null || hand == null) return;
+            f.gripped = true;
+            axis.Normalize();
+            var across = hand.rotation * (left ? leftGrip : rightGrip) * Vector3.right;
+            for (int k = 0; k < 4; k++)
+                for (int j = 0; j < 3; j++)
+                {
+                    var b = f.bones[k * 3 + j];
+                    if (b == null) continue;
+                    b.localRotation = f.rest[k * 3 + j];
+                    Close(b, j < 2 ? f.bones[k * 3 + j + 1] : null, across, -WrapOpen, WrapMax[j], point, axis, radius + WrapThick[j]);
+                }
+            // 拇指：从拇指根那一侧贴着筒面绕到手心对面（四指的另一边），一节比一节绕得远，同时顺着筒往拇指本来指的方向走
+            var root = f.bones[12];
+            if (root == null || f.thumbTip == null) return;
+            for (int j = 0; j < 3; j++)
+                if (f.bones[12 + j] != null) f.bones[12 + j].localRotation = f.rest[12 + j];
+            var rel = root.position - point;
+            float s = Vector3.Dot(rel, axis);
+            var from = rel - axis * s;
+            if (from.sqrMagnitude < 1e-8f) return;
+            from.Normalize();
+            var over = Vector3.ProjectOnPlane(-(hand.rotation * (left ? leftGrip : rightGrip) * Vector3.up), axis);
+            float turn = Vector3.Dot(Vector3.Cross(axis, from), over) >= 0f ? 1f : -1f;
+            float along = Vector3.Dot(f.thumbTip.position - root.position, axis) >= 0f ? 1f : -1f;
+            for (int j = 0; j < 3; j++)
+            {
+                var b = f.bones[12 + j];
+                if (b == null) continue;
+                var end = End(b, j < 2 ? f.bones[13 + j] : f.thumbTip);
+                s += (end - b.position).magnitude * ThumbAlong[j] * along;
+                var normal = Quaternion.AngleAxis(ThumbAround[j] * turn, axis) * from;
+                var target = point + axis * s + normal * (radius + ThumbThick[j]);
+                b.rotation = Quaternion.FromToRotation(end - b.position, target - b.position) * b.rotation;
+            }
+        }
+
+        // 拇指三节的末端绕筒轴转到多少度（从拇指根那一侧算起）、顺着筒走这一节长度的多少
+        static readonly float[] ThumbAround = { 45f, 80f, 105f };
+        static readonly float[] ThumbAlong = { .5f, .6f, .6f };
+
+        // 这一节的末端：下一节的关节；最后一节没有子节点时按上一节的方向估一个指尖
+        static Vector3 End(Transform b, Transform next) =>
+            next != null ? next.position : b.childCount > 0 ? b.GetChild(0).position
+                : b.position + (b.position - b.parent.position).normalized * .022f;
+
+        // 绕 about 把这一节从 from 度转到碰上筒面（这一节离筒轴 reach 以内）为止，最多到 to 度
+        static void Close(Transform b, Transform next, Vector3 about, float from, float to, Vector3 point, Vector3 axis, float reach)
+        {
+            var start = b.rotation;
+            var tip = b.InverseTransformPoint(End(b, next));   // 跟着这一节转
+            float Gap(float angle)
+            {
+                b.rotation = Quaternion.AngleAxis(angle, about) * start;
+                return SegmentToLine(b.position, b.TransformPoint(tip), point, axis) - reach;
+            }
+            if (Gap(from) <= 0f) return;                 // 伸开了还贴着：就留在伸开的位置
+            float lo = from, hi = to;
+            const float step = 4f;
+            for (float a = from + step; ; a += step)
+            {
+                if (a >= to) { if (Gap(to) > 0f) return; hi = to; break; }   // 弯到头也碰不到
+                if (Gap(a) <= 0f) { hi = a; break; }
+                lo = a;
+            }
+            for (int i = 0; i < 6; i++)
+            {
+                float mid = (lo + hi) * .5f;
+                if (Gap(mid) <= 0f) hi = mid; else lo = mid;
+            }
+            Gap(lo);
+        }
+
+        // 线段 a–b 到直线（过 p、方向 d，单位向量）的最近距离
+        static float SegmentToLine(Vector3 a, Vector3 b, Vector3 p, Vector3 d)
+        {
+            Vector3 u = Vector3.ProjectOnPlane(a - p, d), v = Vector3.ProjectOnPlane(b - p, d), w = v - u;
+            float t = w.sqrMagnitude > 1e-10f ? Mathf.Clamp01(-Vector3.Dot(u, w) / w.sqrMagnitude) : 0f;
+            return (u + w * t).magnitude;
+        }
+
 #if UNITY_EDITOR
         void OnValidate()
         {

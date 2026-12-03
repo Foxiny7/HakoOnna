@@ -15,9 +15,10 @@ namespace HakoOnna.Art.EditorTools
     /// <summary>
     /// 物品里有自己材质的零件、会动的物品（第四批，2026-11-29）：
     /// <list type="bullet">
-    /// <item>零件按模型里的名字配材质：Glass = 玻璃（透明，不投影），NeedleLume = 夜光漆（自己发绿光），MirrorFace = 血银镜的镜面。</item>
+    /// <item>零件按模型里的名字配材质：Glass = 玻璃（透明，不投影），NeedleLume = 夜光漆（自己发绿光），MirrorFace = 血银镜的镜面，
+    ///   PhotoFace = 郁子的相框的照片（第五批，ItemArtSetup.Photo.cs）。</item>
     /// <item>伏角计挂 <see cref="DipNeedleVisual"/>，血银镜挂 <see cref="BloodMirrorVisual"/>（再加一层 MirrorBlood），
-    ///   猎枪挂 <see cref="ShotgunVisual"/>；轴和方向从模型的形状算出来写进去。</item>
+    ///   猎枪挂 <see cref="ShotgunVisual"/>，相框挂 <see cref="PhotoFrameVisual"/>（再加一层 PhotoBlur）；轴和方向从模型的形状算出来写进去。</item>
     /// <item>状态审核图：<see cref="ReviewStates"/>，在一个临时空场景里拍，不是游戏里的灯光。</item>
     /// </list>
     /// 命令行：Unity -batchmode -executeMethod HakoOnna.Art.EditorTools.ItemArtSetup.SetupAndReview -quit
@@ -44,18 +45,22 @@ namespace HakoOnna.Art.EditorTools
                     return GlassMaterial();
                 case "NeedleLume": return LumeMaterial();
                 case "MirrorFace": return MirrorFaceMaterial();
+                case "PhotoFace":                       // 郁子的相框的照片（ItemArtSetup.Photo.cs）
+                    castsShadow = false;
+                    return PhotoFaceMaterial();
                 default: return atlas;
             }
         }
 
-        static Material Upsert(string path, Action<Material> fill)
+        /// <summary>材质有就用，标记（rev）不对或者没有才（重新）填；rev 默认是这一批的 PartsRev。</summary>
+        static Material Upsert(string path, Action<Material> fill, string rev = PartsRev)
         {
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (m != null && m.GetTag(RevTag, false, "") == PartsRev) return m;
+            if (m != null && m.GetTag(RevTag, false, "") == rev) return m;
             bool created = m == null;
             if (created) m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = Path.GetFileNameWithoutExtension(path) };
             fill(m);
-            m.SetOverrideTag(RevTag, PartsRev);
+            m.SetOverrideTag(RevTag, rev);
             if (created) AssetDatabase.CreateAsset(m, path);
             else EditorUtility.SetDirty(m);
             return m;
@@ -199,6 +204,10 @@ namespace HakoOnna.Art.EditorTools
                 case "Item_DipNeedle": RigDipNeedle(root); break;
                 case "Item_BloodMirror": RigMirror(root); break;
                 case "Item_Shotgun": RigShotgun(root); break;
+                case PhotoFrameModel: RigPhotoFrame(root); break;     // ItemArtSetup.Photo.cs
+                // The four-point star over a key (the map session's KeyGlintSetup; the user approved it 2026-12-01).
+                case "Item_GateKey": case BoxKeyModel: case RoomKeyModel: case GardenKeyModel:
+                    KeyGlintSetup.Attach(root, KeyGlintSetup.EnsureMaterial()); break;
             }
         }
 
@@ -351,7 +360,7 @@ namespace HakoOnna.Art.EditorTools
 
         /// <summary>
         /// 第四批会动的三件在 Unity 里的样子：伏角计（亮处平着 / 黑里往上 / 亮处往下）、血银镜（没有 / 远 / 中 / 近 / 黑里的中）、
-        /// 猎枪（合上 / 掰开 / 退壳）。在临时空场景里拍：一盏主光、一盏补光、灰色渐变的环境反射，不是游戏里的灯光；
+        /// 猎枪（合上 / 掰开 / 退壳），还有第五批的郁子的相框（平时 / 显到一半 / 看清 / 猎杀中 / 黑里）。在临时空场景里拍：一盏主光、一盏补光、灰色渐变的环境反射，不是游戏里的灯光；
         /// “黑里”是灯全关、没有环境光。图块和说明写到 Source~/Items/review_unity/，再用 Python 拼成一张。
         /// </summary>
         [MenuItem("Hako/Art/物品：会动的几件在 Unity 里的状态图", priority = 61)]
@@ -500,6 +509,31 @@ namespace HakoOnna.Art.EditorTools
                     Vector3 boreNow = (Farthest(WorldVerts(barrels), shellsAt) - shellsAt).normalized;   // 掰开以后枪管朝哪
                     Look(shellsAt, -boreNow * .9f + Vector3.up * .8f, .26f);
                     Shot($"gun_{k}", k == 1 ? "猎枪：掰开，两发在弹膛里" : "猎枪：掰开，退出来一截");
+                }
+                Object.DestroyImmediate(go);
+            }
+
+            // 郁子的相框：照片朝上，下边朝镜头；黑里只有照片自己的光
+            {
+                var go = Spawn(PhotoFrameModel);
+                var photo = go.GetComponent<PhotoFrameVisual>();
+                Vector3 c = Part(go, "PhotoFace").GetComponent<Renderer>().bounds.center;
+                Vector3 from = new Vector3(0f, 1f, -.42f);
+                (string kind, float clarity, bool dark, string cap)[] looks =
+                {
+                    (null, 0f, false, "相框：平时（糊掉的旧照片，队友看到的也是这张）"),
+                    ("ChaTansu", .5f, false, "相框：显到一半（茶箪笥）"),
+                    ("ChaTansu", 1f, false, "相框：看清了（茶箪笥）"),
+                    ("Oshiire", 1f, false, "相框：看清了（押入れ）"),
+                    (PhotoFrameVisual.Hunt, 1f, false, "相框：猎杀中（只剩墙角）"),
+                    ("ChaTansu", 1f, true, "相框：黑里（照片自己微微发亮）"),
+                };
+                for (int i = 0; i < looks.Length; i++)
+                {
+                    Mood(looks[i].dark);
+                    photo.Snap(looks[i].kind, looks[i].clarity);
+                    Look(c, from, .50f);
+                    Shot($"photo_{i}", looks[i].cap);
                 }
                 Object.DestroyImmediate(go);
             }

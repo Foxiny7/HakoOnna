@@ -22,6 +22,8 @@ import sys
 from mathutils import Matrix, Vector
 
 ROOT = os.path.abspath(sys.argv[sys.argv.index("--") + 1])
+# optional model names after the root: only those (2026-12-01; without names, every item below)
+ONLY = [a for a in sys.argv[sys.argv.index("--") + 2:] if not a.startswith("-")]
 BUILD = os.path.join(ROOT, "Assets", "_Art", "Tools~", "item_build.py")
 
 # item_build.py builds whatever its command line names when it is run; load it without its last line (main())
@@ -52,6 +54,10 @@ GRIPS = {
                      "grip_l": ((0.0, 0.170, -0.014), (0, 1, 0), (1, 0, 0)),
                      "butt": (0.0, -0.452, -0.085), "breech": (0.0, 0.0, 0.012), "muzzle": (0.0, 0.66, 0.012),
                      "bore": ("dir", (0, 1, 0)), "up": ("dir", (0, 0, 1))},
+    # lying face up (+Z), the print's top at +Y, the back of the moulding at z 0 (strut and turn buttons below it);
+    # held by the right side bar at mid-height (x 0.087 .. 0.107, z 0 .. 0.0134), palm on the outer edge,
+    # the knuckles to the back: held up, the print faces the eyes (as the mirror's disc does) (2026-12-01)
+    "Item_PhotoFrame": {"grip_r": ((0.0967, 0.0, 0.0067), (0, 1, 0), (0, 0, -1)), "photo": (0.0, 0.0, 0.0037)},
 }
 
 
@@ -99,9 +105,11 @@ def detector():
 
 
 def main():
-    jobs = [(m, None, g) for m, g in GRIPS.items()]
+    jobs = [(m, None, g) for m, g in GRIPS.items()] + [("Item_MetalDetector", "detector", None)]
+    if ONLY:
+        jobs = [j for j in jobs if j[0] in ONLY]
     out = []
-    for model, pre, spec in jobs + [("Item_MetalDetector", "detector", None)]:
+    for model, pre, spec in jobs:
         if pre == "detector":
             info, spec = detector()
         else:

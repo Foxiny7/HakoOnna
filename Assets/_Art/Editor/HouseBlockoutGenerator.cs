@@ -153,8 +153,10 @@ namespace HakoOnna.Art.EditorTools
             AtmosphereBuilder.Build(lighting);
             BuildDust(lighting);
             BuildLandmarkLights(lighting);
+            BuildOilLamps(root); // 2026-11-29 廊灯（OilLamps.cs）：要用到补家具时存下的禁区和上面所有的碰撞体
             CheckItemSlots(containers); // V1.4：摆放点每局按东西的大小随机摆（程序调 ShuffleItemSlots）；这里查各种组合都不重叠，并改奥の間箪笥的范围
             PlaceExplorerSpawns(gameplay); // 2026-12-01 大门开场之后在门前院子交出操作（Spawns.cs）：要用到上面所有的碰撞体
+            BuildKeySpawns(gameplay); // V1.4：室外钥匙点（要用到上面所有的碰撞体和看得见的网格，放最后）
 
             ArtKit.EnsureFolder("Assets/_Art/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);

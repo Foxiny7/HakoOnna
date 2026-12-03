@@ -22,7 +22,8 @@ namespace HakoOnna.Art.EditorTools
     /// <item>命令行：Unity -batchmode -executeMethod HakoOnna.Art.EditorTools.ItemArtSetup.SetupAll -quit</item>
     /// </list>
     /// 新物品外观定稿后，把模型名加进 <see cref="Models"/> 再跑一次。
-    /// 有自己材质的零件（玻璃、夜光漆、镜面）和会动的物品（伏角计、血银镜、猎枪）见 ItemArtSetup.Parts.cs。
+    /// 有自己材质的零件（玻璃、夜光漆、镜面）和会动的物品（伏角计、血银镜、猎枪）见 ItemArtSetup.Parts.cs；
+    /// 郁子的相框（照片和换照片）见 ItemArtSetup.Photo.cs。
     /// </summary>
     internal static partial class ItemArtSetup
     {
@@ -36,7 +37,7 @@ namespace HakoOnna.Art.EditorTools
         const int IconSize = 256;
 
         /// <summary>外观已定稿的物品（2026-11-28：第二批 7 件；同一天用户选了信玄袋当扩展背包的包，尸骨布包也定稿。
-        /// 2026-11-29：第四批 11 件。2026-11-30：第一批的汽油桶，倒汽油（拿法 7）要用）。</summary>
+        /// 2026-11-29：第四批 11 件。2026-11-30：第一批的汽油桶，倒汽油（拿法 7）要用。2026-12-01：第五批的郁子的相框和电池，第六批的地图）。</summary>
         static readonly string[] Models =
         {
             "Item_Ofuda", "Item_Bucket", "Item_Rope", "Item_Pulley", "Item_Matches", "Item_Firewood", "Item_Radio",
@@ -44,6 +45,13 @@ namespace HakoOnna.Art.EditorTools
             "Item_Tonic", "Item_Omamori", "Item_DipNeedle", "Item_BloodMirror", "Item_Thermometer", "Item_MetalDetector",
             "Item_Nata", "Item_Kama", "Item_Bokken", "Item_Shotgun", "Item_ShellBox",
             "Item_Gasoline",
+            "Item_PhotoFrame", "Item_Batteries",
+            "Item_Map",
+            BoxKeyModel, RoomKeyModel, GardenKeyModel,   // 第七批的三种钥匙（2026-12-01 定稿，ItemArtSetup.Keys.cs）
+            "Item_Trap", "Item_TrapSprung", "Item_Film", "Item_CarKey",   // 捕兽夹、胶卷、直樹的车钥匙（2026-12-01 定稿，返工 7.12、7.13）
+            "Item_Diary_Calendar",                      // 第一批的日历页，当第七本日记用（返工 7.16）
+            "Item_Diary_Letter",                        // 第一批的信，当井的线索用（返工 2.2）
+            "Item_Kokkuri",                             // 狐狗狸的纸（返工 7.15，2026-12-02）
         };
 
         static string Short(string model) => model.StartsWith("Item_", StringComparison.Ordinal) ? model.Substring(5) : model;
@@ -82,6 +90,8 @@ namespace HakoOnna.Art.EditorTools
                 report.AppendLine($"  {model}: {bounds.size.x * 100f:0.0} × {bounds.size.z * 100f:0.0} × {bounds.size.y * 100f:0.0} cm" +
                                   $"（X × Z × 高），底面中心偏移 {bounds.center.x * 1000f:0.0}, {bounds.min.y * 1000f:0.0}, {bounds.center.z * 1000f:0.0} mm");
             }
+            var camera = CameraEntry();   // 美穂的相机：主菜单的模型，不在 Models 里（ItemArtSetup.Camera.cs）
+            if (camera != null) entries.Add(camera);
             var catalog = AssetDatabase.LoadAssetAtPath<ItemArtCatalog>(CatalogPath);
             if (catalog == null)
             {

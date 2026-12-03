@@ -10,8 +10,9 @@ namespace HakoOnna.Art
     /// <list type="bullet">
     /// <item>程序用法：<c>var e = ItemArtCatalog.Load().Find("Item_Ofuda");</c>，然后 <c>Instantiate(e.prefab)</c>。</item>
     /// <item>id 就是模型名（Item_Ofuda、Item_Bucket……），和 ItemKind 怎么对应由玩法那边定。</item>
-    /// <item>预制体只有网格和材质：原点在底面中心，躺在地上的姿势，没有碰撞体。只有会动的三件带一个表现脚本：
-    ///   伏角计 <see cref="DipNeedleVisual"/>、血银镜 <see cref="BloodMirrorVisual"/>、猎枪 <see cref="ShotgunVisual"/>。</item>
+    /// <item>预制体只有网格和材质：原点在底面中心，躺在地上的姿势，没有碰撞体。只有会动的四件带一个表现脚本：
+    ///   伏角计 <see cref="DipNeedleVisual"/>、血银镜 <see cref="BloodMirrorVisual"/>、猎枪 <see cref="ShotgunVisual"/>、
+    ///   郁子的相框 <see cref="PhotoFrameVisual"/>（2026-12-01，换照片）。</item>
     /// <item>footprint 是躺着时占的地方（本地 X、Z，米），可以直接当 ContainerVisual.ShuffleItemSlots / FitItemSlot 的 sizes。</item>
     /// <item>汽油桶（Item_Gasoline，2026-11-30 进目录）：拿法是 None（选中时手上是空的），只在倒汽油（拿法 7，ExplorerHands.Pour）时拿出来；
     ///   grip 是中间的提手（axis 沿提手、朝出油口那头），tip 是出油口，support 是左手托的桶底。</item>
