@@ -487,3 +487,120 @@ HakoOnna.exe -batchmode -nographics -hakoMode dedicated -hakoPort 7777
 - `Multiplayer/Menu/GameMenu.Intro.cs`：黑场、黑边、日期、跳过的字、开发版截图。
 - 改到的地方：`LocalSession.Room.cs`（开局先放开场）、`NetworkHider.cs`（开局容器）、`NetworkPlayer.Inspection.cs`（手电开着出生）、`GameMenu.cs`（开局时接上开场）、`MenuStage.cs`（把车灯和雾交给开场）。
 - 文字在 `GameText.txt` 的 `intro.` 一段。
+
+## 11. 界面和 HUD 的样子改一遍（2026-12-01）
+
+用户 2026-12-01：“参考一下零濡鸦之巫女和寂静岭等游戏，把所有 UI HUD 画面都小重做一遍。”只改样子；流程、按键、规则、文字表都没动。第 6 节定的“电影感为底 + 笔记点缀”留着（衬线字、米白、红笔、橙色摄像机日期），在它上面改。
+
+### 11.1 借什么
+
+| 参考 | 借的做法 | 没有借的 |
+|---|---|---|
+| 《零 濡鸦之巫女》 | 字直接写在画面上，下面一条两头渐隐的细线；面板只留上下两条细线，不画整框；颜色压得很素，只留一种红 | 它的相机取景框、湿度计、任何图案和版式 |
+| 《寂静岭》 | 平时屏幕上几乎没有东西，要用时才出现，用完淡掉；整个画面蒙一层会动的细颗粒，四角压暗 | 它的物品栏版式、地图画法、存档点符号 |
+
+只借做法，不照搬画面、布局和文字（同第 2 节）。
+
+### 11.2 对局 HUD（原来是 IMGUI 灰盒子，现在仍是 IMGUI，画法换成 `HudSkin`）
+
+| 画面 | 原来 | 现在 |
+|---|---|---|
+| 准星 | “+” | 一个小点；对着能用的东西（容器、门、地上的物品、保险箱）时外面多一个细圈 |
+| 交互提示 | 灰盒子里一行字 | 字写在准星下面，按键放进一个细线方框，下面一条细线；搜索时这条线从左往右填满 |
+| 物品栏 | 6 个灰盒子，选中的发黄 | 6 个名字排在一条细线上，前面是小号数字；手里那格字最亮、下面一道红线；物品栏 4 秒没变化，其余几格退到一半亮度 |
+| 体力 | 左下角一直有一条绿条 | 一条细线，只在体力不满时出现，回满后淡掉；耗尽时变红并写“体力耗尽” |
+| 打开的容器 | 灰盒子、灰按钮 | 物品名放在细框里（鼠标移上去框变红），下面的说明是一行字加细线，“关闭”是一个词 |
+| 保险箱 | 灰盒子加输入框 | 压暗画面，上下两条细线的暗底，四个大号数字格（下一位的格子底下是红线），“开锁”“关闭”两个词 |
+| 探索者地图 | 默认字 | 房间名用衬线字；底部说明压暗、上面一条细线 |
+| 郁子的底栏 | 一整条灰盒子，绿色和青色的字 | 没有盒子，画面往下变暗；所在房间用大字，通道一行排开，数字键是红色等宽字；穿墙的通道米白，楼梯和院子的通道淡红；不能走的变暗；冷却是细线上一道红 |
+| 郁子的屏幕边标记 | 灰盒子 | 暗底上的字，下面一道箱子颜色的线 |
+| 观战 | 无衬线字 | 衬线字；“你被带走了”下面一条红细线；底部名字下面一条细线 |
+
+- 开发用的左上角面板（`LocalSession.OnGUI`）没动。
+- 字号按 1080 高的屏幕定，随屏幕高度缩放。
+- 【建议】体力只在消耗时出现、物品栏闲置时变暗，这两条是 5.1 里原来的建议，现在做了；不喜欢可以改回一直显示。
+
+### 11.3 菜单（UI Toolkit，改 `HakoMenu.uss`，`GameMenu.cs` 加了三处）
+
+- 没选中的词退到六成亮度，红笔圈着的那个全亮。
+- 每页标题下面一条细线；主菜单和暂停菜单的词挂在一条竖细线上。
+- 设置、位子表、提示框：去掉整框，只留上下两条细线；设置每行之间一条很淡的分隔线。
+- 所有菜单页（亮度校准页除外）四角压暗，再蒙一层每秒换十来次位置的细颗粒（7% 不透明）。
+- 标题、摄像机日期、红笔、五个人的画面都没动。
+
+### 11.4 文件
+
+- 新：`Assets/_Game/Multiplayer/HudSkin.cs`；`Menu/Resources/HudSerifFont.asset`、`HudMonoFont.asset`（指向 `Assets/_Art/UI/Fonts` 里已有的两个字体，没有新下载的东西）。
+- 改了绘制部分：`UiText.cs`、`NetworkPlayer.Search.cs`（`DrawPlayerHud`、新的 `DrawStamina`）、`NetworkPlayer.Inspection.cs`（`DrawHotbar`）、`NetworkPlayer.Map.cs`、`NetworkPlayer.Safe.cs`（`DrawSafe`、`DrawSafePrompt`）、`NetworkHider.Views.cs`（`OnGUI` 的底栏）、`GhostSight.cs`（`DrawMarkers`）、`SpectatorView.cs`（`OnGUI`）、`Menu/GameMenu.cs`、`Menu/Resources/HakoMenu.uss`。
+- 新：`Assets/_Game/Multiplayer/UiSound.cs`（11.5）。`Menu/GameMenu.Main.cs` 两处报错后加了一声。
+
+### 11.5 界面音效（2026-12-01 用户：“别忘记做音效”）
+
+不在场景里发声，直接进耳朵；跟着设置里的总音量走。文件放 `Assets/_Game/Resources/Foley/`，缺哪个哪个就不响，不报错。
+
+| 文件 | 什么时候响 | 听起来是什么 | 建议时长 |
+|---|---|---|---|
+| `UI_Move.wav` | 菜单里选中项变了（键盘或鼠标），左右调一格设置 | 签字笔在糙纸上划一下（和红笔圈是一回事） | 0.2 秒 |
+| `UI_Confirm.wav` | 回车、空格或点击确定一项 | 两块小木头轻敲一下，闷一点 | 0.5 秒 |
+| `UI_Back.wav` | 按 Esc 返回 | 一张旧纸在桌上抽到一边 | 0.35 秒 |
+| `UI_Notice.wav` | 弹出提示框 | 小铜磬轻敲一下，压着的，慢慢收掉 | 1.5 秒 |
+| `UI_Denied.wav` | 端口或地址填错 | 指节在厚木板上闷敲两下 | 0.4 秒 |
+| `UI_Slot.wav` | 对局里换了手里的物品栏格子 | 手在布袋里动了一下 | 0.3 秒 |
+
+- ElevenLabs 流程：<https://elevenlabs.io/app/flows/PLrrxsORlYAbkKsKEJCV>，节点名就是文件名，每条 4 个候选。挑好后导出 WAV、48 kHz、16-bit、单声道，开头静音 ≤ 10 ms，峰值 ≤ −1 dBFS。
+- 各条之间的音量比例在 `UiSound.Volumes`，【占位】，等文件放进来再调。
+- 保险箱按数字、自救 QTE 的提示音这次没做：前者拨盘有自己的拟音计划，后者 QTE 还没做（音效方案第 366 行）。
+
+### 11.6 湿润、血色选中底、有质感的底图（2026-12-01，用户看过 11.3 后改的）
+
+用户：颗粒和暗角“就出现一下，不要一直出现”；主菜单左栏“不是要改排版，是要改文字和文字的背景、改表现形式”，“文字带特效的最好”，四种特效里选了湿润；“选中的时候背景是红色基底”；“像他们的 UI 都有背景图片基调，而不是纯色背景”。
+
+- 颗粒和暗角：只在换页时出现，半秒淡掉（`GameMenu.Grain`）。
+- 湿润：`pageLayer` 上挂一个 UI Toolkit 自定义滤镜（Unity 6.3 的 `FilterFunctionDefinition`，着色器 `Menu/Resources/HakoMenuWet.shader`）。所有菜单页的字缓慢晃动（约 3 像素）。第一版还让几列字往下淌，用户看了说每行最左边的字有重影，去掉了。摄像机日期和版本号不在这一层，不动。11.3 里说的红笔圈（`PenMark`）删掉了。
+- 选中项：字压在一片血渍上（`ui_chosen.png`），0.2 秒渗进来；整行选中的（设置行、位子行、输入框行）用拉长的血痕（`ui_chosen_row.png`）。
+- 底图（`Assets/_Art/UI/Textures/`，脚本 `Assets/_Art/Tools~/ui_textures.py` 烘焙）：面板 `ui_panel.png`（发黑的旧纸加水渍，九宫格拉伸，用在设置、位子表、提示框）、页标题 `ui_heading.png`（一道暗红枯笔，脚下一条白线）、主标题后面 `ui_wash.png`（渗开的墨）。
+- 素材来源：纸的纤维取自 ambientCG Paper006（工程里的 `paper_aged`），水渍取自 ambientCG Leaking001、Leaking003，都是 CC0，都是工程里已有的文件，没有新下载。
+- 还没做：对局 HUD（`HudSkin`）还没用这套底图；`UI_Move` 的“签字笔划一下”和红笔圈是一对，红笔圈没了，这条音效要不要换成水声待定。
+
+### 11.7 湿润换成侵蚀，标题要换成 logo（2026-12-01，同一天稍后）
+
+- 用户看了湿润的实拍：“现在跟没特效一样”，然后“改成侵蚀吧”。湿润滤镜（`HakoMenuWet.shader`）删掉了。
+- 侵蚀：`Menu/Resources/HakoMenuErode.shader`，还是 UI Toolkit 自定义滤镜，但不再罩整页，只挂在大字上：主标题两行、每页标题、所有可选的菜单词（`GameMenu.Wear` 登记，`GameMenu.Erode` 每帧更新）。设置行、说明这些小字不加，保证能读。
+- 每个字块缺掉一些小块，缺口边缘是软的，缺的多少随时间缓慢起伏。缺口大小跟字号走（标题 124 号时为 1，40 号的菜单词约 0.32），第一版缺口固定大小，小字被吃得认不出。
+- 选中的那一项 0.3 秒内补全成完整的字，同时压上血色底；选择移走后又慢慢被吃掉。
+- 用户还说不想要普通的标题，想要一个 logo（举的例子是《零 濡鸦之巫女》的 logo）。“最终探险”四个字的毛笔字 logo 出了 4 个候选（ElevenLabs 流程 xpQ1yGIjsvelSpuVsWKi，预览在 `Docs/screenshots/ui_restyle/logo_1.jpg` 到 `logo_4.jpg`），等用户挑；没有照搬那个 logo 的造型。
+- 检查用：开发版 `-hakoMenuClip <目录>` 连拍主菜单 40 帧（`NetworkPlayer.HudShots.cs`），拼成动图 `Docs/screenshots/ui_restyle/menu_erode.gif`。
+
+### 11.8 标题 logo：磨损的红色印刷字（2026-12-01 用户定）
+
+- 经过：毛笔字 4 个候选、四个带游戏元素的概念（箱、封、藏、破）8 张、5 个简洁字标草图，用户都没选；最后说喜欢《生化危机 安魂曲》标题那种做法，“不用体现我们的元素了”。照这个做法做出来后用户说“方向对，继续”。
+- 样子：“最终探险”四个又粗又窄的大字，红色，有刮痕、边角崩缺、磨薄的斑、针孔和溅出去的红点；“怪谈研究会的”用细宋体放在上面一行，后面一条横线，末端一道短竖线。只取了“粗窄字、红色、做旧、小副标题加横线”这几个做法，字形和版式是自己的。
+- 做法：`Assets/_Art/Tools~/ui_logo.py` 用代码画，不用出图服务，也没有新下载的东西。大字是工程里的 Noto Sans SC 压窄后按方角加粗（圆角加粗会糊成一团），小字是 Noto Serif SC，磨损全是程序生成的（固定随机种子，重跑结果一样）。输出 `Assets/_Art/UI/Textures/ui_logo.png` 和 `ui_logo_en.png`，2048 × 1024，透明底。
+- 英文界面用英文 logo（用户 2026-12-01：“英文语言下这个要改成英文的吧？”）。这改了 11-26 “标题只用中文”的规则。英文名用户定了 **The Kaidan Club's Last Field Trip**（小字行 THE KAIDAN CLUB'S，大字行 LAST FIELD TRIP）。查重只做了网页搜索：没找到同名游戏；Expedition 一类撞名多（Steam 的 The Last Expedition、The Backrooms: Last Expedition，itch.io 的 The Final Expedition），所以没用。商标没查，上架前要再查。
+- 菜单里：`GameMenu.Main.cs` 的标题从两行文字换成一个 `.hako-logo` 元素，按语言切 `.hako-logo--en`。文字表里的 `menu.titleTop`、`menu.titleMain` 两行现在没有地方用了（表归语言会话，没动）。
+- 出图工具：用户 2026-12-01 说以后图片不用 ElevenLabs，用 GPT 和 Tripo。五个简洁字标的 GPT 提示词在 `Docs/HakoOnna_Logo_Prompts.md`，现在用不上了，留着备查。
+
+### 11.9 logo 的动态、底图搬家、HUD 用上同一套底图（2026-12-01，用户“方向对，继续”之后）
+
+- 用户问“要不要加滤镜和动态效果？以及框的基底？”，Claude 的建议是都加但要轻，随后照做：
+  - logo 进主菜单时约 0.6 秒从残缺印出来（`GameMenu.WearLogo`，磨损量从 2.3 降到 0.55）；平时缺口缓慢起伏，幅度小；每隔 9–16 秒跳一格（磨损量加 0.35，持续 0.1 秒）。用的还是 `HakoMenuErode.shader`。
+  - 场景刚加载完的那一帧很长，过渡每帧最多按 1/30 秒算，不然 logo 一帧就印完了。
+  - logo 后面的墨渍底（`ui_wash.png`）加深加大，不是方框。整屏的颗粒和暗角仍然只在换页时闪半秒。
+- 菜单词的磨损量降到 0.72（细的拉丁字母在 1.0 时认不出）；磨损量现在控制缺口的多少和大小，不再是整体变淡。
+- 底图从 `Assets/_Art/UI/Textures/` 搬到 `Assets/_Art/UI/Resources/UI/`，这样对局 HUD（IMGUI）也能用 `Resources.Load("UI/…")` 读到；`HakoMenu.uss` 里的路径和两个烘焙脚本的输出目录跟着改了。
+- 对局 HUD（`HudSkin`）：提示文字后面垫墨渍；手里那格物品压在血渍上（原来是红色下划线）；可点的词鼠标移上去时垫血渍；保险箱面板用发黑的旧纸（整张铺开，切九宫格在这个尺寸下会拉出条纹）。
+- 检查：开发版能打出来，EditMode 113/113；截图在 `Docs/screenshots/ui_restyle/`，logo 印出来的动图是 `menu_logo_print_in.gif`。郁子的底栏这一轮没有改动，也没有重拍。
+- 批处理要先开着 Unity Hub，否则以 198 退出（这一轮中途碰到一次）。
+
+### 11.10 物品栏图标、手电筒改右键、取消 R 的仔细搜索（2026-12-01 用户定）
+
+用户：“物品栏能不能做小图标？我不想只有名字，另外手电筒改成右键，不要 T 了，同时取消仔细搜索的 R。”
+
+- 物品栏：每格一张小图加名字，角上是数字键；手里那格压在血渍上、脚下一道红线，其余几格在物品栏 4 秒没变化后变暗（`HudSkin.Slot`、`NetworkPlayer.DrawHotbar`）。格子 104 × 98（按 1080 高算）。
+- 图标从哪来（`HudSkin.Icon`）：先读 `Resources` 的 `UI/Items/Icon_<ItemKind 的名字>`，没有就用物品目录（`ItemArtCatalog`）里 `Item_<名字>` 那一项的图标；都没有就只写名字。目录里 21 件物品的图标是做物品模型时就渲染好的（`Textures/Items/Icons`）。
+- 补了三个不在目录里、但对局里拿得到的：手电筒、大门钥匙、日记（第一批的模型）。`Assets/_Art/Editor/ItemArtSetup.HudIcons.cs`（菜单 `Hako/Art/物品：物品栏图标（手电筒、大门钥匙、日记）`，命令行 `-executeMethod HakoOnna.Art.EditorTools.ItemArtSetup.BuildHudIcons`）照目录图标的同一个镜头和灯光渲染，放在 `Assets/_Art/UI/Resources/UI/Items/`；渲染时临时建的材质和预制体用完就删，这三件不进目录。
+- 规则里还留着、返工时已经取消的物品（白木桩、生锈的锁链、玛丽娃娃、老虎钳）没有图标，万一出现只显示名字。
+- 手电筒：开关从 `T` 改成鼠标右键（`NetworkPlayer.ReadEquipmentKeys`）。地图开着时右键是转视角，不开关手电。文字表 `session.itemHelp` 跟着改了。
+- 仔细搜索：`R` 不再开始搜索，只剩按住 `E`；`BeginSearchRpc` 去掉了 deep 参数，服务器一律按普通搜索。提示 `hud.searchHint` 改成 “E | 按住搜索”（HUD 把 E 画成键帽）。
+- 规则里也删了（用户同一天：“彻底删掉”）：`MatchRules` 没有 `SearchKind` 了，`BeginSearch` / `ReserveSearch` 只剩 `(playerId, containerId)`，搜索用时只有 `SearchSeconds` 一种；`LocalNetworkSmokeCheck` 的一处调用跟着改。测试：原来的 `DeepSearchUsesTwiceTheDuration…` 改成 `SearchTakesTheFullTimeAndThenTakesExplorerInAnOccupiedContainer`（保留“满时间才完成、搜完她藏着的容器会被带走”，去掉翻倍）；`ApproachReservesTheBoxWithoutAdvancingTheSearch` 改用普通搜索，时间点从 14 改成 13；其余只是去掉参数。没有少任何一条检查。删完后 EditMode 125/125（比上一轮多的 12 条是别的会话加的），开发版能打出来。
+- 检查：开发版能打出来，EditMode 113/113；`Docs/screenshots/ui_restyle/hud_explorer_prompt.png` 是实拍，`hud_icons_new.png` 是三个新图标。实拍里只有手电筒一件物品，其他图标在物品栏里的样子没拍到。

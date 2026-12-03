@@ -4,7 +4,7 @@
 > - **V1.1 改了做法：**ChatGPT 只画一张正面全身像；左、背面、右三张视图交给 Tripo 从这张正面生成，再用四张一起建模。原因是 ChatGPT 画的三视图经常彼此对不上，而几张视图对不上时，Tripo 会把它们硬拼在一起，做出配件重影、肩膀一高一低的模型。底色也从浅灰改成纯白，免得 Tripo 抠背景时把健太的灰卫衣、大輔的浅灰拼色一起抠掉。
 > - 提示词用**英文**写：生图模型对镜头、光线、材质这类术语的英文理解更准。每条上面有中文说明，方便你看懂和改。
 > - 原创要求：提示词里不出现任何游戏名、桌游名或现有作品名。
-> - 这一轮只做五张正面图（建模用）。箱人版以后直接用这五个模型改，不另外出图。
+> - 这一轮只做五张正面图（建模用）。
 
 ---
 
@@ -24,7 +24,7 @@
 | L | 五个人在黑暗里站成一排（可选） | 否，只用来检查轮廓 |
 
 **图里特意不画、以后在 Blender 里补的东西：**
-- 直樹的圆框眼镜：细金属框 Tripo 做不好，而且箱人版要碎一边，所以单独做。
+- 直樹的圆框眼镜：细金属框 Tripo 做不好，所以单独做。
 - 健太盖住半个手背的卫衣袖口：图里先停在手腕，保证手干净、好绑定。
 - 由香后兜里卷着的杂志：正面看不到，Tripo 生成的背面也不会有，统一在 Blender 里加。
 
@@ -229,7 +229,7 @@ Style: FILM.
 - 检查：`Assets/_Art/Tools~/explorer_inspect.py`（Blender 无界面运行）统计面数、骨骼、贴图，渲正面 / 两侧 / 背面、脸和手；`explorer_sheets.py` 拼成检查图，都在 `Source~/Explorers/review/`。
 - Tripo 导出的 GLB（2026-11-26 第一批）：全身约 1 m 高；全是三角面；只有一张 4K 颜色贴图；骨骼 62–65 根，名字是 `Hips`、`Spine`、`Chest`、`UpperChest`、`Neck`、`Head`、`Left_Eye`、`Left_Shoulder`、`Left_UpperArm`、`Left_LowerArm`、`Left_Hand`、手指、`Left_UpperLeg`、`Left_LowerLeg`、`Left_Foot`、`Left_Toes` 这一套（右边同名）。带骨骼的文件里还多一个 2 m 大、没绑定的 `Icosphere`，导入后删掉。
 - 缩放（Unity 1 单位 = 1 米）：大輔、健太、直樹约 **1.72 m**；美穂、由香约 **1.66 m**。
-- 五个人要换到同一套骨骼上（Tripo 自动绑出来的骨骼各不相同）。箱人的 8 个折叠姿势和第三人称拉人动画都做在这套骨骼上。
+- 五个人要换到同一套骨骼上（Tripo 自动绑出来的骨骼各不相同）。第三人称拉人动画做在这套骨骼上。
 - **统一骨骼**（2026-11-26 做好，当天确认）：`Assets/_Art/Tools~/explorer_rig.py`，Blender 无界面运行 `fit` 模式，再用 `explorer_sheets.py <review> fit` 拼检查图。
   - 共用骨骼 `Explorer_Skeleton`：五个人的 Tripo 骨骼按“脚踝到眼睛”的长度对齐后取平均，再左右对称；66 根，名字沿用 Tripo 的（Unity Humanoid 认得）。
   - 身体用各自的 Tripo 权重挪到共用骨骼上：每根骨骼转到共用骨骼的方向，沿骨骼拉伸到共用的长度；头不变形，只平移到眼睛对齐。
@@ -271,7 +271,6 @@ Style: FILM.
   - **动作**（2026-11-28，用户让去找 CC0 动作包并批准下载）：Quaternius 的 Universal Animation Library 1、2 免费版（CC0，itch.io）。`Editor/ExplorerAnimSetup.cs` 把包里的 Unity FBX 临时按 Humanoid 导入，把 11 个动作另存成独立的 `.anim`（`Assets/_Art/Animations/Explorers`，约 4 MB），建控制器 `Explorer.controller`（站 / 走 / 慢跑按速度混合、蹲、腾空，和 5 个单独的动作：伸手、拿起、跪下摆弄、掀箱盖、对讲机；用户 2026-11-28 定只留游戏里必要的，坐、说话、挨打、倒地等没有放），由 `ExplorerVisual.Animate` / `PlayAction` 驱动。免费版只有向前的动作：横移靠转身加转头，后退靠倒放。预览 `Docs/screenshots/explorers/anim_preview.gif`、`sheet_anim_actions.jpg`。用户 2026-11-28 看过并确认这 11 个动作（可以定）。
 - 第一人称手臂：只显示模型的手臂部分。袖子和手是玩家自己看得最多的地方，袖子的条纹、扣子、抓绒质感和美穂的手绳要在贴图上补细。
   - 手已经换成精细的（见上面“精细的手”）。袖子贴图还没补细。
-- 箱人版以后用这五个模型改（美术设定文档 6.3），不另外出图。
 
 ---
 

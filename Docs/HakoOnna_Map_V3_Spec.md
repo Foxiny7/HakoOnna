@@ -1,4 +1,4 @@
-# 箱女 — 老宅地图 V3 规格（交给 GPT / Codex 实现）
+# 怪谈研究会的最终探险 — 老宅地图 V3 规格（交给 GPT / Codex 实现）
 
 > 状态：设计者已要求「参考 utsuroi 仓库的规模，按真实日式住宅的尺寸和布局重做地图」。
 > 本文件由 Claude（美术）按这一要求写成。实现时**不要自行改动布局、尺寸或房间组成**；遇到冲突或做不到的地方，先指出，再由设计者决定。
@@ -243,7 +243,7 @@
 | `Gameplay/ExplorerSpawnPoints/SpawnPoint_0..4` | 玄関土間内，y 0，面朝北：(1.4, 1.6)、(2.7, 1.6)、(4.0, 1.6)、(2.0, 3.2)、(3.4, 3.2) |
 | `Gameplay/SecretExitCandidates/SecretExitCandidate_<i>_<房间>/{Carpet, HatchAnchor}` | 4 处，房间中央：Ima、Zashiki、Nando、Kura（地毯 2.0 × 1.5，y = 该房间地面） |
 | `Gameplay/Safe_Kinko/{InteractPoint, KeyAnchor}` | 居間北墙东段（x 8.5，z 8.645 墙内侧），面朝南（避开 x 7.28 的门） |
-| `Gameplay/MemorialPoint_Butsudan/InteractPoint` | 仏間北墙东段（x 11.9，z 5.005 墙内侧），面朝南；超度方式 **待定** |
+| `Gameplay/MemorialPoint_Butsudan/InteractPoint` | 仏間北墙东段（x 11.9，z 5.005 墙内侧），面朝南；超度方式 **待定**。「返工」超度和秘密出口后来被原创化返工去掉了，这个点和上面的 4 处候选点现在都没用上，先留着 |
 | `Gameplay/Gate_Main/{GateDoor_L, GateDoor_R, InteractPoint}`、`Gameplay/EscapeZone_Gate` | 围墙南侧大门 x 2.73，z −5.46；逃离区在门外 1.5 m |
 | `Lighting/BlockoutPreviewCamera_DeleteLater` | 保留（`LocalSession` 会查找并关闭它），位置放在玄関 (2.7, 1.6, 1.0) |
 
