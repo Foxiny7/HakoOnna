@@ -47,8 +47,10 @@ namespace HakoOnna.Multiplayer
 
         // The flashlight, held like the one in the match (NetworkPlayer.Explorer) but in the right hand: the grip
         // there mirrored left to right. The lamp sits this far out from the shoulder toward the spot, and this far down.
-        private static readonly Quaternion TorchGrip = Quaternion.LookRotation(new Vector3(-.6f, -.3f, .74f), new Vector3(.5f, -.85f, .06f));
-        private static readonly Vector3 TorchWrist = Vector3.forward * -.02f - TorchGrip * new Vector3(0f, -.034f, .092f);
+        // (2026-12-01: the match's hold was redone, the barrel in the crease under the knuckles and the fingers wrapped
+        // onto it; the same here.)
+        private static readonly Quaternion TorchGrip = Quaternion.LookRotation(new Vector3(-.789f, -.433f, .436f), new Vector3(.5f, -.85f, .06f));
+        private static readonly Vector3 TorchWrist = Vector3.forward * -.005f - TorchGrip * new Vector3(0f, -.0315f, .112f);
         private const float TorchReach = .5f, TorchDrop = .05f;
         // What he lights on the gate, from Gate_Main in world axes: the nameplate on the right post, where the leaves
         // meet, high and low on the right leaf, high on the left leaf (at head height there the main camera saw the
@@ -67,6 +69,8 @@ namespace HakoOnna.Multiplayer
         // hands, and with it at her eye. The lower back takes SpineShare of the turn, the chest the rest. Her head is then
         // turned to what she looks at (AimHead): the humanoid look-at cannot lift it that far.
         private const float FiddleLean = 12f, PhotoLean = 4f, SpineShare = .55f;
+        // How far below level her head may look (AimHead).
+        private const float HeadDown = 42f;
         // 【建议】 The camera in her hands: this far in front of her shoulders and this far below them, its top tipped
         // this many degrees toward her so she sees it.
         private const float HeldAhead = .3f, HeldBelow = .28f, HeldTip = 15f;
@@ -378,7 +382,7 @@ namespace HakoOnna.Multiplayer
             var turn = Quaternion.LookRotation(spot - at, Vector3.up);
             lamp.SetPositionAndRotation(at, turn);
             visual.PlaceHand(false, at + turn * TorchWrist, turn * TorchGrip, turn * new Vector3(1f, -1f, -.5f));
-            visual.GripHand(false, 1.15f, 1f);
+            visual.WrapHand(false, at, turn * Vector3.forward, NetworkPlayer.LampRadius);
         }
 
         // ---- Miho: the camera ----
@@ -414,6 +418,14 @@ namespace HakoOnna.Multiplayer
             if (!head || !visual.Eyes) return;
             var want = target - visual.Eyes.position;
             if (want.sqrMagnitude < 1e-4f) return;
+            // No further down than HeadDown: the camera in her hands is 72 degrees below her eyes, and with the head
+            // turned all that way on the neck and head bones alone her face was crushed into her collar (the user,
+            // 2026-12-01: "低头的时候脸都缩成一团了"). The eyes are taken to do the rest.
+            var level = Vector3.ProjectOnPlane(want, Vector3.up);
+            if (level.sqrMagnitude > 1e-6f && -want.y > level.magnitude * Mathf.Tan(HeadDown * Mathf.Deg2Rad))
+                want = level.normalized * Mathf.Cos(HeadDown * Mathf.Deg2Rad) + Vector3.down * Mathf.Sin(HeadDown * Mathf.Deg2Rad);
+            else if (level.sqrMagnitude <= 1e-6f && want.y < 0f)
+                want = transform.forward * Mathf.Cos(HeadDown * Mathf.Deg2Rad) + Vector3.down * Mathf.Sin(HeadDown * Mathf.Deg2Rad);
             var eyesInHead = Quaternion.Inverse(head.rotation) * visual.Eyes.rotation;
             var headWanted = Quaternion.LookRotation(want, Vector3.up) * Quaternion.Inverse(eyesInHead);
             if (neck) neck.rotation = Quaternion.Slerp(Quaternion.identity, headWanted * Quaternion.Inverse(head.rotation), .33f) * neck.rotation;

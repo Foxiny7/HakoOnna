@@ -1,4 +1,4 @@
 {
   "name": "HakoOnna.Config",
-  "references": ["HakoOnna.RulesCore"]
+  "references": ["HakoOnna.RulesCore", "Unity.InputSystem"]
 }

@@ -45,10 +45,13 @@ namespace HakoOnna.Multiplayer
         private void BuildMain()
         {
             var page = NewPage(PageId.Main, "hako-main");
-            // The Chinese title in both languages: it is the game's logo (language session, 2026-11-29).
+            // The Chinese title in both languages: it is the game's logo (language session, 2026-11-29). Since
+            // 2026-12-01 a picture, not text: worn red print (Assets/_Art/Tools~/ui_logo.py, UI proposal 11.8).
+            // The English interface shows the English logo, The Kaidan Club's Last Field Trip (user 2026-12-01).
             var title = Box(page.root, "hako-title");
-            Text(title, "menu.titleTop", "hako-title-top");
-            Text(title, "menu.titleMain", "hako-title-main");
+            var logo = Box(title, "hako-logo");
+            WearLogo(logo);
+            page.refresh.Add(() => logo.EnableInClassList("hako-logo--en", GameText.Current == GameLanguage.English));
             var list = Box(page.root, "hako-menu");
             Word(page, list, "menu.host", OpenHost);
             Word(page, list, "menu.join", OpenJoin);
@@ -155,6 +158,7 @@ namespace HakoOnna.Multiplayer
             if (!LobbyRules.TryParsePort(hostPort.value, out var port))
             {
                 hostError.text = GameText.Get("menu.badPort");
+                UiSound.Play(UiSound.Cue.Denied);
                 return;
             }
             var name = LobbyRules.CleanName(hostName.value);
@@ -169,6 +173,7 @@ namespace HakoOnna.Multiplayer
             if (!LobbyRules.TryParseAddress(joinAddress.value, LocalSession.Port, out var host, out var port))
             {
                 joinError.text = GameText.Get("menu.badAddress");
+                UiSound.Play(UiSound.Cue.Denied);
                 return;
             }
             var name = LobbyRules.CleanName(joinName.value);

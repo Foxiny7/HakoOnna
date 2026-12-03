@@ -21,6 +21,36 @@ item.WhiteWoodenStake	白木桩	White stake	旧玩法留下的，11-26 已经去
 item.RustyChain	生锈的铁链	Rusty chain	同上
 item.MaryDoll	玛丽人偶	Mary doll	同上
 item.Pliers	钳子	Pliers	同上
+item.BoxKey	普通钥匙	Box key	V1.4 3.2；名字照文档 4.2 的表
+item.RoomKey	房间钥匙	Room key
+item.GardenKey	室外钥匙	Garden key
+item.Ofuda	符纸	Talisman
+item.WellClue	井的线索	Well clue
+item.Bucket	木桶	Bucket
+item.Rope	绳子	Rope
+item.Pulley	滑轮	Pulley
+item.Matches	火柴	Matches
+item.Tonic	提神药	Tonic
+item.Omamori	御守	Omamori
+item.DipNeedle	伏角计	Dip needle
+item.BloodMirror	血银镜	Blood mirror
+item.Thermometer	寒暖计	Thermometer
+item.MetalDetector	金属探测仪	Metal detector
+item.Nata	柴刀	Machete
+item.Kama	镰刀	Sickle
+item.Bokken	木刀	Wooden sword
+item.Shotgun	猎枪	Shotgun
+item.ShellBox	散弹	Shells
+item.PhotoFrame	郁子的相框	Ikuko's photo frame	返工 7.8
+item.Batteries	电池	Batteries	返工 7.9
+item.Bag	信玄袋	Drawstring bag	中文界面名【待定】（文档 4.2），先用原名
+item.Map	宅子的平面图	House plan	返工 7.10，名字【建议】
+item.Trap	捕兽夹	Leghold trap	返工 7.12
+item.Film	胶卷	Film	返工 7.13
+item.Kokkuri	狐狗狸的纸	Kokkuri sheet	返工 7.15
+item.Camera	美穂的相机	Miho's camera	返工 7.13，名字【建议】
+item.CarKey	直樹的车钥匙	Naoki's car key	返工 7.13，名字【建议】
+item.Radio	对讲机	Walkie-talkie	返工 7.4
 
 # ---- 房间：room.<HouseGraph 里的 id>（文档 4.3）----
 room.Genkan	玄关	Entrance
@@ -53,7 +83,6 @@ landmark.玄関口	玄关门	Front door
 landmark.勝手口	后门	Back door
 landmark.表門	大门	Gate
 landmark.金庫	保险箱	Safe
-landmark.仏壇	佛龛	Altar
 
 # ---- 左上角的面板（LocalSession）----
 session.loading	正在载入房子…	Loading house...
@@ -77,7 +106,7 @@ session.explorersVisible	可见的探索者：{0}	Explorers visible: {0}
 session.hiderHelp	郁子  |  瞄准 + E：转移   Tab：地图	Ikuko  |  Aim + E: transfer   Tab: map
 session.spectatorHelp	观战  |  ← → / 鼠标左右键：切换队友   鼠标：转动视角   Esc：菜单	Spectating  |  ← → / mouse buttons: switch   Mouse: look   Esc: menu
 session.explorerHelp	WASD 移动 | Shift 奔跑 | 空格 跳跃 | {0} 地图 | Esc 菜单	WASD move | Shift run | Space jump | {0} map | Esc menu	{0} = 地图键
-session.itemHelp	1–9 / 滚轮：切换手持物品   |   T：手电筒   |   G：丢弃	1–9 / Wheel: Equip   |   T: Flashlight   |   G: Drop
+session.itemHelp	1–9 / 滚轮：切换手持物品   |   F：手电筒   |   G：丢弃	1–9 / Wheel: Equip   |   F: Flashlight   |   G: Drop
 session.captureMouse	锁定鼠标	Capture mouse
 session.occupiedTest	藏身箱测试   |   瞄准抽屉，按住 E	Occupied box test   |   Aim at the drawer and hold E
 session.replayOccupied	重播开箱	Replay occupied opening
@@ -101,10 +130,16 @@ hud.take	E  |  拾取{0}	E  |  Take {0}	{0} = 物品名
 hud.tryDoor	E  |  尝试开门	E  |  Try door
 hud.closeDoor	E  |  关门	E  |  Close door
 hud.openDoor	E  |  开门	E  |  Open door
-hud.searchHint	按住 E 搜索  |  按住 R 仔细搜索	Hold E to search | Hold R for deep search
+hud.searchHint	E  |  按住搜索	E  |  Hold to search
+corpse.notesTitle	山伏的手记	The Yamabushi's Notes	搜开玄関的山伏尸体时在左边显示（返工 2.5）
+corpse.notes	她藏在哪个箱子里，符就贴在那个箱子上。\n贴中了，她会被封住一阵。\n封住的时候再贴一张，就能了结她。\n贴错了箱子，符当场烧掉。\n她出来的时候，把符贴在她身上能逼退她。\n被她抓住的人，身上带着符也能挣脱。\n我的符用完了。	Paste a talisman on the box she hides in.\nOn the right box she is bound for a while.\nPaste a second one while she is bound, and it ends.\nOn the wrong box the talisman burns away.\nWhen she is out, a talisman pressed on her drives her back.\nThe taken can break free with one in their bag.\nI have no talismans left.	他的笔记，只是情报（返工 2.1 的符纸规则）；用户 2026-12-03 定稿
 hud.moving	正在靠近…	Moving into position...
 hud.searching	搜索中 {0}%	Searching {0}%	{0} = 0 到 100
 hud.unavailable	暂时无法搜索，松开后重试。	Unavailable. Release and try again.
+hud.unlockBox	E  |  按住开锁（普通钥匙 ×{0}）	E  |  Hold to unlock (box key ×{0})	{0} = 身上有几把普通钥匙
+hud.lockedBox	E  |  已上锁，需要普通钥匙	E  |  Locked. Needs a box key
+hud.unlockWith	E  |  按住开锁（{0}）	E  |  Hold to unlock ({0})	{0} = 钥匙的名字
+hud.unlocking	开锁中 {0}%	Unlocking {0}%	{0} = 0 到 100
 
 # ---- 保险箱 ----
 safe.locked	已锁定  {0:F0} 秒	Locked  {0:F0}s	{0} = 还要等几秒
@@ -117,6 +152,15 @@ safe.close	关闭	Close
 
 # ---- 探索者的地图 ----
 map.help	{0} / Esc：关闭   右键：旋转视角   滚轮：缩放   Z / X / C：楼层	{0} / Esc: close   RMB: orbit   Wheel: zoom   Z / X / C: floors	{0} = 地图键
+map.incinerator	焚烧炉	Incinerator	小地图和 Tab 地图上的任务点（返工 7.10）；井用 hud.wellMark，保险箱和大门用 landmark.*
+map.shed	柴棚	Woodshed	火化路线要放柴时，路线通到这里
+map.locked	门锁着	Locked	路线被锁着的门挡住时，画到门口，门口写这个
+map.floor0	一楼	1F	小地图角上：现在这一层
+map.floor1	二楼	2F
+map.soundWalk	走、跑 {0} 米	Walk, run {0}m	Tab 地图上自己的声音范围（返工 7.10）；{0} = 米数
+map.soundCrouch	蹲行 {0} 米	Crouch {0}m	{0} = 米数
+map.north	北	N	小地图边上指北的字（返工 7.10）
+map.metres	{0} 米	{0}m	小地图上到目的地的路程和比例尺、Tab 地图上到目的地的路程；{0} = 米数
 
 # ---- 她的界面（NetworkHider、GhostSight）----
 hider.occupied	无法藏入	Occupied	要转移去的箱子这会儿不能藏
@@ -129,6 +173,7 @@ hider.mapHelp	Tab：关闭   右键：旋转视角   滚轮：缩放   Z/X/C：�
 
 # ---- 死后观战（SpectatorView）----
 spectator.taken	你被带走了	You were taken	【建议】这句；结算页也用“被带走”（界面方案 5.4）
+spectator.escaped	你离开了宅子	You left the house	走出大门以后的那张黑底字（保险箱路线）
 spectator.watching	观战：{0}	Spectating: {0}	{0} = 在看的队友的名
 spectator.switch	← →  切换队友	← →  Switch
 spectator.nobody	已无队友可观战	No teammates left to watch
@@ -206,6 +251,12 @@ settings.lookSpeed	视角灵敏度	Look Sensitivity
 settings.invertY	上下视角反转	Invert Look Up/Down
 settings.fieldOfView	视野	Field of View
 settings.volume	音量	Volume
+settings.voiceMode	语音	Voice	V1.3 10.2
+settings.voicePush	按键说话（{0}）	Push to talk ({0})	键位【占位】
+settings.voiceOpen	开放麦	Open microphone
+settings.voiceVolume	语音音量	Voice volume
+settings.microphone	麦克风	Microphone
+settings.microphoneDefault	系统默认	System default
 settings.brightness	亮度	Brightness
 settings.brightnessHow	调节至左侧标记刚好看不见、中间标记隐约可见、右侧标记清晰可见。	Adjust until the left mark just disappears, the middle one is barely visible and the right one is clear.
 settings.brightnessDefault	默认	Default
@@ -225,6 +276,15 @@ settings.off	关	Off
 settings.reset	恢复默认	Restore Defaults
 settings.resetAsk	将所有设置恢复为默认值？	Restore every setting to its default?
 settings.resetYes	恢复	Restore
+settings.map	地图	Map	设置页里的一行，点进去是地图自己的设置页（返工 7.10）
+settings.minimapSize	小地图大小	Minimap Size
+settings.minimapOpacity	小地图不透明度	Minimap Opacity
+settings.minimapTurn	小地图朝向	Minimap Rotation
+settings.minimapTurns	随视角旋转	Rotate with View
+settings.minimapNorth	固定朝北	North Up
+settings.minimapZoom	小地图缩放	Minimap Zoom
+settings.mapRoute	显示路线	Show Route
+settings.mapSound	显示声音范围	Show Sound Range
 
 # ---- 局内的 Esc 菜单（GameMenu.Pause，界面方案 5.4）----
 pause.title	菜单	Menu
@@ -261,3 +321,140 @@ dialog.hostLeft	房主离开了，房间已经关闭。	The host left and the ro
 intro.skip	按空格键跳过	Press Space to skip	所有人都按了才跳过（用户 2026-12-01）
 intro.waiting	等待其他玩家跳过  {0}/{1}	Waiting for the others to skip  {0}/{1}	{0} = 已经按了的人数，{1} = 一共几个人
 intro.place	山间的废弃村落	An abandoned hill hamlet	【占位】开场快结束时摄像机日期下面的地名，还没定
+
+# ---- 结算（返工 7.14；2026-12-02 第一版）----
+result.title.Escape	离开宅子	Out of the House	按结局：有人从大门离开，屋里已经没有人
+result.title.Seal	封印	Sealed	符纸路线
+result.title.Burn	火化	Cremated	尸骨路线
+result.title.Kill	讨伐	Slain	击杀路线
+result.title.Taken	无人生还	No One Came Back	所有人都被带走
+result.line.Escape	大门打开过，走出去的人回到了村道上。	The gate stood open, and those who walked out reached the road.
+result.line.Seal	两张符纸封住了郁子。	Two talismans sealed Ikuko.
+result.line.Burn	尸骨在焚烧炉里烧尽。	The remains burned to ash in the incinerator.
+result.line.Kill	郁子在猎杀中被打倒。	Ikuko was struck down in her hunt.
+result.line.Taken	宅子里再也没有声音。	The house is silent again.
+result.fate.Alive	生还	Survived
+result.fate.Escaped	离开	Got out
+result.fate.Taken	被带走	Taken
+result.fate.Left	中途离开	Left the match
+result.rating	评价	Rating
+result.time	用时 {0}	Time {0}	{0} = 分:秒
+result.personal	个人路线完成	Personal route complete
+result.menu	返回主菜单	Main menu
+result.skip	空格  |  跳过	Space  |  Skip	结局动画里
+
+# ---- 日记和尸骨火化路线（返工第 3 节第 4 条、2.2；NetworkPlayer.Remains.cs）----
+item.Firewood	柴	Firewood	返工 2.2，从薪棚拿
+hud.readHint	R  |  阅读	R  |  Read	手上拿着日记或井的线索时
+hud.ruledOut	密码里没有的数字：{0}	Digits not in the code: {0}	{0} = 读过的日记排除掉的数字，空格隔开
+hud.wellMark	井	Well	读了井的线索以后，井的位置上显示几秒
+hud.fitPart	E  |  装上{0}	E  |  Fit {0}	{0} = 滑轮、绳子或木桶
+hud.wellNeedsParts	还缺打捞的部件	Salvage parts missing	井上三件没装齐
+hud.wellNeedsClue	还不知道井里有什么	Nothing known about this well	三件装齐了，但没有人读过井的线索
+hud.salvage	E  |  按住打捞	E  |  Hold to salvage
+hud.salvaging	打捞中 {0}%	Salvaging {0}%	{0} = 0 到 100
+hud.wellEmpty	井里已经空了	The well is empty	尸骨捞上来以后
+hud.takeWood	E  |  抱一捆柴	E  |  Take firewood
+hud.woodCarried	已经抱着柴	Already carrying firewood
+hud.firePut	E  |  放入{0}	E  |  Put in {0}	{0} = 尸骨、柴、汽油或火柴
+hud.fireNeeds	需要{0}	Needs {0}	{0} = 焚烧炉下一步要的东西
+hud.fireBurning	火正烧着	The fire is burning
+item.CalendarPage	撕下的日历页	Torn calendar page	返工 7.16，第七本日记
+hud.largestPlace	最大的数字在第 {0} 位	The largest digit is in place {0}	{0} = 1 到 4，从左数
+hider.energy	能量	Energy	她自己屏幕上的能量条（返工 7.17）
+hider.huntReady	按住 {0} 发动猎杀	Hold {0} to hunt	{0} = 按键
+hider.huntCooling	{0:F0} 秒后可再次猎杀	Hunt again in {0:F0}s	{0} = 还要等几秒
+hider.huntHelp	左键：抓人   E：回到容器   W/A/S/D：移动   Esc：菜单	LMB: grab   E: back into a container   W/A/S/D: move   Esc: menu
+hider.finalHelp	左键：抓人   W/A/S/D：移动   Esc：菜单	LMB: grab   W/A/S/D: move   Esc: menu	最终猎杀：回不了容器
+hider.huntReturn	E  |  回到容器	E  |  Back into the container
+hider.huntHolding	处决中	Executing	抓住人到处决的 6 秒，下面的线是进度
+hider.finalHunt	最终猎杀	Final Hunt	尸骨路线点火后（返工 2.2）
+spectator.killed	你死了	You died	【建议】被猎杀处决后旁观时显示；在容器里被抓走的仍是 spectator.taken
+hud.sticking	贴符中 {0}%	Sticking {0}%	{0} = 0 到 100；返工 2.1，按住左键
+hud.drinking	服药中 {0}%	Drinking {0}%	提神药，返工 7.6
+hud.reloading	装弹中 {0}%	Reloading {0}%	猎枪，返工 2.6
+hud.swapping	更换电池中 {0}%	Changing battery {0}%	返工 7.9
+hud.settingTrap	布置中 {0}%	Setting {0}%	捕兽夹，返工 7.12
+hud.loadingFilm	装胶卷中 {0}%	Loading film {0}%	返工 7.13
+hud.gunEmpty	枪膛是空的	The barrels are empty
+hud.noShells	没有散弹	No shells
+hud.noFilm	相机里没有胶卷	No film in the camera
+hud.filmLeft	胶卷还没有拍完	The roll is not used up
+hud.photoCaught	拍到了她	She is in the picture
+hud.photoNothing	照片里什么也没有	Nothing in the picture
+hud.personalDone	个人路线完成	Personal route complete	返工 7.14
+hud.snared	被捕兽夹夹住	Caught in a trap
+hud.freed	挣脱了	Broke free	自救按键成功，返工第 3 节
+hud.thermoLow	寒暖计：低	Thermometer: low	返工 7.6：能量三档，只有带着的人看得到
+hud.thermoMid	寒暖计：中	Thermometer: middle
+hud.thermoHigh	寒暖计：高	Thermometer: high
+hud.needleDown	伏角计的指针垂向下方：她在楼下	The needle dips: she is downstairs	返工 7.6
+hud.needleLevel	伏角计的指针持平：她在这一层	The needle lies level: she is on this floor
+hud.needleUp	伏角计的指针翘向上方：她在楼上	The needle rises: she is upstairs
+hud.mirrorFar	镜面边缘渗着血：她离得很远	Blood at the mirror's rim: she is far away	返工 7.6
+hud.mirrorMid	半面镜子是血：她在不远处	Half the mirror is blood: she is not far
+hud.mirrorNear	整面镜子都是血：她就在附近	The whole mirror is blood: she is close
+hud.kindOshiire	壁橱	a closet	相框里的容器种类，名字【建议】；返工 7.8
+hud.kindYofukuTansu	西式衣柜	a wardrobe
+hud.kindChaTansu	茶柜	a tea cabinet
+hud.kindGetaBako	鞋柜	a shoe cabinet
+hud.kindTansu	抽屉柜	a chest of drawers
+hud.kindNagamochi	长木箱	a long chest
+hud.kindTsuzura	藤箱	a wicker trunk
+hud.kindKomebitsu	米柜	a rice bin
+hud.photoShows	照片里的墙角放着{0}	The corner in the photo holds {0}	{0} = 容器种类
+hud.photoEmpty	照片里的墙角是空的：她出来了	The corner in the photo is empty: she is out
+hud.kokkuriPoints	铜钱滑到了{0}的名字上	The coin slid onto {0}'s name	{0} = 离她最近的探索者；返工 7.15
+hud.intelNothing	没有任何反应	Nothing happens	这一局没有郁子时
+hud.rescueKeys	按顺序按下	Press in order	被抓住时的自救按键，返工第 3 节
+hud.lightLamp	E  |  点灯	E  |  Light the lamp	返工 7.7
+hud.lampNeedsMatches	需要火柴	Needs matches
+hud.sealHolds	封印还剩 {0} 秒	The seal holds for {0}s	{0} = 秒；返工 2.1
+hud.tonicWorks	药效中：奔跑不耗体力	Tonic: running costs no stamina
+hud.swapBattery	R  |  按住换电池	R  |  Hold to change the battery	手电筒、对讲机，返工 7.9；电量只在背包那一格用图标和数字显示（用户 2026-12-03）
+hud.useRadio	{0}  |  按住对讲机说话（放在背包里也能用）	{0}  |  Hold to talk on the walkie-talkie (works from the bag)	返工 7.4，T 键用户 2026-12-03 定
+hud.voiceTalking	● 说话中	● Talking	语音，屏幕左下
+hud.voiceRadio	● 对讲机	● Walkie-talkie	语音，返工 7.4
+hud.useOfuda	左键  |  按住贴在容器上，靠近她时贴向她	LMB  |  Hold to stick on a container; close to her, on her	键位【占位】
+hud.useTonic	左键  |  按住服下	LMB  |  Hold to drink
+hud.useTrap	左键  |  按住布置在地上	LMB  |  Hold to set on the floor
+hud.useBlade	左键  |  挥击	LMB  |  Swing
+hud.useGun	左键  |  开火   R  |  装弹   膛内 {0}   备弹 {1}	LMB  |  Fire   R  |  Reload   Loaded {0}   Spare {1}	{0} = 枪里几发，{1} = 还能装几发
+hud.useIntel	左键  |  使用	LMB  |  Use
+hud.useCamera	左键  |  拍照   R  |  按住装胶卷   剩余 {0} 张	LMB  |  Shoot   R  |  Hold to load film   {0} left	{0} = 这卷还能拍几张
+hud.detectorOn	探测仪有反应	The detector has a signal	返工 7.6
+hud.detectorNone	探测仪没有反应	The detector is silent
+hud.keyMark	钥匙	Key	金属探测仪标出的那把普通钥匙
+hud.routeEscape	逃出大门	Out of the Gate	任务栏的路线名，返工 7.11
+hud.routeSeal	符纸封印	The Seal
+hud.routeBurn	尸骨火化	The Cremation
+hud.routeKill	讨伐	The Slaying
+hud.taskSearch	搜索宅子	Search the house	一条路线都没有开启时
+hud.taskGateSafe	读日记排除数字，打开保险箱	Read the diaries to rule digits out, and open the safe	子任务的文字都是【建议】
+hud.taskGateKey	取出大门钥匙	Take the gate key
+hud.taskGateUnlock	用钥匙打开大门	Unlock the gate
+hud.taskGateLeave	从大门离开	Leave by the gate
+hud.taskSealFirst	集齐符纸，找到她藏身的容器，贴上第一张	Gather the talismans, find her container and stick the first one on it
+hud.taskSealSecond	封印消散前贴上第二张（{0} 秒）	Stick the second one on before the seal fades ({0}s)	{0} = 秒
+hud.taskBurnParts	给井装上滑轮、绳子和木桶	Fit the pulley, the rope and the bucket to the well
+hud.taskBurnClue	找到并阅读井的线索	Find and read the clue about the well
+hud.taskBurnSalvage	在井边打捞尸骨	Salvage the remains from the well
+hud.taskBurnRemains	把尸骨放进焚烧炉	Put the remains in the incinerator
+hud.taskBurnWood	从柴棚抱柴，放进焚烧炉	Bring firewood from the shed to the incinerator
+hud.taskBurnGasoline	把汽油倒进焚烧炉	Pour the gasoline into the incinerator
+hud.taskBurnLight	用火柴点火	Light it with matches
+hud.taskBurnWait	守到尸骨烧尽	Hold out until the remains have burned
+hud.taskKill	她猎杀时可以用武器打倒她；寻找武器和散弹	She can be struck down with weapons while she hunts; find weapons and shells	返工 7.11：直接告诉玩家可以打死她
+hud.personalDaisuke	会长的责任：队友被抓住时，用符纸救下队友	The President's Duty: free a seized teammate with a talisman	个人路线，返工 7.14；路线名【建议】
+hud.personalMiho	灵异照片：用相机拍到郁子	Proof on Film: photograph Ikuko with the camera
+hud.personalKenta	逃过一劫：被郁子在近处看见，并活过那次猎杀	A Narrow Escape: be seen up close by Ikuko and outlive that hunt
+hud.personalYuka	传闻的全貌：打开所有上锁的门，走遍宅子的每个房间	The Whole Story: every locked door opened, every room walked into
+hud.personalNaoki	返程：带着车钥匙从大门离开	The Drive Home: leave by the gate with the car key
+hud.personalFinished	{0}（已完成）	{0} (done)	{0} = 个人路线那一行
+hider.sealed	被符纸封住，还剩 {0} 秒	Sealed by a talisman for {0}s	她自己屏幕上；返工 2.1
+hud.taskVoid	已作废	No longer possible	这条路线需要的东西已经没有了（返工 2.1、2.2、2.6）
+hud.tasksTitle	任务	Tasks	任务框的标题（返工 7.11 任务框，2026-12-03）
+hud.routeUnknown	？？？	???	任务框里还没开启的路线，和一条路线后面还没显示的步骤
+hud.stepsDone	已完成 {0} 步	{0} steps done	任务框太长时，一条路线做完的步骤收成这一行；{0} = 步数
+hud.stepsLater	还有 {0} 步	{0} more steps	任务框太长时，后面的步骤收成这一行；{0} = 步数
+hud.personalTitle	个人路线	Personal route	任务框最下面，自己的个人路线（返工 7.14）

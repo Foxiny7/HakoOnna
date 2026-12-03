@@ -197,6 +197,7 @@ namespace HakoOnna.Multiplayer
             foreach (var key in new[] { "LookSpeed", "InvertY", "FieldOfView", "Volume", "Brightness", "WindowMode",
                          "Width", "Height", "VSync", "FrameCap" })
                 PlayerPrefs.DeleteKey(Prefix + key);
+            VoiceSettings.Reset();
             PlayerPrefs.Save();
             loaded = false;
             ApplyAll();

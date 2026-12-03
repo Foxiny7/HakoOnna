@@ -39,6 +39,7 @@ namespace HakoOnna.Multiplayer
                         if (peer.PlayerObject && peer.PlayerObject.TryGetComponent<CharacterController>(out var character) &&
                             door.WorldClosedVolume.Intersects(character.bounds)) return;
                 door.IsOpen = !door.IsOpen;
+                session.Hear(transform.position, session.Rules.Hunt.DoorEnergy);
             }
             DoorChangedRpc(id, door.IsOpen);
         }
@@ -62,7 +63,7 @@ namespace HakoOnna.Multiplayer
         {
             var direction = (door.WorldOpening.center - transform.position - Vector3.up * config.EyeHeight).normalized;
             LookTarget(direction, out int id);
-            if (id >= 0 && session.Doors[id] == door && door.IsOpen)
+            if (id >= 0 && session.Doors[id] == door)
                 UseDoorRpc(id, direction);
         }
 #endif

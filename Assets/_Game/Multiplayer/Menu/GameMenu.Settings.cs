@@ -32,6 +32,16 @@ namespace HakoOnna.Multiplayer
             SliderRow(page, rows, "settings.volume", 0f, 1f, .05f,
                 () => GameSettings.MasterVolume, value => GameSettings.MasterVolume = value,
                 value => Mathf.RoundToInt(value * 100f).ToString(CultureInfo.InvariantCulture) + "%");
+            // The voice (V1.3 10.2): push-to-talk or an open microphone, the others' loudness, which microphone.
+            ChoiceRow(page, rows, "settings.voiceMode",
+                () => VoiceSettings.OpenMic ? GameText.Get("settings.voiceOpen") : GameText.Get("settings.voicePush", VoiceChat.KeyName(session ? session.Config.voiceKey : UnityEngine.InputSystem.Key.V)),
+                _ => VoiceSettings.OpenMic = !VoiceSettings.OpenMic);
+            SliderRow(page, rows, "settings.voiceVolume", 0f, 1f, .05f,
+                () => VoiceSettings.Volume, value => VoiceSettings.Volume = value,
+                value => Mathf.RoundToInt(value * 100f).ToString(CultureInfo.InvariantCulture) + "%");
+            ChoiceRow(page, rows, "settings.microphone",
+                () => VoiceSettings.Microphone.Length == 0 ? GameText.Get("settings.microphoneDefault") : VoiceSettings.Microphone,
+                step => VoiceSettings.Microphone = Step(VoiceSettings.Microphones(), VoiceSettings.Microphone, step));
             LinkRow(page, rows, "settings.brightness", () => BrightnessText(GameSettings.Brightness), () => Push(PageId.Brightness));
             ChoiceRow(page, rows, "settings.window", () => GameText.Get(WindowKeys[Math.Max(0, Array.IndexOf(GameSettings.WindowModes, GameSettings.WindowMode))]),
                 step => GameSettings.WindowMode = Step(GameSettings.WindowModes, GameSettings.WindowMode, step));
@@ -44,6 +54,7 @@ namespace HakoOnna.Multiplayer
                     : GameSettings.FrameCap.ToString(CultureInfo.InvariantCulture),
                 step => GameSettings.FrameCap = Step(GameSettings.FrameCaps, GameSettings.FrameCap, step),
                 () => !GameSettings.VSync);
+            LinkRow(page, rows, "settings.map", () => "", () => Push(PageId.MapSettings));   // GameMenu.Map.cs
             ChoiceRow(page, rows, "settings.language", () => GameText.NativeName(GameText.Current),
                 step => GameText.Set(GameText.Current == GameLanguage.Chinese ? GameLanguage.English : GameLanguage.Chinese));
             var buttons = Box(panel, "hako-buttons");

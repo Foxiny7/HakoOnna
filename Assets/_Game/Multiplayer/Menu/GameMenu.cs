@@ -19,6 +19,7 @@ namespace HakoOnna.Multiplayer
     {
         private const string StyleResource = "HakoMenu";
         private const string ThemeResource = "HakoMenuTheme";
+        private const string ErodeResource = "HakoMenuErode";
         private const string PrefsPrefix = "HakoOnna.Menu.";
         // The camcorder's date in the corner (UI proposal 3.2: late 1990s, an autumn night). 【占位】 the date itself.
         // Plain spaces: Share Tech Mono has no ideographic one.
@@ -58,7 +59,7 @@ namespace HakoOnna.Multiplayer
             holder.SetActive(true);
         }
 
-        private enum PageId { Loading, Main, Host, Join, Connecting, Lobby, Settings, Brightness, Credits, Pause, Dialog }
+        private enum PageId { Loading, Main, Host, Join, Connecting, Lobby, Settings, Brightness, Credits, Pause, Dialog, MapSettings }
 
         private sealed class Item
         {
@@ -86,16 +87,19 @@ namespace HakoOnna.Multiplayer
         private LocalSession session;
         private bool quick, ready, matchBegun;
         private UIDocument document;
-        private VisualElement root, shade, dim, pageLayer, tagLayer;
+        private VisualElement root, shade, dim, pageLayer, tagLayer, vignette, grain, chosen;
         private Label date, version;
-        private PenMark pen;
         private readonly Dictionary<PageId, Page> pages = new Dictionary<PageId, Page>();
         private readonly List<PageId> stack = new List<PageId>();
         private readonly List<KeyValuePair<TextElement, Func<string>>> texts = new List<KeyValuePair<TextElement, Func<string>>>();
         private int escapeFrame = -1, resumeFrame = -1;
         private Action resume, resuming;
         private MenuStage stage;
-        private Texture2D shadeTexture;
+        private Texture2D shadeTexture, vignetteTexture, grainTexture;
+        private Material erodeMaterial;
+        private FilterFunctionDefinition erodeDefinition;
+        private const float GrainSeconds = .5f, GrainPeak = .09f;
+        private float grainAt, grainLevel;
         private string loadingKey = "menu.loading";
 
         private Page TopPage => stack.Count > 0 ? pages[stack[stack.Count - 1]] : null;
@@ -126,6 +130,9 @@ namespace HakoOnna.Multiplayer
             shadeTexture = ShadeTexture();
             shade.style.backgroundImage = new StyleBackground(shadeTexture);
             dim = Layer("hako-dim");
+            vignette = Layer("hako-vignette");
+            vignetteTexture = VignetteTexture();
+            vignette.style.backgroundImage = new StyleBackground(vignetteTexture);
             tagLayer = Layer("hako-tags");
             date = new Label(CamcorderDate) { pickingMode = PickingMode.Ignore };
             date.AddToClassList("hako-date");
@@ -135,8 +142,12 @@ namespace HakoOnna.Multiplayer
             Bind(version, () => GameText.Get("menu.version", Application.version));
             root.Add(version);
             pageLayer = Layer("hako-pages");
-            pen = new PenMark { pickingMode = PickingMode.Ignore };
-            root.Add(pen);
+            BuildErode();
+            grain = Layer("hako-grain");
+            grainTexture = GrainTexture();
+            grain.style.backgroundImage = new StyleBackground(grainTexture);
+            grain.style.backgroundRepeat = new BackgroundRepeat(Repeat.Repeat, Repeat.Repeat);
+            grain.style.backgroundSize = new BackgroundSize(grainTexture.width, grainTexture.height);
 
             BuildLoading();
             BuildMain();
@@ -147,6 +158,7 @@ namespace HakoOnna.Multiplayer
             BuildLobby();
             BuildSettings();
             BuildBrightness();
+            BuildMapSettings();   // GameMenu.Map.cs
             BuildPause();
             BuildDialog();
 
@@ -189,6 +201,173 @@ namespace HakoOnna.Multiplayer
             return texture;
         }
 
+        // Darker towards the corners, as through an old lens.
+        private static Texture2D VignetteTexture()
+        {
+            const int Size = 128;
+            var texture = new Texture2D(Size, Size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "HakoMenuVignette" };
+            for (int y = 0; y < Size; y++)
+                for (int x = 0; x < Size; x++)
+                {
+                    float r = new Vector2(x / (Size - 1f) - .5f, y / (Size - 1f) - .5f).magnitude * 2f;
+                    texture.SetPixel(x, y, new Color(0f, 0f, 0f, .62f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.62f, 1.42f, r))));
+                }
+            texture.Apply(false, true);
+            return texture;
+        }
+
+        // Fine noise, tiled over the picture and moved about a dozen times a second (Grain).
+        private static Texture2D GrainTexture()
+        {
+            const int Size = 256;
+            var texture = new Texture2D(Size, Size, TextureFormat.RGBA32, false)
+                { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Point, name = "HakoMenuGrain" };
+            var random = new System.Random(1998);
+            var pixels = new Color32[Size * Size];
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                byte v = (byte)random.Next(256);
+                pixels[i] = new Color32(v, v, v, 255);
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            return texture;
+        }
+
+        // Only for a moment as a page comes up (user 2026-12-01: not all the time): there at once, gone in half a
+        // second, like a tape finding its picture.
+        private void Grain()
+        {
+            if (grainLevel <= 0f) return;
+            grainLevel = Mathf.Max(0f, grainLevel - Time.unscaledDeltaTime / GrainSeconds);
+            grain.style.opacity = GrainPeak * grainLevel;
+            vignette.style.opacity = grainLevel;
+            if (grainLevel <= 0f)
+            {
+                vignette.style.display = grain.style.display = DisplayStyle.None;
+                return;
+            }
+            if (Time.unscaledTime < grainAt) return;
+            grainAt = Time.unscaledTime + .08f;
+            grain.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Left, -UnityEngine.Random.Range(0, 256));
+            grain.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Top, -UnityEngine.Random.Range(0, 256));
+        }
+
+        // ---- Worn words (UI proposal 11.7) ----
+
+        // A big word that something has been eating: the title, a heading, a word to choose.
+        private sealed class Worn
+        {
+            internal VisualElement element, page;
+            internal float amount = WornAmount;
+            internal float rest = WornAmount;   // how worn when left alone
+            internal float scale;               // size of the bites; 0 = from the element's font size
+            internal bool printsIn;             // the logo: gone when its page comes up, printed in over half a second,
+            internal bool shown;                // and now and then it skips like old film (more is lost for a moment)
+            internal float skipAt, skipUntil;
+        }
+
+        private readonly List<Worn> worn = new List<Worn>();
+        // How worn a word is when not chosen (1 = as much as the shader takes): less, so thin Latin letters hold.
+        private const float WornAmount = .72f;
+        private const float LogoWorn = .55f, LogoGone = 2.3f, LogoSkip = .35f;
+
+        // A UI Toolkit filter on each of them: the element is drawn into a picture, and HakoMenuErode.shader takes
+        // patches out of it.
+        private void BuildErode()
+        {
+            var shader = Resources.Load<Shader>(ErodeResource);
+            if (!shader || !shader.isSupported)
+            {
+                Debug.LogWarning("[GameMenu] Resources/" + ErodeResource + ".shader is missing or unsupported: the words stay whole.");
+                return;
+            }
+            erodeMaterial = new Material(shader) { name = "HakoMenuErode" };
+            erodeDefinition = ScriptableObject.CreateInstance<FilterFunctionDefinition>();
+            erodeDefinition.filterName = "hako-erode";
+            erodeDefinition.parameters = new[]
+            {
+                new FilterParameterDeclaration { name = "phase", interpolationDefaultValue = new FilterParameter(0f) },
+                new FilterParameterDeclaration { name = "amount", interpolationDefaultValue = new FilterParameter(1f) },
+                new FilterParameterDeclaration { name = "seed", interpolationDefaultValue = new FilterParameter(0f) },
+                new FilterParameterDeclaration { name = "scale", interpolationDefaultValue = new FilterParameter(1f) }
+            };
+            erodeDefinition.passes = new[]
+            {
+                new PostProcessingPass
+                {
+                    material = erodeMaterial,
+                    passIndex = 0,
+                    parameterBindings = new[]
+                    {
+                        new ParameterBinding { index = 0, name = "_Phase" },
+                        new ParameterBinding { index = 1, name = "_Amount" },
+                        new ParameterBinding { index = 2, name = "_Seed" },
+                        new ParameterBinding { index = 3, name = "_Scale" }
+                    }
+                }
+            };
+        }
+
+        private T Wear<T>(T element) where T : VisualElement
+        {
+            worn.Add(new Worn { element = element });
+            return element;
+        }
+
+        // The logo (UI proposal 11.9): a picture, so its bites are given a size; it prints in and skips.
+        private void WearLogo(VisualElement element)
+        {
+            worn.Add(new Worn { element = element, rest = LogoWorn, amount = LogoGone, scale = 1f, printsIn = true });
+        }
+
+        // Every frame a page is up: the worn words of the pages on show get the time, and the chosen one heals
+        // (the others wear away again when the choice moves on).
+        private void Erode(bool on)
+        {
+            if (!erodeDefinition || !on) return;
+            // A frame can be very long right after the house has loaded: counted as a thirtieth of a second at most,
+            // or the logo would have printed itself in during that one frame.
+            float phase = Time.unscaledTime % 3600f, step = Mathf.Min(Time.unscaledDeltaTime, 1f / 30f) / .3f;
+            for (int i = 0; i < worn.Count; i++)
+            {
+                var word = worn[i];
+                if (word.page == null)
+                    for (var up = word.element.parent; up != null && word.page == null; up = up.parent)
+                        if (up.ClassListContains("hako-page")) word.page = up;
+                if (word.page == null || word.page.resolvedStyle.display == DisplayStyle.None)
+                {
+                    word.shown = false;
+                    continue;
+                }
+                float now = Time.unscaledTime;
+                if (word.printsIn && !word.shown)
+                {
+                    word.amount = LogoGone;
+                    word.skipAt = now + UnityEngine.Random.Range(9f, 16f);
+                }
+                word.shown = true;
+                float target = word.element == chosen ? 0f : word.rest;
+                if (word.printsIn && now > word.skipAt)
+                {
+                    word.skipUntil = now + .1f;
+                    word.skipAt = now + UnityEngine.Random.Range(9f, 16f);
+                }
+                // Printing in takes its time (about .8 s); everything else follows in a third of a second.
+                word.amount = Mathf.MoveTowards(word.amount, target, word.amount > 1f ? step * .55f : step);
+                float amount = word.amount + (now < word.skipUntil ? LogoSkip : 0f);
+                var function = new FilterFunction(erodeDefinition);
+                function.AddParameter(new FilterParameter(phase));
+                function.AddParameter(new FilterParameter(amount));
+                function.AddParameter(new FilterParameter(1.7f + i * 7.31f));
+                // The bites follow the size of the letters (124 is the title's).
+                float letters = word.element.resolvedStyle.fontSize;
+                function.AddParameter(new FilterParameter(word.scale > 0f ? word.scale
+                    : Mathf.Clamp(letters > 0f ? letters / 124f : 1f, .25f, 1.5f)));
+                word.element.style.filter = new List<FilterFunction> { function };
+            }
+        }
+
         private Page NewPage(PageId id, string className, bool overGame = false)
         {
             var page = new Page { id = id, root = new VisualElement(), overGame = overGame };
@@ -208,6 +387,7 @@ namespace HakoOnna.Multiplayer
             if (className != null) label.AddToClassList(className);
             Bind(label, () => GameText.Get(key));
             parent.Add(label);
+            if (className == "hako-heading" || className == "hako-title-main" || className == "hako-title-top") Wear(label);
             return label;
         }
 
@@ -216,6 +396,7 @@ namespace HakoOnna.Multiplayer
             var label = new Label { pickingMode = PickingMode.Ignore };
             label.AddToClassList(className);
             parent.Add(label);
+            if (className == "hako-heading") Wear(label);
             return label;
         }
 
@@ -236,7 +417,6 @@ namespace HakoOnna.Multiplayer
         private void Retext()
         {
             foreach (var pair in texts) pair.Key.text = pair.Value();
-            pen.Restart();
         }
 
         // A word to choose (a menu entry, a button): circled in red when chosen.
@@ -246,6 +426,7 @@ namespace HakoOnna.Multiplayer
             label.AddToClassList(className);
             Bind(label, () => GameText.Get(key));
             parent.Add(label);
+            Wear(label);
             return Hook(page, new Item { element = label, activate = activate });
         }
 
@@ -267,6 +448,7 @@ namespace HakoOnna.Multiplayer
                 {
                     if (TopPage != page || !item.element.enabledInHierarchy || evt.button != 0) return;
                     Select(page, index, false);
+                    UiSound.Play(UiSound.Cue.Confirm);
                     item.activate();
                 });
             return item;
@@ -333,12 +515,15 @@ namespace HakoOnna.Multiplayer
             shade.style.display = any && !overGame && !clear ? DisplayStyle.Flex : DisplayStyle.None;
             dim.style.display = any && !clear && (overGame || top.id == PageId.Dialog) ? DisplayStyle.Flex : DisplayStyle.None;
             dim.EnableInClassList("hako-dim--black", behind != null && behind.id == PageId.Loading);
+            grainLevel = any && !clear ? 1f : 0f;
+            grain.style.opacity = GrainPeak * grainLevel;
+            vignette.style.opacity = grainLevel;
+            vignette.style.display = grain.style.display = grainLevel > 0f ? DisplayStyle.Flex : DisplayStyle.None;
             bool atGate = any && !overGame && stage;
             date.style.display = atGate ? DisplayStyle.Flex : DisplayStyle.None;
             version.style.display = atGate && behind.id == PageId.Main ? DisplayStyle.Flex : DisplayStyle.None;
             // The names over their heads only with the room itself on top: a notice box would show them through.
             tagLayer.style.display = top != null && top.id == PageId.Lobby ? DisplayStyle.Flex : DisplayStyle.None;
-            pen.Restart();
             if (any) FreeCursor();
         }
 
@@ -367,7 +552,7 @@ namespace HakoOnna.Multiplayer
             if (index < 0 || index >= page.items.Count) return;
             var before = page.selected >= 0 && page.selected < page.items.Count ? page.items[page.selected] : null;
             if (fromKeys && before != null && before.field != null && before != page.items[index]) before.field.Blur();
-            if (page.selected != index) pen.Restart();
+            if (page.selected != index && page == TopPage) UiSound.Play(UiSound.Cue.Move);
             page.selected = index;
             var now = page.items[index];
             if (fromKeys && now.field != null) now.field.Focus();
@@ -408,11 +593,7 @@ namespace HakoOnna.Multiplayer
                 if (stack.Count == 0) action();
             }
             Sync();
-            if (stack.Count == 0)
-            {
-                pen.Place(null, false);
-                return;
-            }
+            if (stack.Count == 0) return;
             FreeCursor();
             var page = TopPage;
             foreach (var refresh in page.refresh) refresh();
@@ -425,27 +606,51 @@ namespace HakoOnna.Multiplayer
                 if (keyboard.escapeKey.wasPressedThisFrame && escapeFrame != Time.frameCount)
                 {
                     escapeFrame = Time.frameCount;
+                    UiSound.Play(UiSound.Cue.Back);
                     Back();
                 }
                 else if (keyboard.upArrowKey.wasPressedThisFrame || !typing && keyboard.wKey.wasPressedThisFrame) Move(page, -1);
                 else if (keyboard.downArrowKey.wasPressedThisFrame || !typing && keyboard.sKey.wasPressedThisFrame) Move(page, 1);
-                else if (!typing && (keyboard.leftArrowKey.wasPressedThisFrame || keyboard.aKey.wasPressedThisFrame)) Chosen(page)?.adjust?.Invoke(-1);
-                else if (!typing && (keyboard.rightArrowKey.wasPressedThisFrame || keyboard.dKey.wasPressedThisFrame)) Chosen(page)?.adjust?.Invoke(1);
+                else if (!typing && (keyboard.leftArrowKey.wasPressedThisFrame || keyboard.aKey.wasPressedThisFrame)) Adjust(page, -1);
+                else if (!typing && (keyboard.rightArrowKey.wasPressedThisFrame || keyboard.dKey.wasPressedThisFrame)) Adjust(page, 1);
                 else if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame ||
                          !typing && keyboard.spaceKey.wasPressedThisFrame)
-                    Chosen(page)?.activate?.Invoke();
+                    Activate(page);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                 else if (keyboard.f1Key.wasPressedThisFrame && Base == PageId.Main && stack.Count == 1) DeveloperPanel(true);
 #endif
             }
         }
 
+        private static void Adjust(Page page, int step)
+        {
+            var adjust = Chosen(page)?.adjust;
+            if (adjust == null) return;
+            UiSound.Play(UiSound.Cue.Move);
+            adjust(step);
+        }
+
+        private static void Activate(Page page)
+        {
+            var activate = Chosen(page)?.activate;
+            if (activate == null) return;
+            UiSound.Play(UiSound.Cue.Confirm);
+            activate();
+        }
+
         private void LateUpdate()
         {
             var page = TopPage;
             var item = page != null ? Chosen(page) : null;
-            pen.Place(item?.element, item != null && item.line);
-            pen.Tick(Time.unscaledDeltaTime);
+            // The chosen entry lies on a stain of blood (.hako-chosen in the style sheet soaks it in).
+            if (item?.element != chosen)
+            {
+                chosen?.RemoveFromClassList("hako-chosen");
+                chosen = item?.element;
+                chosen?.AddToClassList("hako-chosen");
+            }
+            if (page != null) Grain();
+            Erode(page != null);
             // The room has a framing of its own (its texts and seat list take both sides of the picture).
             if (stage) stage.Frame(stack.Contains(PageId.Lobby));
             if (page != null && page.id == PageId.Lobby || stack.Count > 1 && stack[stack.Count - 2] == PageId.Lobby)
@@ -560,6 +765,7 @@ namespace HakoOnna.Multiplayer
         {
             if (TopPage == dialog) Pop();
             dialogText.text = text;
+            UiSound.Play(UiSound.Cue.Notice);
             dialogButtons.Clear();
             dialog.items.Clear();
             foreach (var (key, action) in buttons)
@@ -601,6 +807,10 @@ namespace HakoOnna.Multiplayer
             GameText.Changed -= Retext;
             if (Current == this) Current = null;
             if (shadeTexture) Destroy(shadeTexture);
+            if (vignetteTexture) Destroy(vignetteTexture);
+            if (grainTexture) Destroy(grainTexture);
+            if (erodeMaterial) Destroy(erodeMaterial);
+            if (erodeDefinition) Destroy(erodeDefinition);
             EndStage();
             if (document && document.panelSettings) Destroy(document.panelSettings);
         }
@@ -610,113 +820,6 @@ namespace HakoOnna.Multiplayer
         {
             var manager = NetworkManager.Singleton;
             return manager != null && manager.IsListening && manager.LocalClient != null ? manager.LocalClient.PlayerObject : null;
-        }
-
-        // The red pen's mark around what is chosen (UI proposal 6: a circle around words, a stroke under rows),
-        // drawn as if by hand each time the choice moves.
-        private sealed class PenMark : VisualElement
-        {
-            private static readonly Color Red = new Color(.78f, .12f, .1f, .92f);
-            private float drawn = 1f;
-            private int seed;
-            private bool line;
-            private VisualElement target;
-
-            internal PenMark()
-            {
-                AddToClassList("hako-pen");
-                generateVisualContent += Draw;
-            }
-
-            internal void Restart()
-            {
-                drawn = 0f;
-                seed++;
-                MarkDirtyRepaint();
-            }
-
-            internal void Tick(float deltaTime)
-            {
-                if (drawn >= 1f) return;
-                drawn = Mathf.Min(1f, drawn + deltaTime / .24f);
-                MarkDirtyRepaint();
-            }
-
-            internal void Place(VisualElement element, bool underline)
-            {
-                if (element == null || element.panel == null || element.resolvedStyle.display == DisplayStyle.None)
-                {
-                    style.display = DisplayStyle.None;
-                    target = null;
-                    return;
-                }
-                if (element != target) Restart();
-                target = element;
-                line = underline;
-                var box = element.worldBound;
-                if (float.IsNaN(box.width) || box.width < 1f)
-                {
-                    style.display = DisplayStyle.None;
-                    return;
-                }
-                float padX = underline ? 0f : 22f, padY = underline ? 0f : 10f;
-                var origin = parent != null ? parent.worldBound.position : Vector2.zero;
-                style.display = DisplayStyle.Flex;
-                style.left = box.x - origin.x - padX;
-                style.top = box.y - origin.y - padY;
-                style.width = box.width + padX * 2f;
-                style.height = box.height + padY * 2f;
-            }
-
-            private void Draw(MeshGenerationContext context)
-            {
-                var rect = contentRect;
-                if (rect.width < 2f || drawn <= 0f) return;
-                var paint = context.painter2D;
-                paint.strokeColor = Red;
-                paint.lineCap = LineCap.Round;
-                paint.lineJoin = LineJoin.Round;
-                var random = new System.Random(seed * 7919);
-                float Jitter(float size) => ((float)random.NextDouble() * 2f - 1f) * size;
-                paint.BeginPath();
-                if (line)
-                {
-                    paint.lineWidth = 2.4f;
-                    float y = rect.yMax - 3f, rise = Jitter(2.5f), wave = Jitter(1.2f);
-                    const int Steps = 24;
-                    int last = Mathf.Max(1, Mathf.RoundToInt(Steps * drawn));
-                    for (int i = 0; i <= last; i++)
-                    {
-                        float t = i / (float)Steps;
-                        var point = new Vector2(Mathf.Lerp(rect.xMin + 4f, rect.xMax - 4f, t),
-                            y - rise * t + Mathf.Sin(t * 9f) * wave);
-                        if (i == 0) paint.MoveTo(point);
-                        else paint.LineTo(point);
-                    }
-                }
-                else
-                {
-                    paint.lineWidth = 2.8f;
-                    var centre = rect.center + new Vector2(Jitter(2f), Jitter(1.5f));
-                    float a = rect.width * .5f, b = rect.height * .5f, tilt = Jitter(.05f), phase = Jitter(3f);
-                    float start = Mathf.PI * (1.05f + Jitter(.08f));
-                    float sweep = Mathf.PI * 2f + .55f;
-                    const int Steps = 72;
-                    int last = Mathf.Max(1, Mathf.RoundToInt(Steps * drawn));
-                    for (int i = 0; i <= last; i++)
-                    {
-                        float t = i / (float)Steps;
-                        float angle = start - sweep * t;
-                        // A hand never closes the loop: it spirals in a little and runs on past the start.
-                        float scale = 1.05f - .08f * t + .025f * Mathf.Sin(angle * 2f + phase);
-                        var p = new Vector2(Mathf.Cos(angle) * a * scale, Mathf.Sin(angle) * b * scale);
-                        p = new Vector2(p.x * Mathf.Cos(tilt) - p.y * Mathf.Sin(tilt), p.x * Mathf.Sin(tilt) + p.y * Mathf.Cos(tilt));
-                        if (i == 0) paint.MoveTo(centre + p);
-                        else paint.LineTo(centre + p);
-                    }
-                }
-                paint.Stroke();
-            }
         }
     }
 }

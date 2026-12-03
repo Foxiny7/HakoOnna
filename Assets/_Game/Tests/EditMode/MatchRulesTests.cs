@@ -29,22 +29,23 @@ namespace HakoOnna.Tests
         [Test]
         public void GroundExchangeUsesAvailableSlotAndLeavesFullBagUntouched()
         {
+            // V1.4 3.8: six places, the flashlight in the last of these.
             var full = rules.AddExplorer(8, ItemKind.Diary, ItemKind.GateKey, ItemKind.Remains, ItemKind.MaryDoll,
-                ItemKind.Gasoline, ItemKind.Pliers, ItemKind.RustyChain, ItemKind.WhiteWoodenStake);
+                ItemKind.Pliers);
             Assert.That(full.Receive(ItemKind.Diary, 3), Is.EqualTo(-1));
-            Assert.That(full.TryDrop(5, out var dropped), Is.True);
+            Assert.That(full.TryDrop(4, out var dropped), Is.True);
             Assert.That(dropped, Is.EqualTo(ItemKind.Pliers));
-            Assert.That(full.TryDrop(5, out _), Is.False);
-            Assert.That(full.Receive(ItemKind.Diary, 3), Is.EqualTo(5));
+            Assert.That(full.TryDrop(4, out _), Is.False);
+            Assert.That(full.Receive(ItemKind.Diary, 3), Is.EqualTo(4));
             Assert.That(full.Inventory[3], Is.EqualTo(ItemKind.MaryDoll));
-            Assert.That(full.Inventory[5], Is.EqualTo(ItemKind.Diary));
+            Assert.That(full.Inventory[4], Is.EqualTo(ItemKind.Diary));
         }
 
         [Test]
         public void OnlySearcherCanExchangeAfterOpeningAndDisconnectReleasesContainer()
         {
             var other = rules.AddExplorer(3);
-            Assert.IsTrue(rules.BeginSearch(3, Destination, SearchKind.Normal));
+            Assert.IsTrue(rules.BeginSearch(3, Destination));
             Assert.IsFalse(rules.ExchangeWithContainer(3, Destination, 0, false));
             rules.AdvanceTo(2);
             Assert.IsFalse(rules.ExchangeWithContainer(ExplorerId, Destination, 0, false));
@@ -56,22 +57,22 @@ namespace HakoOnna.Tests
             Assert.AreEqual(ItemKind.Flashlight, other.Inventory[0]);
             rules.RemoveExplorer(3);
             Assert.IsFalse(destination.IsOpen);
-            Assert.IsTrue(rules.BeginSearch(ExplorerId, Destination, SearchKind.Normal));
+            Assert.IsTrue(rules.BeginSearch(ExplorerId, Destination));
         }
 
         [Test]
         public void ApproachReservesTheBoxWithoutAdvancingTheSearch()
         {
-            Assert.IsTrue(rules.ReserveSearch(ExplorerId, Destination, SearchKind.Deep));
+            Assert.IsTrue(rules.ReserveSearch(ExplorerId, Destination));
             rules.AddExplorer(3);
-            Assert.IsFalse(rules.BeginSearch(3, Destination, SearchKind.Normal));
+            Assert.IsFalse(rules.BeginSearch(3, Destination));
             rules.AdvanceTo(12);
             Assert.AreEqual(0, rules.SearchProgress(Destination));
             rules.StartSearchClock(ExplorerId, Destination);
-            rules.AdvanceTo(14);
+            rules.AdvanceTo(13);
             Assert.AreEqual(.5, rules.SearchProgress(Destination));
             Assert.IsTrue(rules.EndSearch(ExplorerId, Destination));
-            Assert.IsTrue(rules.BeginSearch(3, Destination, SearchKind.Normal));
+            Assert.IsTrue(rules.BeginSearch(3, Destination));
         }
 
         [Test]
@@ -79,16 +80,17 @@ namespace HakoOnna.Tests
         {
             var startingExplorer = rules.AddExplorer(3);
 
-            Assert.AreEqual(9, startingExplorer.Inventory.Count);
+            Assert.AreEqual(MatchRules.InventorySize, startingExplorer.Capacity);
             Assert.AreEqual(1, startingExplorer.PickupSlot(0));
-            Assert.AreEqual(8, startingExplorer.PickupSlot(8));
+            Assert.AreEqual(5, startingExplorer.PickupSlot(5));
+            Assert.AreEqual(1, startingExplorer.PickupSlot(8), "no ninth place: the first empty one");
             Assert.AreEqual(ItemKind.Flashlight, startingExplorer.Inventory[0]);
         }
 
         [Test]
         public void TransferBeforeSearchCompletesLetsExplorerOpenContainer()
         {
-            Assert.IsTrue(rules.BeginSearch(ExplorerId, Source, SearchKind.Normal));
+            Assert.IsTrue(rules.BeginSearch(ExplorerId, Source));
             rules.AdvanceTo(1);
             Assert.IsFalse(source.IsOpen);
             Assert.AreEqual(0.5, rules.SearchProgress(Source));
@@ -105,14 +107,14 @@ namespace HakoOnna.Tests
         }
 
         [Test]
-        public void SearchBeforeTransferConvertsExplorerAndKeepsContainerItem()
+        public void SearchBeforeTransferTakesExplorerAndKeepsContainerItem()
         {
-            Assert.IsTrue(rules.BeginSearch(ExplorerId, Source, SearchKind.Normal));
+            Assert.IsTrue(rules.BeginSearch(ExplorerId, Source));
             rules.AdvanceTo(2);
             Assert.IsTrue(rules.TryTransfer(HakoOnnaId, Destination));
 
-            Assert.AreEqual(Role.HakoBito, explorer.Role);
-            Assert.AreEqual(Source, explorer.ContainerId);
+            Assert.AreEqual(Role.Spectator, explorer.Role);
+            Assert.IsNull(explorer.ContainerId);
             Assert.IsNull(explorer.Inventory[0]);
             Assert.IsNull(explorer.Inventory[1]);
             Assert.IsNull(explorer.Inventory[2]);
@@ -126,7 +128,7 @@ namespace HakoOnna.Tests
         public void CancelResetsProgressAndReleasesContainer()
         {
             rules.AddExplorer(3);
-            Assert.IsTrue(rules.BeginSearch(ExplorerId, Source, SearchKind.Normal));
+            Assert.IsTrue(rules.BeginSearch(ExplorerId, Source));
             rules.AdvanceTo(1);
             Assert.AreEqual(0.5, rules.SearchProgress(Source));
             Assert.IsFalse(rules.EndSearch(3, Source));
@@ -135,7 +137,7 @@ namespace HakoOnna.Tests
 
             Assert.AreEqual(Role.Explorer, explorer.Role);
             Assert.AreEqual(0d, rules.SearchProgress(Source));
-            Assert.IsTrue(rules.BeginSearch(3, Source, SearchKind.Normal));
+            Assert.IsTrue(rules.BeginSearch(3, Source));
             rules.AdvanceTo(3);
             Assert.AreEqual(0.5, rules.SearchProgress(Source));
         }
@@ -144,13 +146,13 @@ namespace HakoOnna.Tests
         public void SearchLocksContainerDuringProgressAndWhileOpen()
         {
             rules.AddExplorer(3);
-            Assert.IsTrue(rules.BeginSearch(ExplorerId, Destination, SearchKind.Normal));
-            Assert.IsFalse(rules.BeginSearch(3, Destination, SearchKind.Deep));
-            Assert.IsFalse(rules.BeginSearch(ExplorerId, Source, SearchKind.Normal));
+            Assert.IsTrue(rules.BeginSearch(ExplorerId, Destination));
+            Assert.IsFalse(rules.BeginSearch(3, Destination));
+            Assert.IsFalse(rules.BeginSearch(ExplorerId, Source));
             Assert.IsFalse(rules.TryTransfer(HakoOnnaId, Destination));
             rules.AdvanceTo(2);
             Assert.IsTrue(destination.IsOpen);
-            Assert.IsFalse(rules.BeginSearch(3, Destination, SearchKind.Normal));
+            Assert.IsFalse(rules.BeginSearch(3, Destination));
             Assert.IsFalse(rules.TryTransfer(HakoOnnaId, Destination));
 
             Assert.IsTrue(rules.EndSearch(ExplorerId, Destination));
@@ -158,64 +160,61 @@ namespace HakoOnna.Tests
         }
 
         [Test]
-        public void DeepSearchUsesTwiceTheDurationAndStillConvertsInAnOccupiedContainer()
+        public void SearchTakesTheFullTimeAndThenTakesExplorerInAnOccupiedContainer()
         {
-            Assert.IsTrue(rules.BeginSearch(ExplorerId, Source, SearchKind.Deep));
-            rules.AdvanceTo(2);
+            Assert.IsTrue(rules.BeginSearch(ExplorerId, Source));
+            rules.AdvanceTo(1);
             Assert.AreEqual(0.5, rules.SearchProgress(Source));
             Assert.IsFalse(source.IsOpen);
             Assert.AreEqual(Role.Explorer, explorer.Role);
-            rules.AdvanceTo(4);
+            rules.AdvanceTo(2);
 
-            Assert.AreEqual(Role.HakoBito, explorer.Role);
+            Assert.AreEqual(Role.Spectator, explorer.Role);
             Assert.IsFalse(source.IsOpen);
             Assert.IsNull(source.SearcherId);
         }
 
+        // Only she hides and moves between containers. The taken are in none, cannot transfer or search, and her own
+        // cooldown is unchanged by them.
         [Test]
-        public void HakoOnnaAndHakoBitoUseIndependentTransferCooldowns()
+        public void TheTakenCannotTransferAndHerCooldownHolds()
         {
-            ConvertInSource(3, 2);
+            var taken = TakeInSource(3, 2);
+            Assert.IsNull(taken.ContainerId);
             Assert.IsTrue(rules.TryTransfer(HakoOnnaId, Destination));
-            Assert.IsTrue(rules.TryTransfer(3, Destination));
+            Assert.IsFalse(rules.TryTransfer(3, Destination));
             Assert.IsFalse(rules.TryTransfer(ExplorerId, Destination));
             rules.AdvanceTo(4.99);
             Assert.IsFalse(rules.TryTransfer(HakoOnnaId, Source));
-            Assert.IsFalse(rules.TryTransfer(3, Source));
             rules.AdvanceTo(5);
             Assert.IsTrue(rules.TryTransfer(HakoOnnaId, Source));
-            Assert.IsTrue(rules.TryTransfer(3, Source));
+            Assert.IsFalse(rules.TryTransfer(3, Destination));
+            Assert.IsFalse(rules.BeginSearch(3, Destination));
         }
 
+        // Nobody stays behind where someone was taken: once she has moved on, that container opens like any other.
         [Test]
-        public void HakoBitoAloneCanConvertExplorer()
+        public void AContainerSomeoneWasTakenInIsSafeOnceSheLeaves()
         {
-            ConvertInSource(3, 2);
+            TakeInSource(3, 2);
             Assert.IsTrue(rules.TryTransfer(HakoOnnaId, Destination));
-            Assert.IsTrue(rules.BeginSearch(ExplorerId, Source, SearchKind.Normal));
+            Assert.IsTrue(rules.BeginSearch(ExplorerId, Source));
             rules.AdvanceTo(4);
 
-            Assert.AreEqual(Role.HakoBito, explorer.Role);
-            Assert.AreEqual(Source, explorer.ContainerId);
+            Assert.AreEqual(Role.Explorer, explorer.Role);
+            Assert.IsTrue(source.IsOpen);
+            Assert.AreEqual(ItemKind.Diary, source.Item);
         }
 
         [Test]
-        public void CorrectWeaknessDefeatsHakoOnnaAndAllExistingHakoBitoInContainer()
+        public void CorrectWeaknessDefeatsHakoOnna()
         {
-            var first = ConvertInSource(3, 2);
-            var second = ConvertInSource(4, 4);
-            var elsewhere = ConvertInSource(5, 6);
-            Assert.IsTrue(rules.TryTransfer(5, Destination));
+            var taken = TakeInSource(3, 2);
 
             Assert.AreEqual(WeaknessOutcome.HakoOnnaDefeated, rules.UseWeakness(ExplorerId, 0, Source));
             Assert.IsNull(hakoOnna.ContainerId);
-            Assert.AreEqual(Role.Spectator, first.Role);
-            Assert.AreEqual(Role.Spectator, second.Role);
-            Assert.IsNull(first.ContainerId);
-            Assert.IsNull(second.ContainerId);
-            Assert.AreEqual(Role.HakoBito, elsewhere.Role);
-            Assert.AreEqual(Destination, elsewhere.ContainerId);
-            Assert.IsFalse(rules.TryTransfer(3, Destination));
+            Assert.IsFalse(rules.TryTransfer(HakoOnnaId, Destination));
+            Assert.AreEqual(Role.Spectator, taken.Role);
             Assert.AreEqual(Role.Explorer, explorer.Role);
             Assert.IsNull(explorer.Inventory[0]);
             Assert.AreEqual(ItemKind.WhiteWoodenStake, explorer.Inventory[1]);
@@ -223,18 +222,14 @@ namespace HakoOnna.Tests
         }
 
         [Test]
-        public void WrongWeaknessRemovesExistingHakoBitoThenConvertsUserAndClosesTheirSearch()
+        public void WrongWeaknessTakesTheUserAndClosesTheirSearch()
         {
-            var first = ConvertInSource(3, 2);
-            var second = ConvertInSource(4, 4);
-            Assert.IsTrue(rules.BeginSearch(ExplorerId, Destination, SearchKind.Normal));
+            Assert.IsTrue(rules.BeginSearch(ExplorerId, Destination));
 
-            Assert.AreEqual(WeaknessOutcome.ExplorerConverted, rules.UseWeakness(ExplorerId, 1, Source));
-            Assert.AreEqual(Role.Spectator, first.Role);
-            Assert.AreEqual(Role.Spectator, second.Role);
+            Assert.AreEqual(WeaknessOutcome.ExplorerTaken, rules.UseWeakness(ExplorerId, 1, Source));
             Assert.AreEqual(Source, hakoOnna.ContainerId);
-            Assert.AreEqual(Role.HakoBito, explorer.Role);
-            Assert.AreEqual(Source, explorer.ContainerId);
+            Assert.AreEqual(Role.Spectator, explorer.Role);
+            Assert.IsNull(explorer.ContainerId);
             Assert.IsNull(explorer.Inventory[0]);
             Assert.IsNull(explorer.Inventory[1]);
             Assert.IsNull(explorer.Inventory[2]);
@@ -244,13 +239,14 @@ namespace HakoOnna.Tests
         }
 
         [Test]
-        public void AnyWeaknessDefeatsHakoBitoWithoutHakoOnna()
+        public void WeaknessOnAContainerSomeoneWasTakenInIsSpentOnNothing()
         {
-            var hakoBito = ConvertInSource(3, 2);
+            var taken = TakeInSource(3, 2);
             Assert.IsTrue(rules.TryTransfer(HakoOnnaId, Destination));
 
             Assert.AreEqual(WeaknessOutcome.Consumed, rules.UseWeakness(ExplorerId, 1, Source));
-            Assert.AreEqual(Role.Spectator, hakoBito.Role);
+            Assert.IsNull(explorer.Inventory[1]);
+            Assert.AreEqual(Role.Spectator, taken.Role);
             Assert.AreEqual(Role.Explorer, explorer.Role);
             Assert.AreEqual(Destination, hakoOnna.ContainerId);
         }
@@ -268,12 +264,13 @@ namespace HakoOnna.Tests
             Assert.AreEqual(Role.Explorer, explorer.Role);
         }
 
-        private MatchRules.Player ConvertInSource(int playerId, double time)
+        private MatchRules.Player TakeInSource(int playerId, double time)
         {
             var player = rules.AddExplorer(playerId);
-            Assert.IsTrue(rules.BeginSearch(playerId, Source, SearchKind.Normal));
+            Assert.IsTrue(rules.BeginSearch(playerId, Source));
             rules.AdvanceTo(time);
-            Assert.AreEqual(Role.HakoBito, player.Role);
+            Assert.AreEqual(Role.Spectator, player.Role);
+            Assert.IsNull(player.ContainerId);
             return player;
         }
     }

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using HakoOnna.Localization;
 using HakoOnna.Rules;
 using Unity.Netcode;
@@ -9,19 +10,22 @@ namespace HakoOnna.Multiplayer
     public sealed partial class NetworkPlayer
     {
         private readonly NetworkVariable<int> openBox = new(-1);
-        private readonly NetworkVariable<int> boxItem = new(-1, NetworkVariableReadPermission.Owner);
+        // What the open container holds, for the one searching it only: place by place, a byte each, kind + 1
+        // (0 = nothing there). V1.4 3.5: up to three things, each in a place of its own.
+        private readonly NetworkVariable<int> boxItems = new(0, NetworkVariableReadPermission.Owner);
+        private static int ItemAt(int packed, int place) => ((packed >> (8 * place)) & 0xff) - 1;
+        private int BoxItemAt(int place) => ItemAt(boxItems.Value, place);
         private readonly NetworkVariable<int> heldItem = new(-1, NetworkVariableReadPermission.Owner);
         private LocalSession session;
         private MatchRules.Player explorer;
         private int searching = -1;
         private Transform standPoint;
-        private bool approaching, serverDeep;
+        private bool approaching;
         private float approachDeadline;
         private int requested = -1;
         private int aimed = -1;
         private int aimedDoor = -1;
         private GroundItem aimedGround;
-        private bool deep;
         private double serverStart;
         private float duration;
         private string feedback = "";   // a GameText key ("" = nothing to say)
@@ -31,23 +35,24 @@ namespace HakoOnna.Multiplayer
         private void InitializeSearch()
         {
             session = FindFirstObjectByType<LocalSession>();
+            ResetMapRecord();
             if (IsServer)
             {
                 explorer = session.Rules.AddExplorer(PlayerId);
-                heldItem.Value = (int)explorer.Inventory[0].Value;
-                foreach (var item in explorer.Inventory)
-                    slots.Add((int?)item ?? -1);
+                session.Enrol(OwnerClientId, session.CharacterFor(OwnerClientId));
+                SyncBag();
             }
             openBox.OnValueChanged += ShowOpenBox;
-            if (openBox.Value >= 0)
+            if (openBox.Value >= 0 && !IsCorpse(openBox.Value))
                 session.Containers[openBox.Value].SetOpenImmediate(true);
         }
 
         private void ShowOpenBox(int previous, int next)
         {
-            if (previous >= 0)
+            // The yamabushi (NetworkPlayer.Corpse.cs) has nothing to open and no place on the map.
+            if (previous >= 0 && !IsCorpse(previous))
                 session.Containers[previous].IsOpen = false;
-            if (next >= 0)
+            if (next >= 0 && !IsCorpse(next))
                 session.Containers[next].IsOpen = true;
             if (IsOwner && next >= 0 && next == requested)
             {
@@ -56,6 +61,7 @@ namespace HakoOnna.Multiplayer
             }
             if (IsOwner && previous >= 0 && requested == previous && next < 0)
                 LeaveInspection();
+            if (next >= 0 && !IsCorpse(next)) RecordOpenedOnMap(next);   // explorer map colours (NetworkPlayer.Map.cs)
         }
 
         private int LookTarget(Vector3 direction)
@@ -66,9 +72,9 @@ namespace HakoOnna.Multiplayer
 
         private int LookTarget(Vector3 direction, out int door, out GroundItem ground)
         {
-            var eye = transform.position + Vector3.up * config.EyeHeight;
+            var eye = transform.position + Vector3.up * CurrentEyeHeight;
             var ray = new Ray(eye, direction);
-            Physics.Raycast(ray, out var hit, config.SearchReach,
+            SightRay(ray.origin, ray.direction, out var hit, config.SearchReach,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             ground = null;
             if (Physics.Raycast(ray, out var itemHit, hit.collider ? hit.distance : config.SearchReach,
@@ -82,42 +88,81 @@ namespace HakoOnna.Multiplayer
             return visual ? System.Array.IndexOf(session.Containers, visual) : -1;
         }
 
-        private void UpdateSearchInput(Keyboard keyboard)
+        private void UpdateSearchInput(Keyboard keyboard, bool playing)
         {
-            var focused = keyboard != null && Application.isFocused &&
-                (Observing || Cursor.lockState == CursorLockMode.Locked);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (smokeHoldingSearch && requested >= 0) return;
+#endif
+            var focused = keyboard != null && (playing || (Application.isFocused && Observing));
             if (focused)
                 ReadEquipmentKeys(keyboard);
             var direction = Quaternion.Euler(pitch, yaw, 0) * Vector3.forward;
             aimedDoor = -1;
             aimedGround = null;
             aimed = focused && requested < 0 ? LookTarget(direction, out aimedDoor, out aimedGround) : -1;
+            aimedSafe = focused && requested < 0 && !aimedGround && aimedDoor < 0 && aimed < 0 && AimsAtSafe(direction);
+            aimedGate = focused && requested < 0 && !aimedGround && aimedDoor < 0 && aimed < 0 && !aimedSafe && AimsAtGate(direction);
+            AimRemains(focused && requested < 0 && !aimedGround && aimedDoor < 0 && aimed < 0 && !aimedSafe && !aimedGate, direction);
+            aimedCorpse = focused && requested < 0 && !aimedGround && aimedDoor < 0 && aimed < 0 && !aimedSafe && !aimedGate &&
+                AimsAtCorpse(direction);   // the yamabushi (NetworkPlayer.Corpse.cs)
+            // A lock is being worked (NetworkPlayer.Locks.cs): nothing else until E comes up.
+            UpdateHold(keyboard, focused);
+            if (hold != Hold.None) return;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (focused && requested < 0) ReadDevKeys(keyboard);
+#endif
+            // The things in hand (NetworkPlayer.Items.cs): the left button uses, R reloads, E lights an oil lamp.
+            if (UseItems(keyboard, focused && requested < 0, direction)) return;
+            // The diaries and the remains route (NetworkPlayer.Remains.cs): R reads, E at the well, shed or incinerator.
+            if (focused && requested < 0 && UseRemains(keyboard, direction)) return;
+            if (aimedSafe && keyboard.eKey.wasPressedThisFrame)
+            {
+                if (session.Safe.Open) TakeKeyRpc(direction);
+                else if (session.Safe.LockUntil <= NetworkManager.ServerTime.Time) OpenSafe();
+                return;
+            }
+            if (aimedGate && keyboard.eKey.wasPressedThisFrame)
+            {
+                if (!session.Gate.Unlocked) TryLock(Hold.Gate, 0, direction);
+                return;
+            }
             if (requested >= 0)
             {
                 if (!focused || keyboard.escapeKey.wasPressedThisFrame ||
-                    (Observing ? keyboard.eKey.wasPressedThisFrame : !(deep ? keyboard.rKey : keyboard.eKey).isPressed))
+                    (Observing ? keyboard.eKey.wasPressedThisFrame : !keyboard.eKey.isPressed))
                 {
                     CloseInspection();
                 }
                 else if (Observing && keyboard.fKey.wasPressedThisFrame)
-                    ExchangeRpc(requested, true);
+                    ExchangeRpc(requested, true, PointedPlace());
                 else if (Observing && keyboard.gKey.wasPressedThisFrame)
-                    ExchangeRpc(requested, false);
+                    ExchangeRpc(requested, false, -1);
             }
             else if (aimedGround && keyboard.eKey.wasPressedThisFrame)
                 TakeGroundRpc(aimedGround.NetworkObjectId, direction);
             else if (focused && keyboard.gKey.wasPressedThisFrame)
                 DropGroundRpc();
             else if (aimedDoor >= 0 && keyboard.eKey.wasPressedThisFrame)
-                UseDoorRpc(aimedDoor, direction);
-            else if (aimed >= 0 && (keyboard.eKey.wasPressedThisFrame || keyboard.rKey.wasPressedThisFrame))
+            {
+                // Locked, with its key in the bag: hold E to unlock. Otherwise the door opens, closes or rattles.
+                if (session.Doors[aimedDoor].Locked && session.DoorKey(aimedDoor) is ItemKind key && Carried(key) > 0)
+                    TryLock(Hold.Door, aimedDoor, direction);
+                else UseDoorRpc(aimedDoor, direction);
+            }
+            // A padlocked container: hold E to unlock with a box key, or the lock only rattles.
+            else if (aimed >= 0 && keyboard.eKey.wasPressedThisFrame && session.Containers[aimed].IsLocked)
+                TryLock(Hold.Box, aimed, direction);
+            // Hold E to search. There is one kind of search: the deep one on R is gone (user 2026-12-01).
+            else if (aimed >= 0 && keyboard.eKey.wasPressedThisFrame)
             {
                 requested = aimed;
                 PrepareInspection(session.Containers[requested].transform);
-                deep = keyboard.rKey.wasPressedThisFrame;
                 feedback = "";
-                BeginSearchRpc(requested, direction, deep);
+                BeginSearchRpc(requested, direction);
             }
+            // The yamabushi is searched the same way (NetworkPlayer.Corpse.cs).
+            else if (aimedCorpse && keyboard.eKey.wasPressedThisFrame)
+                BeginCorpseSearch(direction);
         }
 
         private void CloseInspection()
@@ -129,6 +174,9 @@ namespace HakoOnna.Multiplayer
         private void LeaveInspection()
         {
             requested = -1;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            smokeHoldingSearch = false;
+#endif
             duration = 0;
             feedback = "";
             Cursor.lockState = Application.isFocused ? CursorLockMode.Locked : CursorLockMode.None;
@@ -136,20 +184,18 @@ namespace HakoOnna.Multiplayer
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        private void BeginSearchRpc(int id, Vector3 direction, bool deepSearch)
+        private void BeginSearchRpc(int id, Vector3 direction)
         {
             session.Rules.AdvanceTo(Time.realtimeSinceStartupAsDouble);
-            if (id < 0 || direction.sqrMagnitude < 0.99f || direction.sqrMagnitude > 1.01f ||
-                LookTarget(direction) != id || !session.Rules.ReserveSearch(PlayerId, id,
-                    deepSearch ? SearchKind.Deep : SearchKind.Normal))
+            if (id < 0 || direction.sqrMagnitude < 0.99f || direction.sqrMagnitude > 1.01f || session.MatchOver ||
+                serverHold != Hold.None || !AimsAtSearched(id, direction) || !SetCrouch(false) || !session.Rules.ReserveSearch(PlayerId, id))
             {
                 SearchReplyRpc(id, 0, 0);
                 return;
             }
             searching = id;
-            standPoint = session.Containers[id].transform.parent.Find("InteractPoint");
+            standPoint = SearchStand(id);
             approaching = true;
-            serverDeep = deepSearch;
             approachDeadline = Time.unscaledTime + 4;
         }
 
@@ -171,9 +217,11 @@ namespace HakoOnna.Multiplayer
         {
             if (searching < 0)
                 return;
-            if (explorer.Role == Role.HakoBito && explorer.ContainerId == searching)
+            // Taken at this container by a rules update made elsewhere (MatchRules.TakeExplorer).
+            if (explorer.Role == Role.Spectator)
             {
-                ShowOccupiedOpening();
+                if (IsCorpse(searching)) EndServerSearch();   // she is never in the yamabushi: taken some other way
+                else ShowOccupiedOpening();
                 return;
             }
             if (approaching)
@@ -199,43 +247,44 @@ namespace HakoOnna.Multiplayer
                 approaching = false;
                 session.Rules.AdvanceTo(Time.realtimeSinceStartupAsDouble);
                 session.Rules.StartSearchClock(PlayerId, searching);
+                workBox.Value = searching;   // others see them work at it (NetworkPlayer.Explorer.cs)
                 SearchReplyRpc(searching, NetworkManager.ServerTime.Time,
-                    (float)config.ToRulesSettings().SearchSeconds * (serverDeep ? 2 : 1));
+                    (float)config.ToRulesSettings().SearchSeconds);
             }
             // The collider stays in place while the visual opens.
-            var visual = session.Containers[searching];
-            var collider = visual.GetComponentInChildren<Collider>();
+            var collider = SearchCollider(searching);
             var eye = transform.position + Vector3.up * config.EyeHeight;
             var toBox = collider.ClosestPoint(eye) - eye;
             if (toBox.magnitude > config.SearchReach || (toBox.sqrMagnitude > 0.0001f &&
-                LookTarget(toBox.normalized) != searching))
+                !AimsAtSearched(searching, toBox.normalized)))
             {
                 SearchReplyRpc(searching, 0, 0);
                 EndServerSearch();
                 return;
             }
             session.Rules.AdvanceTo(Time.realtimeSinceStartupAsDouble);
-            if (explorer.Role == Role.HakoBito && explorer.ContainerId == searching)
+            if (explorer.Role == Role.Spectator)
             {
-                ShowOccupiedOpening();
+                if (IsCorpse(searching)) EndServerSearch();
+                else ShowOccupiedOpening();
                 return;
             }
             if (openBox.Value < 0 && session.Rules.SearchProgress(searching) >= 1)
             {
                 openBox.Value = searching;
+                session.Hear(transform.position, session.Rules.Hunt.ContainerEnergy + session.Rules.Hunt.SearchEnergy);
                 UpdateItems();
             }
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        private void ExchangeRpc(int id, bool take)
+        private void ExchangeRpc(int id, bool take, int place)
         {
             if (id < 0 || id != searching || openBox.Value != id) return;
-            var slot = take ? explorer.PickupSlot(selected.Value) : selected.Value;
-            if (!session.Rules.ExchangeWithContainer(PlayerId, id, slot, take)) return;
-            slots[slot] = (int?)explorer.Inventory[slot] ?? -1;
-            selected.Value = slot;
-            lampOn.Value = false;
+            if (session.Rules.ExchangeWithContainer(PlayerId, id, selected.Value, take, place) < 0) return;
+            // The house plan is the whole team's the moment one of them takes it (rework 7.10).
+            if (session.Rules.TeamHasMap && !session.TeamHasMap) session.Tell(LocalSession.HouseEvent.MapFound);
+            SyncBag();
             UpdateItems();
         }
 
@@ -243,7 +292,8 @@ namespace HakoOnna.Multiplayer
         {
             int id = searching;
             EndServerSearch();
-            for (int i = 0; i < slots.Count; i++) slots[i] = -1;
+            EndServerHold(true);
+            SyncBag();
             heldItem.Value = -1;
             lampOn.Value = false;
             foreach (var peer in NetworkManager.ConnectedClientsList)
@@ -254,18 +304,31 @@ namespace HakoOnna.Multiplayer
                     Vector3.Distance(peer.PlayerObject.transform.position, session.Containers[id].transform.position) < 12);
                 if (watches) GrabRpc(id, RpcTarget.Single(peer.ClientId, RpcTargetUse.Temp));
             }
+            // The dead see it the way the explorer they watch does: from within the same 12 m (SpectatorView).
+            foreach (ulong spectator in session.SpectatorsNear(session.Containers[id].transform.position, 12))
+                GrabRpc(id, RpcTarget.Single(spectator, RpcTargetUse.Temp));
+            RemoveWhenTaken();
         }
 
         [Rpc(SendTo.SpecifiedInParams)]
         private void GrabRpc(int id, RpcParams recipients = default)
         {
-            if (IsOwner && requested == id) LeaveInspection();
-            session.StartCoroutine(session.PlayOccupied(id, transform));
+            if (IsOwner)
+            {
+                taken = true;
+                if (Mapping) ShowExplorerMap(false);
+                if (requested == id) LeaveInspection();
+            }
+            session.StartCoroutine(session.PlayOccupied(id, this));
         }
 
         private void UpdateItems()
         {
-            boxItem.Value = (int?)session.Rules.ContainerItem(searching) ?? -1;
+            int packed = 0;
+            var items = session.Rules.ContainerItems(searching);
+            for (int place = 0; place < items.Count && place < 3; place++)
+                if (items[place].HasValue) packed |= ((int)items[place].Value + 1) << (8 * place);
+            boxItems.Value = packed;
             heldItem.Value = slots[selected.Value];
         }
 
@@ -277,10 +340,12 @@ namespace HakoOnna.Multiplayer
             if (searching < 0)
                 return;
             session.Rules.EndSearch(PlayerId, searching);
+            if (openBox.Value >= 0) session.Hear(transform.position, session.Rules.Hunt.ContainerEnergy);
             searching = -1;
             approaching = false;
             openBox.Value = -1;
-            boxItem.Value = -1;
+            boxItems.Value = 0;
+            workBox.Value = -1;
         }
 
         private void ReleaseSearch()
@@ -289,10 +354,111 @@ namespace HakoOnna.Multiplayer
             if (session && openBox.Value >= 0)
                 ShowOpenBox(openBox.Value, -1);
             if (IsServer && session)
+            {
                 session.Rules.RemoveExplorer(PlayerId);
+                // Taken, out of the gate, or the connection gone: the match may be over (LocalSession.Ending.cs).
+                if (!NetworkManager.ShutdownInProgress) session.CheckEnding();
+            }
+            ClearBoxModels();
+        }
+
+        // ---- Owner: the things in the open container (V1.4 3.5) ----
+
+        private readonly List<GameObject> boxModels = new List<GameObject>();
+        private int shownBox = -1, shownBoxItems;
+
+        private void ClearBoxModels()
+        {
+            foreach (var model in boxModels)
+                if (model) Destroy(model);
+            boxModels.Clear();
+            shownBox = -1;
+            shownBoxItems = 0;
+        }
+
+        // LateUpdate. Only the one who opened the container knows what is in it, so only their screen shows it: each
+        // thing's own model on its place, laid out by the match's seed and the things' sizes (the art's
+        // ShuffleItemSlots), so the same container looks the same every time it is opened in one match. Taking a
+        // thing leaves the others where they are; one put back is fitted in beside them (FitItemSlot).
+        private void UpdateBoxModels()
+        {
+            int box = Observing ? requested : -1, items = box >= 0 ? boxItems.Value : 0;
+            if (box == shownBox && items == shownBoxItems) return;
+            bool sameBox = box >= 0 && box == shownBox;
+            int before = shownBoxItems;
+            ClearBoxModels();
+            shownBox = box;
+            shownBoxItems = items;
+            if (box < 0 || items == 0) return;
+            // The yamabushi's three places are fixed on him (NetworkPlayer.Corpse.cs): nothing to shuffle or fit.
+            var visual = IsCorpse(box) ? null : session.Containers[box];
+            var sizes = new Vector2[MatchRules.ContainerCapacity];
+            int putBack = -1;
+            for (int place = 0; place < sizes.Length; place++)
+            {
+                int kind = ItemAt(items, place);
+                sizes[place] = kind < 0 ? Vector2.zero : LocalSession.ItemFootprint((ItemKind)kind);
+                if (sameBox && kind >= 0 && ItemAt(before, place) < 0) putBack = place;
+            }
+            if (visual && putBack >= 0) visual.FitItemSlot(putBack, sizes);
+            else if (visual && !sameBox) visual.ShuffleItemSlots(session.LootSeed + box * 7919, sizes);
+            var places = SearchPlaces(box);
+            for (int place = 0; place < sizes.Length && place < places.Length; place++)
+            {
+                int kind = ItemAt(items, place);
+                var prefab = kind < 0 || !places[place] ? null : LocalSession.ItemModel((ItemKind)kind);
+                if (!prefab) continue;
+                var model = Instantiate(prefab, places[place].position, places[place].rotation);
+                model.name = "BoxItem_" + (ItemKind)kind;
+                model.transform.SetParent(places[place], true);
+                boxModels.Add(model);
+            }
+        }
+
+        // Where a thing in the open container is on screen (GUI coordinates); false when it is behind the camera.
+        private bool BoxItemPoint(int place, out Vector2 point)
+        {
+            var places = SearchPlaces(requested);
+            var anchor = place < places.Length && places[place] ? places[place] : itemAnchor;
+            point = default;
+            if (!anchor) return false;
+            var screen = playerCamera.WorldToScreenPoint(anchor.position + Vector3.up * .05f);
+            point = new Vector2(screen.x, Screen.height - screen.y);
+            return screen.z > 0;
+        }
+
+        // F takes the thing the mouse points at: the nearest one within 80 px (V1.4 3.5); -1 = the first there is.
+        private int PointedPlace()
+        {
+            if (!Observing || Mouse.current == null) return -1;
+            var pointer = Mouse.current.position.ReadValue();
+            pointer.y = Screen.height - pointer.y;
+            int nearest = -1;
+            float best = HudSkin.Px(80);
+            for (int place = 0; place < MatchRules.ContainerCapacity; place++)
+            {
+                if (BoxItemAt(place) < 0 || !BoxItemPoint(place, out var point)) continue;
+                float distance = Vector2.Distance(point, pointer);
+                if (distance >= best) continue;
+                best = distance;
+                nearest = place;
+            }
+            return nearest;
+        }
+
+        // Would the bag take this? An empty place, a pile of the same key, or a thing that needs no place.
+        private bool CanCarry(ItemKind kind)
+        {
+            if (kind == ItemKind.Bag || kind == ItemKind.Map) return true;
+            if (MatchRules.Stacks(kind) && Carried(kind) > 0) return true;
+            foreach (int item in slots)
+                if (item < 0) return true;
+            return false;
         }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
+        private bool smokeHoldingSearch;
+
         internal void CheckContainerExchange(HakoOnna.Art.ContainerVisual visual, int id, ref int step, ref bool exchanged)
         {
             if (step == 0)
@@ -300,21 +466,27 @@ namespace HakoOnna.Multiplayer
                 var eye = transform.position + Vector3.up * config.EyeHeight;
                 var direction = (visual.GetComponentInChildren<Collider>().bounds.center - eye).normalized;
                 if (LookTarget(direction) != id) return;
-                BeginSearchRpc(id, direction, false);
+                if (session.TestBox == id)
+                {
+                    requested = id;
+                    smokeHoldingSearch = true;
+                    PrepareInspection(visual.transform);
+                }
+                BeginSearchRpc(id, direction);
                 step++;
             }
             else if (step == 1 && openBox.Value == id)
             {
-                ExchangeRpc(id, false);
+                ExchangeRpc(id, false, -1);
                 step++;
             }
-            else if (step == 2 && boxItem.Value == (int)ItemKind.Flashlight && heldItem.Value < 0)
+            else if (step == 2 && BoxItemAt(0) == (int)ItemKind.Flashlight && heldItem.Value < 0)
             {
-                SelectSlotRpc(8, false);
-                ExchangeRpc(id, true);
+                SelectSlotRpc(MatchRules.InventorySize - 1, false);
+                ExchangeRpc(id, true, -1);
                 step++;
             }
-            else if (step == 3 && selected.Value == 8 && boxItem.Value < 0 && heldItem.Value == (int)ItemKind.Flashlight)
+            else if (step == 3 && selected.Value == MatchRules.InventorySize - 1 && boxItems.Value == 0 && heldItem.Value == (int)ItemKind.Flashlight)
             {
                 ToggleLampRpc();
                 step++;
@@ -336,64 +508,99 @@ namespace HakoOnna.Multiplayer
         private void OnGUI()
         {
             // Under the pause menu (GameMenu) the HUD goes: drawn with OnGUI it would land on top of the menu.
-            if (!IsSpawned || !IsOwner || Application.isBatchMode || GameMenu.Open)
+            if (!IsSpawned || !IsOwner || Application.isBatchMode || GameMenu.Open || session.MatchOver)
                 return;
             UiText.Begin();
+            if (safePanel) DrawSafe();
+            else if (Mapping) DrawExplorerMap();
+            else DrawPlayerHud();
+            if (IsBlackedOut)
+            {
+                GUI.depth = -1000;
+                GUI.color = Color.black;
+                GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+                GUI.color = Color.white;
+            }
+        }
+
+        private float staminaShown;
+
+        private void DrawPlayerHud()
+        {
             DrawHotbar();
-            var meter = new Rect(18, Screen.height - 48, 136, 12);
-            GUI.color = new Color(.15f,.15f,.15f);
-            GUI.DrawTexture(meter, Texture2D.whiteTexture);
-            meter.width *= stamina.Value;
-            GUI.color = exhausted.Value ? new Color(.94f,.43f,.20f) : new Color(.46f,.80f,.65f);
-            GUI.DrawTexture(meter, Texture2D.whiteTexture);
-            GUI.color = Color.white;
-            GUI.Label(new Rect(18, Screen.height - 74, 160, 24), GameText.Get(exhausted.Value ? "hud.exhausted" : "hud.stamina"));
+            DrawStamina();
+            DrawMinimap();   // NetworkPlayer.Minimap.cs
             if (Observing)
             {
-                if (boxItem.Value >= 0 && itemAnchor)
+                // A name over each thing, a little above it so the thing itself shows; a click on the name takes it.
+                for (int place = 0; place < MatchRules.ContainerCapacity; place++)
                 {
-                    var point = playerCamera.WorldToScreenPoint(itemAnchor.position);
-                    if (point.z > 0 && GUI.Button(new Rect(Mathf.Clamp(point.x - 55, 0, Screen.width - 110),
-                        Mathf.Clamp(Screen.height - point.y - 12, 0, Screen.height - 85), 110, 26),
-                        UiText.Item((ItemKind)boxItem.Value)))
-                        ExchangeRpc(requested, true);
+                    int kind = BoxItemAt(place);
+                    if (kind < 0 || !BoxItemPoint(place, out var point)) continue;
+                    var item = UiText.Item((ItemKind)kind);
+                    float width = HudSkin.Size(item, 22f).x + HudSkin.Px(48), height = HudSkin.Px(42);
+                    if (HudSkin.Tag(new Rect(Mathf.Clamp(point.x - width / 2, 0, Screen.width - width),
+                        Mathf.Clamp(point.y - height - HudSkin.Px(26), 0, Screen.height - HudSkin.Px(260)), width, height), item))
+                        ExchangeRpc(requested, true, place);
                 }
-                GUI.Box(new Rect(Screen.width / 2 - 135, Screen.height - 106, 270, 24),
-                    GameText.Get(boxItem.Value < 0 ? "hud.emptyContainer" : "hud.takeOrClick"));
-                if (GUI.Button(new Rect(Screen.width / 2 - 55, Screen.height - 79, 110, 24), GameText.Get("hud.close")))
+                if (IsCorpse(requested)) DrawCorpseNotes();   // his notes (NetworkPlayer.Corpse.cs)
+                float top = Screen.height - HudSkin.Px(214);
+                HudSkin.Note(top, GameText.Get(boxItems.Value == 0 ? "hud.emptyContainer" : "hud.takeOrClick"));
+                if (HudSkin.Word(new Rect(Screen.width / 2f - HudSkin.Px(110), top + HudSkin.Px(54), HudSkin.Px(220), HudSkin.Px(40)),
+                    GameText.Get("hud.close"), 20f))
                     CloseInspection();
                 return;
             }
-            UiText.Crosshair();
+            HudSkin.Aim(aimedSafe || aimedGate || aimedWell || aimedFire || aimedShed || aimedGround || aimedDoor >= 0 || aimed >= 0 || aimedCorpse);
+            DrawRouteNotes();
+            if (DrawItemHud()) return;
+            if (DrawLockPrompt()) return;
+            if (aimedSafe)
+            {
+                DrawSafePrompt();
+                return;
+            }
             if (aimedGround && requested < 0)
             {
-                bool full = true;
-                foreach (var item in slots)
-                    if (item < 0) { full = false; break; }
-                GUI.Box(new Rect(Screen.width / 2 - 110, Screen.height / 2 + 18, 220, 24),
-                    full ? GameText.Get("hud.inventoryFull") : GameText.Get("hud.take", UiText.Item(aimedGround.Kind.Value)));
+                bool full = !CanCarry(aimedGround.Kind.Value);
+                HudSkin.Prompt(full ? GameText.Get("hud.inventoryFull") : GameText.Get("hud.take", UiText.Item(aimedGround.Kind.Value)));
                 return;
             }
             if (aimedDoor >= 0 && requested < 0)
             {
                 var door = session.Doors[aimedDoor];
-                GUI.Box(new Rect(Screen.width / 2 - 65, Screen.height / 2 + 18, 130, 24),
-                    GameText.Get(door.Locked ? "hud.tryDoor" : door.IsOpen ? "hud.closeDoor" : "hud.openDoor"));
+                HudSkin.Prompt(GameText.Get(door.Locked ? "hud.tryDoor" : door.IsOpen ? "hud.closeDoor" : "hud.openDoor"));
                 return;
             }
-            if (aimed < 0 && requested < 0)
+            if (aimed < 0 && !aimedCorpse && requested < 0)
                 return;
             string prompt = GameText.Get("hud.searchHint");
+            float progress = -1f;
             if (requested >= 0 && duration == 0) prompt = GameText.Get("hud.moving");
             if (feedback.Length > 0)
                 prompt = GameText.Get(feedback);
             else if (requested >= 0 && duration > 0)
             {
-                var progress = Mathf.Clamp01((float)(NetworkManager.ServerTime.Time - serverStart) / duration);
+                progress = Mathf.Clamp01((float)(NetworkManager.ServerTime.Time - serverStart) / duration);
                 prompt = GameText.Get("hud.searching", Mathf.RoundToInt(progress * 100));
-                GUI.HorizontalSlider(new Rect(Screen.width / 2 - 90, Screen.height / 2 + 45, 180, 16), progress, 0, 1);
             }
-            GUI.Box(new Rect(Screen.width / 2 - 155, Screen.height / 2 + 18, 310, 24), prompt);
+            HudSkin.Prompt(prompt, progress);
+        }
+
+        // A thin line at the bottom left, there only while running has used some up; red, with the word, when spent.
+        private void DrawStamina()
+        {
+            bool spent = exhausted.Value;
+            if (Event.current.type == EventType.Repaint)
+                staminaShown = Mathf.MoveTowards(staminaShown, spent || stamina.Value < .995f ? 1f : 0f, Time.unscaledDeltaTime * 2f);
+            if (staminaShown <= 0f) return;
+            float left = HudSkin.Px(56), top = Screen.height - HudSkin.Px(58), width = HudSkin.Px(190);
+            var colour = HudSkin.Faded(spent ? HudSkin.Red : HudSkin.Paper, staminaShown);
+            HudSkin.Bar(new Rect(left, top, width, HudSkin.Px(3)), HudSkin.Faded(Color.black, .55f * staminaShown));
+            HudSkin.Bar(new Rect(left, top, width * Mathf.Clamp01(stamina.Value), HudSkin.Px(3)), colour);
+            HudSkin.Text(new Rect(left, top - HudSkin.Px(34), width, HudSkin.Px(30)),
+                GameText.Get(spent ? "hud.exhausted" : "hud.stamina"), 17f,
+                HudSkin.Faded(colour, spent ? 1f : .6f), TextAnchor.MiddleLeft);
         }
     }
 }

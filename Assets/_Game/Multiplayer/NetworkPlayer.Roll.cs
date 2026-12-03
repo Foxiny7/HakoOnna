@@ -12,19 +12,30 @@ namespace HakoOnna.Multiplayer
             float distanceFraction = delta.magnitude / config.RollHearingRange;
             if (distanceFraction > 1f) return;
             int sector = Mathf.RoundToInt(Mathf.Atan2(delta.x, delta.z) * Mathf.Rad2Deg / 45f);
-            PlayRollRpc((byte)((sector + 8) % 8), (byte)(distanceFraction < 1f / 3 ? 3 : distanceFraction < 2f / 3 ? 2 : 1));
+            byte bearing = (byte)((sector + 8) % 8), level = (byte)(distanceFraction < 1f / 3 ? 3 : distanceFraction < 2f / 3 ? 2 : 1);
+            PlayRollRpc(bearing, level);
+            // The dead watching this explorer hear the same roll from the same side (SpectatorView).
+            foreach (ulong spectator in session.SpectatorsOf(this))
+                WatchedRollRpc(bearing, level, RpcTarget.Single(spectator, RpcTargetUse.Temp));
         }
 
         [Rpc(SendTo.Owner)]
         private void PlayRollRpc(byte sector, byte level)
         {
-            var bearing = Quaternion.Euler(0, sector * 45, 0) * Vector3.forward;
-            var clip = Resources.Load<AudioClip>("HiderRoll");
-            AudioSource.PlayClipAtPoint(clip, playerCamera.transform.position + bearing, level / 3f);
+            PlayRollCue(config, playerCamera.transform.position, sector, level);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             ReceivedRolls++;
             LastRollSector = sector;
 #endif
+        }
+
+        internal static void PlayRollCue(GameConfig config, Vector3 listener, byte sector, byte level)
+        {
+            var bearing = Quaternion.Euler(0, sector * 45, 0) * Vector3.forward;
+            var range = level == 3 ? "Near" : level == 2 ? "Mid" : "Far";
+            var variant = (char)('A' + Random.Range(0, 3));
+            var clip = Resources.Load<AudioClip>($"Foley/Roll_{range}_{variant}") ?? Resources.Load<AudioClip>("HiderRoll");
+            AudioSource.PlayClipAtPoint(clip, listener + bearing, config.RollVolume(level));
         }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD

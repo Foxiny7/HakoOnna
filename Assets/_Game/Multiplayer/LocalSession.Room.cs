@@ -193,8 +193,12 @@ namespace HakoOnna.Multiplayer
             TestBox = -1;
             CanReplayGrab = false;
             spawnSlots.Clear();
+            spectators.Clear();
             hiderClient = null;
-            foreach (var door in Doors) door.SetOpenImmediate(door.StartsOpen);
+            Safe.ResetMatch(server);
+            foreach (var door in Doors) door.SetOpenImmediate(false);
+            ResetLoot();
+            ResetEnding();
             ClearIntro();
         }
 
@@ -214,6 +218,7 @@ namespace HakoOnna.Multiplayer
             messages.RegisterNamedMessageHandler(RoomStateMessage, ReceiveRoom);
             messages.RegisterNamedMessageHandler(RoomAskMessage, ReceiveAsk);
             ListenToIntro();
+            ListenToLoot();
         }
 
         // Server. Refusals are table keys: each client shows them in its own language.
@@ -344,9 +349,9 @@ namespace HakoOnna.Multiplayer
         // when it is over, or at once in the solo test.
         private void BeginMatch()
         {
-            Rules = new MatchRules(Config.ToRulesSettings(), ItemKind.Gasoline);
-            for (var i = 0; i < Containers.Length; i++)
-                Rules.AddContainer(i);
+            SetUpMatch(lobby.Members.Count(member => !member.IsGhost && member.Seated), true);
+            SpawnKeys();
+            matchStartedAt = ServerNow;
             spawnSlots.Clear();
             hiderClient = null;
             if (!StartIntro()) SpawnMatchPawns();

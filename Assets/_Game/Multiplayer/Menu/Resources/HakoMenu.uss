@@ -35,6 +35,17 @@
     -unity-background-scale-mode: stretch-to-fill;
 }
 
+/* Darker towards the edges of the picture, and a fine grain: only for half a second as a page comes up, faded
+   out by GameMenu.Grain (never on the brightness page). */
+.hako-vignette {
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+}
+
+.hako-grain {
+    opacity: 0;
+}
+
 /* Over the game (pause, settings in a match) and under a notice. */
 .hako-dim {
     background-color: rgba(0, 0, 0, 0.6);
@@ -83,22 +94,53 @@
 
 /* A word to choose: only as wide as itself, so the pen's circle fits it. */
 .hako-root .hako-word {
-    font-size: 44px;
-    letter-spacing: 4px;
-    padding: 6px 4px;
-    margin-bottom: 12px;
+    font-size: 40px;
+    letter-spacing: 6px;
+    padding: 10px 56px 10px 30px;
+    margin: 0 0 4px -30px;
     align-self: flex-start;
+    color: rgba(232, 225, 210, 0.6);
     text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0);
+    transition-property: color, -unity-background-image-tint-color;
+    transition-duration: 0.2s;
+}
+
+/* The chosen one (GameMenu.LateUpdate) lies on a stain of blood that soaks in, and reads at full strength; the
+   rest stand back. */
+.hako-root .hako-word.hako-chosen {
+    color: rgb(244, 238, 226);
+    background-image: url("/Assets/_Art/UI/Resources/UI/ui_chosen.png");
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+}
+
+/* A whole row that is chosen (a setting, a seat, a text box): the same blood, drawn out along it. */
+.hako-row,
+.hako-field-row,
+.hako-seat {
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0);
+    transition-property: -unity-background-image-tint-color;
+    transition-duration: 0.2s;
+}
+
+.hako-row.hako-chosen,
+.hako-field-row.hako-chosen,
+.hako-seat.hako-chosen {
+    background-image: url("/Assets/_Art/UI/Resources/UI/ui_chosen_row.png");
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0.8);
 }
 
 .hako-root .hako-word:disabled {
     color: rgba(232, 225, 210, 0.3);
 }
 
+/* Every heading is written on a stroke of a wide brush, dark red and going dry to the right. */
 .hako-root .hako-heading {
-    font-size: 58px;
-    letter-spacing: 6px;
-    margin-bottom: 20px;
+    font-size: 52px;
+    letter-spacing: 10px;
+    padding: 8px 0 22px 30px;
+    margin: 0 0 20px -30px;
+    background-image: url("/Assets/_Art/UI/Resources/UI/ui_heading.png");
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
 }
 
@@ -128,7 +170,7 @@
 }
 
 .hako-buttons > .hako-word {
-    margin-right: 64px;
+    margin-right: 38px;
     margin-bottom: 0;
 }
 
@@ -152,8 +194,26 @@
     padding-left: 140px;
 }
 
+/* Ink let run into wet paper behind the title. */
 .hako-title {
-    margin-bottom: 80px;
+    align-self: flex-start;
+    padding: 50px 110px 50px 110px;
+    margin: -80px 0 -30px -220px;
+    background-image: url("/Assets/_Art/UI/Resources/UI/ui_wash.png");
+}
+
+/* The logo: 最终探险 in worn red print with 怪谈研究会的 on a ruled line above it. The picture has an empty
+   margin all round (about a seventh of its width), which the title's negative margin takes back. */
+.hako-logo {
+    width: 800px;
+    height: 400px;
+    background-image: url("/Assets/_Art/UI/Resources/UI/ui_logo.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+/* The English interface shows the English logo: The Kaidan Club's Last Field Trip. */
+.hako-logo--en {
+    background-image: url("/Assets/_Art/UI/Resources/UI/ui_logo_en.png");
 }
 
 .hako-root .hako-title-top {
@@ -265,15 +325,21 @@
 
 /* Narrow, so the group in front of the gate stays clear of it. */
 .hako-roster {
-    width: 500px;
-    padding: 22px 26px 16px 26px;
-    background-color: rgba(6, 7, 10, 0.62);
+    width: 540px;
+    padding: 44px 46px 40px 46px;
+    margin: -22px -20px 0 0;
+    background-image: url("/Assets/_Art/UI/Resources/UI/ui_panel.png");
+    -unity-slice-left: 120;
+    -unity-slice-top: 120;
+    -unity-slice-right: 120;
+    -unity-slice-bottom: 120;
 }
 
 .hako-root .hako-roster-head {
-    font-size: 30px;
-    letter-spacing: 4px;
+    font-size: 26px;
+    letter-spacing: 8px;
     margin-bottom: 10px;
+    color: rgba(232, 225, 210, 0.7);
 }
 
 .hako-seat {
@@ -282,7 +348,7 @@
     height: 62px;
     padding: 0 8px;
     border-bottom-width: 1px;
-    border-color: rgba(232, 225, 210, 0.14);
+    border-color: rgba(232, 225, 210, 0.1);
 }
 
 .hako-seat--ghost {
@@ -381,9 +447,14 @@
 }
 
 .hako-settings {
-    width: 1000px;
-    padding: 36px 56px 40px 56px;
-    background-color: rgba(8, 9, 12, 0.84);
+    width: 1060px;
+    padding: 60px 86px 64px 86px;
+    margin-left: -30px;
+    background-image: url("/Assets/_Art/UI/Resources/UI/ui_panel.png");
+    -unity-slice-left: 120;
+    -unity-slice-top: 120;
+    -unity-slice-right: 120;
+    -unity-slice-bottom: 120;
 }
 
 .hako-rows {
@@ -395,6 +466,8 @@
     align-items: center;
     height: 58px;
     padding: 0 6px;
+    border-bottom-width: 1px;
+    border-color: rgba(232, 225, 210, 0.07);
 }
 
 .hako-row:disabled {
@@ -403,7 +476,8 @@
 
 .hako-root .hako-row-label {
     width: 330px;
-    font-size: 30px;
+    font-size: 28px;
+    letter-spacing: 2px;
 }
 
 .hako-choice {
@@ -525,11 +599,13 @@
 }
 
 .hako-dialog {
-    width: 920px;
-    padding: 44px 56px 36px 56px;
-    background-color: rgba(10, 10, 13, 0.94);
-    border-width: 1px;
-    border-color: rgba(232, 225, 210, 0.22);
+    width: 980px;
+    padding: 70px 86px 60px 86px;
+    background-image: url("/Assets/_Art/UI/Resources/UI/ui_panel.png");
+    -unity-slice-left: 120;
+    -unity-slice-top: 120;
+    -unity-slice-right: 120;
+    -unity-slice-bottom: 120;
 }
 
 .hako-root .hako-dialog-text {
@@ -545,6 +621,6 @@
 }
 
 .hako-dialog-buttons > .hako-word {
-    margin-left: 64px;
-    margin-right: 0;
+    margin-left: 38px;
+    margin-right: -30px;
 }

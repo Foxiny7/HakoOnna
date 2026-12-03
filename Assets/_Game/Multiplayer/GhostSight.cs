@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HakoOnna.Localization;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -10,40 +11,50 @@ namespace HakoOnna.Multiplayer
     {
         private readonly LocalSession session;
         private readonly Camera camera;
-        private readonly Dictionary<Renderer, Material[]> originals = new();
-        private readonly Material mist, reachable, selected, self;
-        private readonly Light fill;
-        private readonly Texture2D peripheral;
+        private readonly List<Renderer> hidden = new();
+        private readonly Material reachable, exit, otherRoom, selected, self;
+        private readonly bool[] highlighted;
+        private readonly Light nightLight;
         private readonly bool fog = RenderSettings.fog;
-        private readonly AmbientMode mode = RenderSettings.ambientMode;
+        private readonly AmbientMode ambientMode = RenderSettings.ambientMode;
         private readonly Color ambient = RenderSettings.ambientLight;
         private readonly SphericalHarmonicsL2 probe = RenderSettings.ambientProbe;
+        private readonly List<GameObject> overlays = new();
+        private readonly Texture2D peripheral;
         private readonly Renderer body;
         private readonly Material skin;
         private readonly Bounds[] boxes;
-        private readonly List<(float depth, int id)> hits = new();
 
         internal GhostSight(Camera camera, Transform avatar, LocalSession session)
         {
             this.camera = camera;
             this.session = session;
             boxes = System.Array.ConvertAll(session.Containers, c => c.GetComponentInChildren<Collider>().bounds);
+            highlighted = new bool[boxes.Length];
             camera.GetUniversalAdditionalCameraData().renderPostProcessing = false;
             RenderSettings.fog = false;
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(.66f, .92f, .84f);
-            var lightProbe = new SphericalHarmonicsL2();
-            lightProbe.AddAmbientLight(RenderSettings.ambientLight);
-            RenderSettings.ambientProbe = lightProbe;
-            fill = camera.gameObject.AddComponent<Light>();
-            fill.type = LightType.Point;
-            fill.range = 20; fill.intensity = 5;
-            fill.color = new Color(.67f, 1f, .86f);
+            var nightProbe = new SphericalHarmonicsL2();
+            nightProbe.AddAmbientLight(RenderSettings.ambientLight);
+            RenderSettings.ambientProbe = nightProbe;
+            nightLight = new GameObject("Night vision light").AddComponent<Light>();
+            nightLight.transform.SetParent(camera.transform, false);
+            nightLight.type = LightType.Point;
+            nightLight.color = new Color(.67f, 1f, .86f);
+            nightLight.range = 20;
+            nightLight.intensity = 5;
             var shader = Resources.Load<Shader>("GhostSilhouette");
-            mist = Make(new Color(.46f,.91f,.80f,.36f), 3070);
-            reachable = Make(new Color(.08f,.88f,.78f,.28f), 3060);
-            selected = Make(new Color(1f,.66f,.19f,.68f), 3080);
+            reachable = Make(new Color(1f,.88f,.015f,.85f), 3110);
+            exit = Make(new Color(.30f,.59f,1f,.90f), 3110);
+            otherRoom = Make(new Color(.06f,1f,.15f,.90f), 3110);
+            selected = Make(new Color(1f,.015f,.025f,1f), 3120);
             self = Make(new Color(1f,.08f,.16f,.91f), 3090);
+            foreach (var mat in new[] { reachable, exit, otherRoom, selected })
+            {
+                mat.SetFloat("_DepthTest", (float)CompareFunction.Always);
+                mat.SetFloat("_Solid", mat == selected ? .90f : .70f);
+            }
             self.SetFloat("_Solid", .9f);
             peripheral = new Texture2D(128, 80, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
             var pixels = new Color[128 * 80];
@@ -94,75 +105,115 @@ namespace HakoOnna.Multiplayer
             return true;
         }
 
-        internal void DrawMarkers(int current, int choice)
+        private Material TargetMaterial(int current, int id, int choice)
         {
-            var color = GUI.color;
-            for (int i = 0; i < boxes.Length; i++)
-            {
-                if (!session.Routes.Allows(current, i) || !EdgeMarker(i, out var pixel)) continue;
-                GUI.color = i == choice ? new Color(1,.75f,.28f) : new Color(.50f,1,.88f);
-                var metres = Mathf.RoundToInt(Vector3.Distance(boxes[current].center, boxes[i].center));
-                GUI.Box(new Rect(pixel.x - 19, Screen.height - pixel.y - 10, 38, 21), metres + "m");
-            }
-            GUI.color = color;
+            if (id == choice) return selected;
+            return session.Routes.TransferKind(current, id) switch { 0 => reachable, 1 => otherRoom, _ => exit };
         }
 
-        internal void Show(int current, int target = -1)
+        internal void DrawMarkers(int current, int choice)
         {
-            Restore();
             for (int i = 0; i < boxes.Length; i++)
             {
-                if (i != current && !session.Routes.Allows(current, i)) continue;
-                var material = i == current ? mist : i == target ? selected : reachable;
+                if (!highlighted[i] || !EdgeMarker(i, out var pixel)) continue;
+                var tint = TargetMaterial(current, i, choice).GetColor("_Tint");
+                tint.a = Mathf.Max(tint.a, .85f);
+                var metres = Mathf.RoundToInt(Vector3.Distance(boxes[current].center, boxes[i].center));
+                var text = GameText.Get("hider.marker", UiText.Room(session.Routes, session.Routes.RoomOf(i)), metres);
+                // As wide as its text (the English room names run long), on a dark strip with a line in the box's colour.
+                float width = HudSkin.Size(text, 18f).x + HudSkin.Px(28), height = HudSkin.Px(32);
+                var rect = new Rect(Mathf.Clamp(pixel.x - width / 2, 0, Screen.width - width), Screen.height - pixel.y - height / 2, width, height);
+                HudSkin.Bar(rect, HudSkin.Faded(HudSkin.Ink, .6f));
+                HudSkin.Text(rect, text, 18f, tint);
+                HudSkin.Bar(new Rect(rect.x, rect.yMax - HudSkin.Px(2), rect.width, HudSkin.Px(2)), tint);
+            }
+        }
+
+        internal void Show(int current, int target = -1, int room = -1)
+        {
+            Restore();
+
+            if (room < 0) foreach (var renderer in session.Containers[current].transform.parent.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (renderer.forceRenderingOff) continue;
+                renderer.forceRenderingOff = true;
+                hidden.Add(renderer);
+            }
+            System.Array.Clear(highlighted, 0, highlighted.Length);
+            for (int i = 0; i < boxes.Length; i++)
+            {
+                if ((room >= 0 && session.Routes.RoomOf(i) != room) || !session.Routes.CanTransfer(current, i)) continue;
+                var material = TargetMaterial(current, i, target);
                 foreach (var r in session.Containers[i].GetComponentsInChildren<MeshRenderer>())
                 {
-                    if (!r.enabled) continue;
-                    var materials = r.sharedMaterials;
-                    originals.Add(r, materials);
-                    var replacement = new Material[materials.Length];
-                    System.Array.Fill(replacement, material);
-                    r.sharedMaterials = replacement;
+                    if (!r.enabled || r.forceRenderingOff || !r.TryGetComponent<MeshFilter>(out var filter) || !filter.sharedMesh) continue;
+                    var overlay = new GameObject("Transfer highlight");
+                    overlay.transform.SetParent(r.transform, false);
+                    overlay.AddComponent<MeshFilter>().sharedMesh = filter.sharedMesh;
+                    var renderer = overlay.AddComponent<MeshRenderer>();
+                    var tints = new Material[filter.sharedMesh.subMeshCount];
+                    System.Array.Fill(tints, material);
+                    renderer.sharedMaterials = tints;
+                    renderer.shadowCastingMode = ShadowCastingMode.Off;
+                    renderer.allowOcclusionWhenDynamic = false;
+                    overlays.Add(overlay);
+                    overlayTargets.Add((renderer, i));
+                    highlighted[i] = true;
                 }
             }
         }
 
-        internal int Pick(Vector2 pointer, int current, int previous, bool cycle)
+        internal int Pick(Vector2 pointer)
         {
             var ray = camera.ScreenPointToRay(pointer);
-            hits.Clear();
+            float closest = float.PositiveInfinity;
+            int target = -1;
             for (int i = 0; i < boxes.Length; i++)
             {
-                if (!session.Routes.Allows(current,i)) continue;
-                if (EdgeMarker(i, out var pixel) && Mathf.Abs(pointer.x-pixel.x) <= 19 && Mathf.Abs(pointer.y-pixel.y) <= 11)
-                    hits.Add((0,i));
-                else if (boxes[i].IntersectRay(ray, out float depth) && depth >= 0)
-                    hits.Add((depth,i));
+                if (!highlighted[i] || !boxes[i].IntersectRay(ray, out float depth) || depth >= closest) continue;
+                closest = depth;
+                target = i;
             }
-            if (hits.Count == 0) return -1;
-            hits.Sort();
-            if (cycle)
-                for (int i = 0; i < hits.Count; i++)
-                    if (hits[i].id == previous) return hits[(i + 1) % hits.Count].id;
-            return hits[0].id;
+            return target;
+        }
+
+        private readonly List<(MeshRenderer renderer, int box)> overlayTargets = new();
+
+        internal void Aim(int current, int previous, int target)
+        {
+            foreach (var (renderer, box) in overlayTargets)
+            {
+                if (box != previous && box != target) continue;
+                var materials = renderer.sharedMaterials;
+                System.Array.Fill(materials, TargetMaterial(current, box, target));
+                renderer.sharedMaterials = materials;
+            }
         }
 
         private void Restore()
         {
-            foreach (var pair in originals) if (pair.Key) pair.Key.sharedMaterials = pair.Value;
-            originals.Clear();
+            foreach (var renderer in hidden) if (renderer) renderer.forceRenderingOff = false;
+            hidden.Clear();
+            foreach (var overlay in overlays)
+            {
+                overlay.SetActive(false);
+                Object.Destroy(overlay);
+            }
+            overlays.Clear();
+            overlayTargets.Clear();
         }
 
         internal void Dispose()
         {
             Restore();
             if (body) body.sharedMaterial = skin;
-            RenderSettings.ambientMode = mode;
+            RenderSettings.fog = fog;
+            RenderSettings.ambientMode = ambientMode;
             RenderSettings.ambientLight = ambient;
             RenderSettings.ambientProbe = probe;
-            RenderSettings.fog = fog;
+            Object.Destroy(nightLight.gameObject);
             Object.Destroy(peripheral);
-            Object.Destroy(fill);
-            foreach (var m in new[] { mist, reachable, selected, self }) Object.Destroy(m);
+            foreach (var m in new[] { reachable, exit, otherRoom, selected, self }) Object.Destroy(m);
         }
     }
 }

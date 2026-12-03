@@ -149,7 +149,9 @@ namespace HakoOnna.EditorTools
             sync.SyncRotAngleX = false;
             sync.SyncRotAngleZ = false;
             sync.SyncScaleX = false;
-            sync.SyncScaleY = false;
+            sync.SyncScaleY = true;
+            sync.ScaleInterpolationType = NetworkTransform.InterpolationTypes.Lerp;
+            sync.ScaleLerpSmoothing = false;
             sync.SyncScaleZ = false;
             var logic = player.AddComponent<NetworkPlayer>();
 
@@ -160,7 +162,8 @@ namespace HakoOnna.EditorTools
             var cameraObject = new GameObject("PlayerCamera", typeof(Camera), typeof(AudioListener));
             cameraObject.transform.SetParent(player.transform, false);
             var camera = cameraObject.GetComponent<Camera>();
-            camera.nearClipPlane = 0.05f;
+            camera.allowHDR = false;
+            camera.nearClipPlane = 0.04f;
             camera.fieldOfView = 75f;
             camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
             var arms = new GameObject("Arms");

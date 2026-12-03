@@ -27,8 +27,11 @@ namespace HakoOnna.Multiplayer
 
         internal static void DressChest(Transform visual, Transform drawer)
         {
+            // The padlock's parts stay (art README, V1.4): they are hidden while unlocked and shown when it is locked.
+            var lockRoot = visual.Find("Lock");
             foreach (var renderer in visual.GetComponentsInChildren<MeshRenderer>())
-                renderer.enabled = false;
+                if (!lockRoot || !renderer.transform.IsChildOf(lockRoot))
+                    renderer.enabled = false;
             var finish = Resources.Load<Material>(Path + "ChestFinish");
             var chest = DisplayMesh(visual, "Chest", finish);
             var tray = DisplayMesh(drawer, "LowerDrawer", finish);

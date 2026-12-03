@@ -11,6 +11,8 @@ namespace HakoOnna.Multiplayer
     public sealed partial class NetworkPlayer
     {
         private NetworkList<int> slots;
+        // How many lie in each place (V1.4 3.8: keys and batteries stack); 0 for an empty one.
+        private NetworkList<int> counts;
         private readonly NetworkVariable<int> selected = new(0, NetworkVariableReadPermission.Owner);
         private readonly NetworkVariable<bool> lampOn = new();
         private readonly NetworkVariable<Vector2> lampAngles = new();
@@ -22,7 +24,35 @@ namespace HakoOnna.Multiplayer
         private Light beam;
         private float beamDrop = .19f;
 
-        private void Awake() => slots = new NetworkList<int>(null, NetworkVariableReadPermission.Owner);
+        private void Awake()
+        {
+            slots = new NetworkList<int>(null, NetworkVariableReadPermission.Owner);
+            counts = new NetworkList<int>(null, NetworkVariableReadPermission.Owner);
+        }
+
+        // Server: the bag as the rules have it, to its owner. A bag picked up adds two places (rework 7.3).
+        private void SyncBag()
+        {
+            while (slots.Count < explorer.Capacity) slots.Add(-1);
+            while (counts.Count < slots.Count) counts.Add(0);
+            for (int i = 0; i < slots.Count; i++)
+            {
+                int kind = (int?)explorer.Inventory[i] ?? -1, count = explorer.Count(i);
+                if (slots[i] != kind) slots[i] = kind;
+                if (counts[i] != count) counts[i] = count;
+            }
+            if (selected.Value >= slots.Count) selected.Value = 0;
+            heldItem.Value = slots[selected.Value];
+            if (!LampFree) lampOn.Value = false;
+        }
+
+        // The flashlight is in the left hand whatever the right one holds (the user, 2026-12-03: F switches it, and a
+        // one-handed thing goes in the right hand beside it); it only has to be in the bag. A two-handed thing in hand
+        // (the shotgun: ExplorerHands' HoldStyle.Gun, the left hand on the forend) puts it out.
+        internal static bool TwoHanded(int kind) => kind == (int)ItemKind.Shotgun;
+
+        // Server.
+        private bool LampFree => explorer != null && explorer.Has(ItemKind.Flashlight) && !TwoHanded(heldItem.Value);
 
         private Transform Primitive(PrimitiveType type, string name, Transform parent, Vector3 scale)
         {
@@ -37,6 +67,8 @@ namespace HakoOnna.Multiplayer
             return part.transform;
         }
 
+        internal const string HeldLampResource = "Items/Flashlight_Held";
+
         private void InitializeEquipment()
         {
             rightArm = arms.transform.Find("RightArm");
@@ -46,19 +78,27 @@ namespace HakoOnna.Multiplayer
             palm.localPosition = Vector3.up * .93f;
             lampModel = new GameObject("Flashlight").transform;
             lampModel.SetParent(transform, false);
-            var barrel = Primitive(PrimitiveType.Cylinder, "Barrel", lampModel, new Vector3(.047f, .075f, .047f));
-            barrel.localRotation = Quaternion.Euler(90, 0, 0);
-            var finish = new MaterialPropertyBlock();
-            finish.SetColor("_BaseColor", new Color(.12f, .14f, .16f));
-            barrel.GetComponent<Renderer>().SetPropertyBlock(finish);
-            var lens = Primitive(PrimitiveType.Cylinder, "Lens", lampModel, new Vector3(.065f, .018f, .065f));
-            lens.localRotation = barrel.localRotation;
-            lens.localPosition = Vector3.forward * .08f;
-            finish.SetColor("_BaseColor", new Color(.72f, .79f, .83f));
-            lens.GetComponent<Renderer>().SetPropertyBlock(finish);
+            // The art's flashlight (the user, 2026-12-01: no plain shapes without textures): the origin in the middle of
+            // the straight barrel, +Z along the beam, the switch on +Y; the barrel is 4.1 cm across there (LampRadius)
+            // and the head's rim is 15 cm ahead. Two plain cylinders stand in when the prefab is missing.
+            var held = Resources.Load<GameObject>(HeldLampResource);
+            if (held) Instantiate(held, lampModel, false).name = "Model";
+            else
+            {
+                var barrel = Primitive(PrimitiveType.Cylinder, "Barrel", lampModel, new Vector3(LampRadius * 2f, .075f, LampRadius * 2f));
+                barrel.localRotation = Quaternion.Euler(90, 0, 0);
+                var finish = new MaterialPropertyBlock();
+                finish.SetColor("_BaseColor", new Color(.12f, .14f, .16f));
+                barrel.GetComponent<Renderer>().SetPropertyBlock(finish);
+                var lens = Primitive(PrimitiveType.Cylinder, "Lens", lampModel, new Vector3(.065f, .018f, .065f));
+                lens.localRotation = barrel.localRotation;
+                lens.localPosition = Vector3.forward * .13f;
+                finish.SetColor("_BaseColor", new Color(.72f, .79f, .83f));
+                lens.GetComponent<Renderer>().SetPropertyBlock(finish);
+            }
             var emitter = new GameObject("Beam").transform;
             emitter.SetParent(lampModel, false);
-            emitter.localPosition = Vector3.forward * .11f;
+            emitter.localPosition = Vector3.forward * .155f;
             beam = emitter.gameObject.AddComponent<Light>();
             beam.type = LightType.Spot;
             beam.range = 30;
@@ -68,49 +108,60 @@ namespace HakoOnna.Multiplayer
             beam.color = new Color(1f, .95f, .84f);
             beam.shadows = LightShadows.Soft;
             beam.enabled = false;
+            // A teammate's beam casts the local player's body shadow; one's own never does (OwnBodyLayer).
+            if (!IsOwner) CastOwnBody(beam);
             // From the menu the match begins after the gate intro, where everyone switched their flashlight on.
             if (IsServer && session.LampsOnAtStart && heldItem.Value == (int)ItemKind.Flashlight) lampOn.Value = true;
         }
 
         private void ReadEquipmentKeys(Keyboard keyboard)
         {
-            for (var i = 0; i < MatchRules.InventorySize; i++)
+            // 1–6, and 7 8 9 0 for the places a bag adds (Digit0 follows Digit9).
+            for (var i = 0; i < slots.Count && i < 10; i++)
                 if (keyboard[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame)
                     SelectSlotRpc(i, false);
             var scroll = Mouse.current?.scroll.ReadValue().y ?? 0;
-            if (scroll != 0)
+            if (!Mapping && scroll != 0)
                 SelectSlotRpc(scroll > 0 ? -1 : 1, true);
-            if (keyboard.tKey.wasPressedThisFrame)
+            // The flashlight is on F (the user, 2026-12-03; it was the right mouse button, and T before that). Not while
+            // a container is open: there F takes the thing pointed at (NetworkPlayer.Search.cs).
+            if (requested < 0 && keyboard.fKey.wasPressedThisFrame)
                 ToggleLampRpc();
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void SelectSlotRpc(int value, bool relative)
         {
-            int size = MatchRules.InventorySize;
+            int size = slots.Count;
+            if (size == 0) return;
             int slot = relative ? (selected.Value + Mathf.Clamp(value, -1, 1) + size) % size : value;
             if (slot < 0 || slot >= size || slot == selected.Value) return;
             selected.Value = slot;
             heldItem.Value = slots[slot];
-            lampOn.Value = false;
+            if (!LampFree) lampOn.Value = false;
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void ToggleLampRpc()
         {
-            if (heldItem.Value == (int)ItemKind.Flashlight)
-                lampOn.Value = !lampOn.Value;
+            if (!LampFree) return;
+            lampOn.Value = !lampOn.Value && LampHasCharge;
+            // The switch clicks for everyone near, also on a flat battery (NetworkPlayer.ItemSounds.cs).
+            ItemSoundRpc(ItemCue.LampClick);
         }
 
+        // The flashlight shows in the left hand while it is on, and on one's own screen also while it is the thing in
+        // hand (switched off, the right hand empty). Off and something else in hand, it is put away.
         private void UpdateEquipmentPose()
         {
-            bool equipped = IsOwner ? heldItem.Value == (int)ItemKind.Flashlight : lampOn.Value;
+            bool equipped = lampOn.Value || IsOwner && heldItem.Value == (int)ItemKind.Flashlight;
             lampModel.gameObject.SetActive(equipped);
             if (!equipped) return;
             var rotation = IsOwner ? playerCamera.transform.rotation :
                 Quaternion.Euler(lampAngles.Value.x, lampAngles.Value.y, 0);
-            var eye = IsOwner ? playerCamera.transform.position : transform.position + Vector3.up * config.EyeHeight;
-            lampModel.SetPositionAndRotation(eye + rotation * new Vector3(-.17f, -.19f, .36f), rotation);
+            var eye = IsOwner ? playerCamera.transform.position :
+                ActingEye(transform.position + Vector3.up * CurrentEyeHeight);
+            PlaceLamp(eye, rotation);
             PlaceBeam(eye, rotation);
             beam.enabled = lampOn.Value;
         }
@@ -124,16 +175,16 @@ namespace HakoOnna.Multiplayer
             const int mask = Physics.DefaultRaycastLayers;
             Vector3 forward = rotation * Vector3.forward, up = rotation * Vector3.up;
             float drop = Mathf.Lerp(lowDrop, nearDrop, Mathf.Clamp01(-forward.y));
-            float seen = Physics.SphereCast(eye, .08f, forward, out var hit, 30f, mask, QueryTriggerInteraction.Ignore)
+            float seen = SightSphere(eye, .08f, forward, out var hit, 30f, mask, QueryTriggerInteraction.Ignore)
                 ? hit.distance : 30f;
             var low = eye - up * drop + forward * ahead;
             var toAim = (eye + forward * aim - low).normalized;
-            if (Physics.SphereCast(low - toAim * .2f, .2f, toAim, out var block, 2.7f, mask, QueryTriggerInteraction.Ignore))
+            if (SightSphere(low - toAim * .2f, .2f, toAim, out var block, 2.7f, mask, QueryTriggerInteraction.Ignore))
                 seen = Mathf.Min(seen, block.distance - .2f + ahead);
             drop = Mathf.Lerp(nearDrop, drop, Mathf.InverseLerp(.8f, 2f, seen));
             beamDrop = Mathf.Lerp(beamDrop, drop, 1f - Mathf.Exp(-10f * Time.deltaTime));
             var origin = eye - up * beamDrop + forward * ahead;
-            if (Physics.Linecast(eye, origin, mask, QueryTriggerInteraction.Ignore))
+            if (SightRay(eye, (origin - eye).normalized, out _, Vector3.Distance(eye, origin), mask, QueryTriggerInteraction.Ignore))
                 origin = eye - up * nearDrop + forward * ahead;
             beam.transform.SetPositionAndRotation(origin, Quaternion.LookRotation(eye + forward * aim - origin, up));
         }
@@ -154,7 +205,7 @@ namespace HakoOnna.Multiplayer
         private void UpdateInspectionPose()
         {
             var camera = playerCamera.transform;
-            var eye = transform.position + Vector3.up * config.EyeHeight;
+            var eye = transform.position + Vector3.up * CurrentEyeHeight;
             var rotation = Quaternion.Euler(pitch, yaw, 0);
             approach = Mathf.MoveTowards(approach, requested >= 0 ? 1 : 0, Time.deltaTime * 3.5f);
             float weight = Mathf.SmoothStep(0, 1, approach);
@@ -168,7 +219,9 @@ namespace HakoOnna.Multiplayer
             if (Observing) openTime += Time.deltaTime;
             var grip = gripPart.TransformPoint(gripLocal);
             var focus = Vector3.Lerp(grip, itemAnchor.position + Vector3.up * .08f, Mathf.Clamp01(openTime * 2));
-            camera.position = Vector3.Lerp(eye, InspectionPosition(eye, focus, itemAnchor, gripPart,
+            // Over the yamabushi the view stays at standing height (NetworkPlayer.Corpse.cs): leaning in, the
+            // flashlight burns the floor white.
+            camera.position = IsCorpse(requested) ? eye : Vector3.Lerp(eye, InspectionPosition(eye, focus, itemAnchor, gripPart,
                 Mathf.Clamp01(openTime * 2), gameObject.scene.GetPhysicsScene()), weight);
             var look = Quaternion.LookRotation(focus - camera.position);
             if (Observing && Mouse.current != null)
@@ -191,6 +244,9 @@ namespace HakoOnna.Multiplayer
             var shoulder = camera.TransformPoint(new Vector3(.19f, -.26f, .08f));
             var reach = Vector3.ClampMagnitude(grip - shoulder, .83f);
             float handWeight = weight * (1 - Mathf.SmoothStep(0, .85f, Mathf.Clamp01((openTime - .35f) * 3)));
+            // The explorer model's right hand follows the same reach (NetworkPlayer.Explorer.cs).
+            reachWeight = handWeight;
+            reachGrip = grip;
             rightArm.position = Vector3.Lerp(rest, shoulder + reach - reach.normalized * .15f, handWeight);
             rightArm.rotation = Quaternion.Slerp(rightArm.parent.rotation * restArmRotation,
                 Quaternion.FromToRotation(Vector3.up, reach.normalized), handWeight);
@@ -219,17 +275,38 @@ namespace HakoOnna.Multiplayer
             return eye + direction * lean;
         }
 
+        private int hotbarSeen, hotbarHand = -1;
+        private float hotbarLit;
+
+        // The bag along the bottom: a small picture of each thing with its name under it, the one in hand on a stain
+        // of blood. The others stand back a few seconds after the bag last changed.
         private void DrawHotbar()
         {
-            float width = Mathf.Min(78, (Screen.width - 12f) / MatchRules.InventorySize);
-            float left = (Screen.width - width * MatchRules.InventorySize) / 2;
+            int places = Mathf.Max(1, slots.Count);
+            float width = Mathf.Min(HudSkin.Px(104), (Screen.width - 12f) / places);
+            float left = (Screen.width - width * places) / 2, top = Screen.height - HudSkin.Px(116);
+            int seen = selected.Value;
+            for (int i = 0; i < slots.Count; i++) seen = seen * 31 + slots[i] * 16 + (i < counts.Count ? counts[i] : 0);
+            if (seen != hotbarSeen)
+            {
+                hotbarSeen = seen;
+                hotbarLit = Time.unscaledTime + 4f;
+            }
+            if (selected.Value != hotbarHand)
+            {
+                if (hotbarHand >= 0) UiSound.Play(UiSound.Cue.Slot);
+                hotbarHand = selected.Value;
+            }
+            float rest = Mathf.Lerp(.55f, 1f, Mathf.Clamp01(hotbarLit - Time.unscaledTime));
             for (int i = 0; i < slots.Count; i++)
             {
-                var name = slots[i] < 0 ? "—" : UiText.Item((ItemKind)slots[i]);
-                var color = GUI.backgroundColor;
-                if (i == selected.Value) GUI.backgroundColor = Color.yellow;
-                GUI.Box(new Rect(left + i * width, Screen.height - 48, width - 2, 43), (i + 1) + "\n" + name);
-                GUI.backgroundColor = color;
+                var place = new Rect(left + i * width, top, width, HudSkin.Px(98));
+                HudSkin.Slot(place, i + 1,
+                    slots[i] < 0 ? null : i < counts.Count && counts[i] > 1
+                        ? UiText.Item((ItemKind)slots[i]) + " \u00d7" + counts[i] : UiText.Item((ItemKind)slots[i]),
+                    slots[i] < 0 ? null : HudSkin.Icon((ItemKind)slots[i]), i == selected.Value, rest);
+                // The flashlight's charge, and a thing's wait (NetworkPlayer.ItemWaits.cs).
+                if (slots[i] >= 0) DrawSlotState(place, (ItemKind)slots[i], i == selected.Value, rest);
             }
         }
     }

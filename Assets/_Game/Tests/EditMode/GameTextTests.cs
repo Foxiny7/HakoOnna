@@ -173,6 +173,8 @@ namespace HakoOnna.Tests
                 Assert.AreEqual("未知の札", UiText.Landmark("未知の札"), "a landmark the table lacks keeps its scene name");
                 GameText.Use(GameLanguage.English);
                 Assert.AreEqual(1, heard, "the same language again is no change");
+                Assert.AreEqual(ExplorerVisual.Names.Length, SpectatorView.DisplayNames.Length);
+                CollectionAssert.AreEqual(ExplorerVisual.Names, SpectatorView.DisplayNames);
             }
             finally
             {

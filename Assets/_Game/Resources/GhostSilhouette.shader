@@ -1,6 +1,7 @@
 Shader "Hako/GhostSilhouette"
 {
     Properties { _Tint ("Tint", Color) = (0,1,1,.4)
+                 _DepthTest ("Depth test", Float) = 4
                  _Solid ("Core opacity", Range(0,1)) = 0 }
     SubShader
     {
@@ -9,7 +10,7 @@ Shader "Hako/GhostSilhouette"
         {
             Blend SrcAlpha OneMinusSrcAlpha
             ZWrite Off
-            ZTest Always
+            ZTest [_DepthTest]
             Cull Back
             HLSLPROGRAM
             #pragma vertex vert

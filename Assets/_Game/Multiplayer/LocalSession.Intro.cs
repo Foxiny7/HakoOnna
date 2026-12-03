@@ -72,7 +72,7 @@ namespace HakoOnna.Multiplayer
             introClock = new IntroClock(ServerNow + IntroLead);
             LampsOnAtStart = true;
             bool ghost = lobby.Members.Any(m => m.IsGhost);
-            introBox = hiderStart = ghost ? HiderStarts.Pick(HouseRooms, Rules.CanHideIn, n => UnityEngine.Random.Range(0, n)) : -1;
+            introBox = hiderStart = ghost ? HiderStarts.Pick(Routes, Rules.CanHideIn, n => UnityEngine.Random.Range(0, n)) : -1;
             SendIntro();
             introRun = RunIntro();
             StartCoroutine(introRun);
@@ -91,15 +91,10 @@ namespace HakoOnna.Multiplayer
         // runs, so her intro could fly to it; otherwise now.
         internal int HiderStart()
         {
-            int start = hiderStart >= 0 ? hiderStart : HiderStarts.Pick(HouseRooms, Rules.CanHideIn, n => UnityEngine.Random.Range(0, n));
+            int start = hiderStart >= 0 ? hiderStart : HiderStarts.Pick(Routes, Rules.CanHideIn, n => UnityEngine.Random.Range(0, n));
             hiderStart = -1;
             return start;
         }
-
-        // The house's rooms and which container is in which (its containers are Containers, in the same order).
-        private HakoOnna.Art.HouseGraph houseRooms;
-        private HakoOnna.Art.HouseGraph HouseRooms => houseRooms ? houseRooms
-            : houseRooms = UnityEngine.GameObject.Find("House_Blockout").GetComponentInChildren<HakoOnna.Art.HouseGraph>();
 
         // Server: who watches the intro, everyone still in the room (once it has started they all have seats).
         private HashSet<ulong> Present() => new HashSet<ulong>(lobby.Members.Select(m => m.Id));

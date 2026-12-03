@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using HakoOnna.Art;
 using HakoOnna.Localization;
 using HakoOnna.Rules;
@@ -23,6 +24,8 @@ namespace HakoOnna.Multiplayer
         private bool debugAmbientFill;
 
         private readonly Dictionary<ulong, int> spawnSlots = new Dictionary<ulong, int>();
+        // Server only: the clients of taken explorers, and the living explorer each is watching (null until it says).
+        private readonly Dictionary<ulong, NetworkPlayer> spectators = new Dictionary<ulong, NetworkPlayer>();
         private NetworkManager manager;
         private Transform[] spawnPoints;
         private Camera previewCamera;
@@ -38,7 +41,9 @@ namespace HakoOnna.Multiplayer
         internal ContainerVisual[] Containers { get; private set; }
         internal GameObject GroundPrefab { get; private set; }
         internal HouseFoley Foley { get; private set; }
-        internal HiderRoutes Routes { get; private set; }
+        internal HouseSafe Safe { get; private set; }
+        internal HouseMapProxy Map { get; private set; }
+        internal HouseGraph Routes { get; private set; }
         internal DoorVisual[] Doors { get; private set; }
         internal MatchRules Rules { get; private set; }
 
@@ -64,9 +69,15 @@ namespace HakoOnna.Multiplayer
             yield return SceneManager.LoadSceneAsync(HouseScene, LoadSceneMode.Additive);
             var house = SceneManager.GetSceneByPath(HouseScene);
             SceneManager.SetActiveScene(house);
-            Containers = GameObject.Find("House_Blockout/Containers").GetComponentsInChildren<ContainerVisual>();
-            Routes = new HiderRoutes(Containers);
+            var houseRoot = GameObject.Find("House_Blockout");
+            Safe = houseRoot.transform.Find("Gameplay/Safe_Kinko").gameObject.AddComponent<HouseSafe>();
+            Safe.Bind(GroundPrefab.transform.Find("Parcel"));
+            BindLoot(houseRoot.transform);
+            Routes = houseRoot.GetComponentInChildren<HouseGraph>();
+            Map = houseRoot.GetComponentInChildren<HouseMapProxy>(true);
+            Containers = Routes.containers;
             Doors = GameObject.Find("House_Blockout").GetComponentsInChildren<DoorVisual>();
+            foreach (var door in Doors) DoorFoley.Bind(door);
             Foley = new HouseFoley(GameObject.Find("House_Blockout").transform);
             foreach (var container in Containers)
             {
@@ -98,6 +109,14 @@ namespace HakoOnna.Multiplayer
             else if (!string.IsNullOrEmpty(mode))
                 StartSession(mode);
             if (GameMenu.Current) GameMenu.Current.HouseReady();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            EndingShots.TryBegin(this);
+            RemainsShots.TryBegin(this);
+            HuntShots.TryBegin(this);
+            HandsShots.TryBegin(this);
+            ItemShots.TryBegin(this);
+            MinimapShots.TryBegin(this);   // -hakoMapShot (rework 7.10)
+#endif
         }
 
         internal static void ConfigureDrawer(ContainerVisual visual)
@@ -133,21 +152,26 @@ namespace HakoOnna.Multiplayer
                 return;
 
             CanReplayGrab = false;
-            TestBox = mode == "occupied" ? Array.FindIndex(Containers, c => c.transform.parent.name == "Zashiki_Tansu_02") : -1;
+            spectators.Clear();
+            string occupiedBox = Argument("-hakoTestBox");
+            if (occupiedBox.Length == 0) occupiedBox = "Zashiki_Tansu_02";
+            TestBox = mode == "occupied" ? Array.FindIndex(Containers, c => c.transform.parent.name == occupiedBox) : -1;
             if (TestBox >= 0) { mode = "host"; playHider = false; }
             spawnSlots.Clear();
             hiderClient = null;
             bool asHider = playHider || mode == "hider";
             if (mode == "hider") mode = "host";
+            Safe.ResetMatch(mode == "host" || mode == "server");
+            ResetLoot();
+            ResetEnding();
             manager.NetworkConfig.ConnectionData = new byte[] { (byte)(asHider ? 1 : 0) };
             status = Line(mode == "client" ? "session.starting.client" : mode == "server" ? "session.starting.server" : "session.starting.host");
-            foreach (var door in Doors) door.SetOpenImmediate(door.StartsOpen);
+            foreach (var door in Doors) door.SetOpenImmediate(false);
             if (mode == "host" || mode == "server")
             {
-                var config = manager.NetworkConfig.PlayerPrefab.GetComponent<NetworkPlayer>().Config;
-                Rules = new MatchRules(config.ToRulesSettings(), ItemKind.Gasoline);
-                for (var i = 0; i < Containers.Length; i++)
-                    Rules.AddContainer(i);
+                // The quick launches keep every container empty and open (the smoke checks count on it) unless
+                // -hakoLoot asks for a match's locks, things and keys.
+                SetUpMatch(3, TestBox < 0 && Argument("-hakoLoot") != "");
                 if (TestBox >= 0) Rules.PlaceHakoOnna(-1, TestBox);
             }
             bool started;
@@ -158,16 +182,56 @@ namespace HakoOnna.Multiplayer
                 case "client": started = manager.StartClient(); break;
                 default: throw new ArgumentException("Use host, server or client.", nameof(mode));
             }
+            if (started)
+            {
+                ListenToLoot();
+                if (manager.IsServer) SpawnKeys();
+            }
             if (!started)
                 status = Line(mode == "client" ? "session.failed.client" : mode == "server" ? "session.failed.server" : "session.failed.host");
             else if (mode == "server")
                 status = Line("session.serverRunning");
         }
 
-        internal IEnumerator PlayOccupied(int id, Transform victim)
+        // Server only. Which of the five explorer models a player shows (ExplorerVisual.Names): the seat they took in
+        // the room, which is also their spawn point; in the quick launches, the join order. Never repeats.
+        internal int CharacterFor(ulong clientId) => spawnSlots.TryGetValue(clientId, out int slot) ? slot : 0;
+
+        // Server: a taken explorer's pawn is being removed; its client watches the living from now on (SpectatorView).
+        internal void AddSpectator(ulong client) => spectators[client] = null;
+
+        // Server: whom a spectator watches. Only clients made spectators here, and only a living explorer.
+        internal void Watch(ulong client, NetworkPlayer target)
+        {
+            if (spectators.ContainsKey(client) && target && target.IsSpawned && target.OwnerClientId != client)
+                spectators[client] = target;
+        }
+
+        // Server: the spectators watching this explorer, who get what it hears (NetworkPlayer.HearRoll).
+        internal List<ulong> SpectatorsOf(NetworkPlayer target)
+        {
+            var watching = new List<ulong>();
+            foreach (var pair in spectators)
+                if (pair.Value && pair.Value == target) watching.Add(pair.Key);
+            return watching;
+        }
+
+        // Server: the spectators whose explorer stands within `range` of a point, who see what happens there the
+        // way that explorer does (the grab, NetworkPlayer.ShowOccupiedOpening).
+        internal List<ulong> SpectatorsNear(Vector3 point, float range)
+        {
+            var watching = new List<ulong>();
+            foreach (var pair in spectators)
+                if (pair.Value && pair.Value.IsSpawned && Vector3.Distance(pair.Value.transform.position, point) < range)
+                    watching.Add(pair.Key);
+            return watching;
+        }
+
+        internal IEnumerator PlayOccupied(int id, NetworkPlayer victim)
         {
             CanReplayGrab = false;
-            yield return OccupiedOpening.Play(Containers[id], victim);
+            bool hiderInside = FindObjectsByType<NetworkHider>(FindObjectsSortMode.None).Any(h => h.IsOwner && h.Current == id);
+            yield return OccupiedOpening.Play(Containers[id], victim, hiderInside);
             CanReplayGrab = id == TestBox;
         }
 
@@ -229,6 +293,7 @@ namespace HakoOnna.Multiplayer
                 RoomConnected(clientId);
             else if (manager.IsServer && hiderClient == clientId && !manager.ConnectedClients[clientId].PlayerObject)
                 SpawnHider(clientId);
+            if (manager.IsServer) SendLoot(clientId);
             status = Line(manager.IsHost ? "session.hostConnected" : manager.IsServer ? "session.serverRunning" : "session.connected");
         }
 
@@ -243,6 +308,7 @@ namespace HakoOnna.Multiplayer
         private void OnDisconnected(ulong clientId)
         {
             spawnSlots.Remove(clientId);
+            spectators.Remove(clientId);
             if (roomMode) RoomDisconnected(clientId);
             if (clientId == manager.LocalClientId)
             {
@@ -262,6 +328,7 @@ namespace HakoOnna.Multiplayer
         private void OnServerStopped(bool wasHost)
         {
             spawnSlots.Clear();
+            spectators.Clear();
             status = Line("session.serverStopped");
             if (roomMode) RoomStopped();
         }
@@ -282,6 +349,8 @@ namespace HakoOnna.Multiplayer
         {
             if (Application.isBatchMode || roomMode || !(quickLaunch || debugPanel) || GameMenu.Open)
                 return;
+            var pawn = manager != null ? manager.LocalClient?.PlayerObject : null;
+            if (pawn && pawn.TryGetComponent<NetworkPlayer>(out var localPlayer) && localPlayer.Mapping) return;
 
             UiText.Begin();
             // The box is as tall as what it holds: English lines wrap more often.
@@ -292,10 +361,19 @@ namespace HakoOnna.Multiplayer
             {
                 GUILayout.Label(GameText.Get("session.explorersVisible", FindObjectsByType<NetworkPlayer>(FindObjectsSortMode.None).Length));
                 if (manager.LocalClient?.PlayerObject && manager.LocalClient.PlayerObject.GetComponent<NetworkHider>())
-                    GUILayout.Label("Hako Onna  |  Click a highlighted container, then E");
+                    GUILayout.Label(GameText.Get("session.hiderHelp"));
+                else if (SpectatorView.Current)
+                {
+                    GUILayout.Label(GameText.Get("session.spectatorHelp"));
+                    if (Cursor.lockState == CursorLockMode.None && GUILayout.Button(GameText.Get("session.captureMouse")))
+                    {
+                        Cursor.lockState = CursorLockMode.Locked;
+                        Cursor.visible = false;
+                    }
+                }
                 else
                 {
-                    GUILayout.Label("WASD move | Shift run | Space jump | Esc release cursor");
+                    GUILayout.Label(GameText.Get("session.explorerHelp", Config.explorerMapKey));
                     GUILayout.Label(GameText.Get("session.itemHelp"));
                     if (Cursor.lockState == CursorLockMode.None && GUILayout.Button(GameText.Get("session.captureMouse")))
                     {
@@ -307,7 +385,7 @@ namespace HakoOnna.Multiplayer
                 {
                     GUILayout.Label(GameText.Get("session.occupiedTest"));
                     if (CanReplayGrab && GUILayout.Button(GameText.Get("session.replayOccupied")))
-                        StartCoroutine(PlayOccupied(TestBox, manager.LocalClient.PlayerObject.transform));
+                        StartCoroutine(PlayOccupied(TestBox, manager.LocalClient.PlayerObject.GetComponent<NetworkPlayer>()));
                 }
                 if (GUILayout.Button(GameText.Get("session.disconnect")))
                     Disconnect();
@@ -342,6 +420,7 @@ namespace HakoOnna.Multiplayer
 
         private void OnDestroy()
         {
+            ReleaseNav();   // the explorers' routes (LocalSession.Map.cs)
             if (manager == null)
                 return;
             manager.ConnectionApprovalCallback = null;

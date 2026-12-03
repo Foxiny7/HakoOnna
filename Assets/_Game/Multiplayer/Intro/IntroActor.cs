@@ -10,16 +10,12 @@ namespace HakoOnna.Multiplayer
     [DefaultExecutionOrder(50)]   // LateUpdate after ExplorerVisual's (-100), which poses the body first
     internal sealed class IntroActor : MonoBehaviour
     {
-        // Held as the match holds a teammate's flashlight: off the left elbow at the ribs, the forearm toward the aim,
-        // the hand closed round the barrel from below, thumb on top.
+        // Held as the match holds a teammate's flashlight (NetworkPlayer.Explorer): off the left elbow at the ribs, the
+        // forearm toward the aim, the hand round the barrel with the match's grip (NetworkPlayer.LampGrip / LampWrist),
+        // the fingers wrapped onto it (ExplorerVisual.WrapHand). The menu's flashlight has the match's barrel
+        // (FilmCameraSetup.BuildFlashlight), so NetworkPlayer.LampRadius fits it too.
         private static readonly Vector3 LampElbow = new Vector3(-.08f, -.46f, .08f);
         private const float LampForearm = .22f;
-        // The hand in the lamp's own frame (+Z along the beam): fingers up over the barrel's right side, and where the
-        // barrel lies in the hand (this far along the fingers from the Hand bone and this far under it).
-        private static readonly Quaternion LampGrip = Quaternion.LookRotation(new Vector3(.6f, -.3f, .74f), new Vector3(-.5f, -.85f, .06f));
-        private const float GripAt = -.02f, GripAlong = .092f, GripUnder = .034f;
-        private const float GripCurl = 1.15f, GripThumb = 1f;
-        private static Vector3 LampWrist => Vector3.forward * GripAt - LampGrip * new Vector3(0f, -GripUnder, GripAlong);
         // The match's beam (NetworkPlayer.InitializeEquipment).
         private const float BeamIntensity = 60f, BeamRange = 30f, BeamAngle = 70f, BeamInner = 35f;
         private static readonly Color BeamColour = new Color(1f, .95f, .84f);
@@ -218,8 +214,8 @@ namespace HakoOnna.Multiplayer
             var at = eye + level * LampElbow + turn * (Vector3.forward * LampForearm);
             lamp.SetPositionAndRotation(at, turn);
             if (beam) beam.enabled = LampOn;
-            Visual.PlaceHand(true, at + turn * LampWrist, turn * LampGrip, turn * new Vector3(-1f, -1f, -.5f));
-            Visual.GripHand(true, GripCurl, GripThumb);
+            Visual.PlaceHand(true, at + turn * NetworkPlayer.LampWrist, turn * NetworkPlayer.LampGrip, turn * new Vector3(-1f, -1f, -.5f));
+            Visual.WrapHand(true, at, turn * Vector3.forward, NetworkPlayer.LampRadius);
         }
     }
 }

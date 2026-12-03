@@ -37,11 +37,24 @@
 
 ## 自动检查
 
-从项目根目录运行以下命令，执行前结束正在运行的联机房间。脚本会启动测试进程、通过正常输入 RPC 驱动玩家，核对服务器移动、墙体碰撞和每个客户端的位置，并在结束后关闭测试进程。报告保存在 `Temp/network-*`。
+从项目根目录运行以下命令，执行前结束正在运行的联机房间。脚本会启动测试进程、通过正常输入 RPC 驱动玩家，核对服务器移动、墙体碰撞和每个客户端的位置，并在结束后关闭测试进程。报告保存在 `Logs/network-*`。
 
 ```powershell
 powershell -File Assets/_Game/Tests/RunLocalNetwork.ps1 -Mode host
 powershell -File Assets/_Game/Tests/RunLocalNetwork.ps1 -Mode server
 ```
 
-`GameConfig.asset` 中的阶段 1 占位值为步行 3 米/秒、奔跑 5 米/秒、鼠标灵敏度 0.1。角色高 1.65 米、半径 0.22 米、视点高 1.45 米，也可在该配置中调整。测试运行后检查 Console 错误数为 0。
+死后观战另有一个检查（`Docs/HakoOnna_Spectator_Design.md`）：两个探索者先后在玄関的下駄箱被带走，第一个死者要跟着看第二个人，听到第二个人听到的滚动声，看到第二个人被抓。
+
+```powershell
+powershell -File Assets/_Game/Tests/RunLocalNetwork.ps1 -Mode host -Spectate
+powershell -File Assets/_Game/Tests/RunLocalNetwork.ps1 -Mode server -Spectate
+```
+
+探索者地图和蹲下另有一个检查（`Docs/HakoOnna_DevPlan_V1.4.md` 步骤 2、步骤 6）。客户端打开地图，开着地图照常走、蹲、跳、跑，再用 `Esc` 和 `Tab` 关掉；两边都要看到蹲下、站起和蹲着走的轻脚步声，主机上不能显示地图。只能用 host 模式跑：脚步声只发给客户端和主机，专用服务器听不到。
+
+```powershell
+powershell -File Assets/_Game/Tests/RunLocalNetwork.ps1 -Mode host -Map
+```
+
+`GameConfig.asset` 中的阶段 1 占位值为步行 3 米/秒、奔跑 5 米/秒、鼠标灵敏度 0.1。角色高 1.65 米、半径 0.22 米、视点高 1.58 米（2026-11-28 与探索者模型的第一人称镜头统一，原 1.45 米；蹲下 0.95 米），也可在该配置中调整。测试运行后检查 Console 错误数为 0。

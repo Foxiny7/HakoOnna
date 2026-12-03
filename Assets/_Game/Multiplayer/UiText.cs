@@ -9,14 +9,13 @@ namespace HakoOnna.Multiplayer
     // builds a key for, the font, and the labels on the 3D maps.
     internal static class UiText
     {
-        private static GUIStyle tag, cross;
-
         // First thing in every OnGUI: the default skin then draws with Noto Sans SC, which has the Chinese and the
         // English both, rather than with whatever font Windows falls back to for Chinese.
         internal static void Begin()
         {
             var font = GameText.UiFont;
             if (font) GUI.skin.font = font;
+            HudSkin.Begin();
         }
 
         internal static string Item(ItemKind kind) => GameText.Get("item." + kind);
@@ -36,20 +35,14 @@ namespace HakoOnna.Multiplayer
             GameText.Get("explorer." + ExplorerVisual.Names[character % ExplorerVisual.Names.Length]);
 
         // A name on a 3D map, on one line and centred under the point: as wide as its text, since the English names
-        // are longer than the old Japanese ones.
+        // are longer than the old Japanese ones. In the paper white unless the caller set a colour (GUI.color).
         internal static void Tag(float x, float y, string text)
         {
-            tag ??= new GUIStyle(GUI.skin.label) { wordWrap = false };
-            var size = tag.CalcSize(new GUIContent(text));
-            GUI.Label(new Rect(x - size.x / 2, y, size.x, size.y), text, tag);
-        }
-
-        // The aiming cross, in the skin's old font: Noto's taller lines would put the "+" a few pixels below the
-        // middle of the screen, where the aim is.
-        internal static void Crosshair()
-        {
-            cross ??= new GUIStyle(GUI.skin.label) { font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf") };
-            GUI.Label(new Rect(Screen.width / 2 - 4, Screen.height / 2 - 10, 20, 24), "+", cross);
+            var tint = GUI.color;
+            GUI.color = Color.white;
+            var size = HudSkin.Size(text, 20f);
+            HudSkin.Text(new Rect(x - size.x / 2, y, size.x, size.y), text, 20f, tint == Color.white ? HudSkin.Paper : tint);
+            GUI.color = tint;
         }
     }
 }

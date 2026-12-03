@@ -23,6 +23,7 @@ namespace HakoOnna.Multiplayer
                 transform.rotation).GetComponent<GroundItem>();
             item.DroppedKind = kind;
             item.NetworkObject.Spawn();
+            DroppedRpc(floor.point, kind);
             SyncGroundSlot(selected.Value);
         }
 
@@ -33,10 +34,16 @@ namespace HakoOnna.Multiplayer
                 Mathf.Abs(direction.sqrMagnitude - 1) > .01f) return;
             LookTarget(direction, out _, out var ground);
             if (!ground || !ground.IsSpawned || ground.NetworkObjectId != id) return;
-            int slot = explorer.Receive(ground.Kind.Value, selected.Value);
-            if (slot < 0) return;
+            var kind = ground.Kind.Value;
+            int slot = explorer.Receive(kind, selected.Value);
+            if (slot == -1) return;
+            bool fromTable = ground.transform.position.y - transform.position.y > TableHeight;
             ground.NetworkObject.Despawn();
-            SyncGroundSlot(slot);
+            // A key joins its pile and a bag is worn: what is in hand (the flashlight, mostly) stays there.
+            if (slot >= 0 && !HakoOnna.Rules.MatchRules.Stacks(kind)) SyncGroundSlot(slot);
+            else SyncBag();
+            if (session.Rules.TeamHasMap && !session.TeamHasMap) session.Tell(LocalSession.HouseEvent.MapFound);
+            PickedUpRpc(fromTable);
         }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -51,6 +58,7 @@ namespace HakoOnna.Multiplayer
                     explorer.Receive(HakoOnna.Rules.ItemKind.Pliers, i);
                     slots[i] = (int)HakoOnna.Rules.ItemKind.Pliers;
                 }
+            SyncBag();
         }
 
         internal int TestHeld => heldItem.Value;
@@ -67,10 +75,10 @@ namespace HakoOnna.Multiplayer
 
         private void SyncGroundSlot(int slot)
         {
-            slots[slot] = (int?)explorer.Inventory[slot] ?? -1;
-            selected.Value = slot;
-            heldItem.Value = slots[slot];
-            lampOn.Value = false;
+            if (slot >= 0 && slot < explorer.Capacity) selected.Value = slot;
+            // The flashlight stays on in the left hand (2026-12-03); SyncBag puts it out if it was dropped, or the thing
+            // now in hand takes both hands.
+            SyncBag();
         }
     }
 }

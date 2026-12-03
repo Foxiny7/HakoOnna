@@ -59,7 +59,8 @@ namespace HakoOnna.Multiplayer
         {
             var pawn = LocalPawn();
             if (pawn && pawn.GetComponent<NetworkHider>()) return GameText.Get("hider.help");
-            return GameText.Get("session.explorerHelp", "Tab") + "\n" + GameText.Get("session.itemHelp");
+            if (SpectatorView.Current) return GameText.Get("session.spectatorHelp");
+            return GameText.Get("session.explorerHelp", session.Config.explorerMapKey) + "\n" + GameText.Get("session.itemHelp");
         }
     }
 }
