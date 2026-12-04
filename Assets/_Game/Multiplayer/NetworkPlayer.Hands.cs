@@ -26,6 +26,8 @@ namespace HakoOnna.Multiplayer
         // The dip needle, the blood mirror and her photo frame are held up this long after a use (rework 7.6, 7.8:
         // 3 seconds is a placeholder).
         private const float IntelRaiseSeconds = 3f;
+        // A diary, the calendar page or the well's letter is held up and read this long after R (then it is gone).
+        private const float ReadRaiseSeconds = 2.2f;
         // The shotgun comes up to the shoulder for a shot and stays there this long after it.
         private const float GunUpSeconds = 1.2f;
         // A talisman or the tonic spent: kept in the hand this long, so the push or the drink can still be seen when
@@ -110,7 +112,10 @@ namespace HakoOnna.Multiplayer
                     WeaponReloaded(arg);
                     break;
                 case HandsAct.Raise:
-                    raisedUntil = Time.time + IntelRaiseSeconds;
+                    raisedUntil = Time.time + (Readable(handsKind) ? ReadRaiseSeconds : IntelRaiseSeconds);
+                    // A diary, the calendar page, the well's letter: read, it leaves the bag at once; it stays up in the
+                    // hand while it is read (the user, 2026-12-03: “日记的话，也要做一个手持视角”).
+                    if (Readable(handsKind)) keepUntil = raisedUntil;
                     ItemUsed(handsKind);   // NetworkPlayer.ItemSounds.cs
                     break;
                 case HandsAct.Empty:

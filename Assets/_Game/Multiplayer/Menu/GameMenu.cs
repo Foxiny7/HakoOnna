@@ -59,7 +59,7 @@ namespace HakoOnna.Multiplayer
             holder.SetActive(true);
         }
 
-        private enum PageId { Loading, Main, Host, Join, Connecting, Lobby, Settings, Brightness, Credits, Pause, Dialog, MapSettings, Sound }
+        private enum PageId { Loading, Main, Host, Join, Connecting, Lobby, Settings, Brightness, Credits, Pause, Dialog, MapSettings, Sound, Create, Rooms }
 
         private sealed class Item
         {
@@ -154,6 +154,8 @@ namespace HakoOnna.Multiplayer
             BuildHost();
             BuildJoin();
             BuildConnecting();
+            BuildCreate();        // GameMenu.Rooms.cs
+            BuildRooms();
             BuildCredits();
             BuildLobby();
             BuildSettings();
@@ -741,6 +743,8 @@ namespace HakoOnna.Multiplayer
             if (shots.Length > 0) StartCoroutine(Shots(shots));
             var introShots = LocalSession.Argument("-hakoIntroShot");
             if (introShots.Length > 0) StartCoroutine(IntroShots(introShots));
+            var roomShots = LocalSession.Argument("-hakoRoomShot");
+            if (roomShots.Length > 0) StartCoroutine(RoomShots(roomShots));   // GameMenu.RoomShots.cs
 #endif
         }
 
@@ -818,6 +822,7 @@ namespace HakoOnna.Multiplayer
             if (grainTexture) Destroy(grainTexture);
             if (erodeMaterial) Destroy(erodeMaterial);
             if (erodeDefinition) Destroy(erodeDefinition);
+            CloseBrowser();   // the room list's socket (GameMenu.Rooms.cs)
             EndStage();
             if (document && document.panelSettings) Destroy(document.panelSettings);
         }

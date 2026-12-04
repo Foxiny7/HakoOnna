@@ -19,7 +19,8 @@ namespace HakoOnna.Multiplayer
     //   struck and its segment wiped full; the step after it pops; the menus' own sounds (UiSound). Too tall for the
     //   screen, the done steps fold into one line, then the later ones, then each card keeps its current step alone,
     //   and last the whole panel is set smaller (down to PanelLeast). A step's words too long for one line take two.
-    // The column of notes (NetworkPlayer.Items.cs, Column) runs on under it.
+    // - What the diaries have told sits in the escape card under its safe step (IntelLines). How to use the thing in hand
+    //   is on the right (NetworkPlayer.Items.cs, Side).
     public sealed partial class NetworkPlayer
     {
         // The four routes' steps as the task text names them (the keys RouteStep uses), in order.
@@ -55,7 +56,7 @@ namespace HakoOnna.Multiplayer
         // A step's second line (PanelLines) comes PanelPitch under its first (the current step's PanelPitchCurrent).
         private const float PanelWidth = 470f, PanelTitle = 32f, PanelSearch = 28f, PanelHeader = 28f, PanelBar = 10f,
             PanelStep = 22f, PanelCurrent = 26f, PanelDetail = 36f, PanelSlot = 30f, PanelFoot = 6f, PanelGap = 10f,
-            PanelUnknown = 26f, PanelPersonal = 80f, PanelPitch = 18f, PanelPitchCurrent = 20f;
+            PanelUnknown = 26f, PanelPersonal = 80f, PanelPitch = 18f, PanelPitchCurrent = 20f, PanelIntel = 22f;
         private const float PanelIconX = 23f, PanelNameX = 44f, PanelMarkX = 51f, PanelTextX = 64f;
         private const float StepSize = 14.5f, CurrentSize = 16.5f;
         // Smaller than this the whole panel is not set (the last way to make it fit, after the folds).
@@ -141,8 +142,33 @@ namespace HakoOnna.Multiplayer
         }
 #endif
 
-        // Where the column of notes starts (NetworkPlayer.Items.cs, Column): under the panel once it has been drawn.
-        private float ColumnTop => taskPanelBottom > 0f ? taskPanelBottom + HudSkin.Px(14f) : Screen.height / 2f + HudSkin.Px(100f);
+        // What the diaries have told (rework 7.16: the digits ruled out, the place of the largest one), under the escape
+        // route's safe step while it is the current one (the user, 2026-12-03: “把这个情报放在对应路线的任务栏里面”).
+        // Into escapeIntel; how many lines.
+        private int IntelLines(int i, int step)
+        {
+            escapeIntel.Clear();
+            if (i != 0 || step != 0) return 0;
+            var digits = session.RuledOutDigits;
+            if (digits.Length > 0) escapeIntel.Add(GameText.Get("hud.ruledOut", string.Join("  ", digits)));
+            if (session.LargestPlace > 0) escapeIntel.Add(GameText.Get("hud.largestPlace", session.LargestPlace));
+            return escapeIntel.Count;
+        }
+
+        private readonly List<string> escapeIntel = new List<string>(2);
+
+        // The intel lines: a small open diamond and the words, in the route's ink.
+        private void DrawStepIntel(float x, float y, float width, Color colour, float alpha)
+        {
+            float line = HudSkin.Px(PanelIntel);
+            for (int k = 0; k < escapeIntel.Count; k++)
+            {
+                float top = y + line * k;
+                PanelMarkAt(new Vector2(x + HudSkin.Px(PanelTextX + 5f), top + line / 2f), HudSkin.Px(8f), PanelTexture(PanelMark.Hollow), HudSkin.Faded(colour, .8f * alpha));
+                HudSkin.TextFit(new Rect(x + HudSkin.Px(PanelTextX + 16f), top, width - HudSkin.Px(PanelTextX + 16f), line), escapeIntel[k], 15f,
+                    HudSkin.Faded(RouteInk(colour), alpha), TextAnchor.MiddleLeft);
+            }
+        }
 
         private bool AnyRouteOpen
         {
@@ -383,6 +409,7 @@ namespace HakoOnna.Multiplayer
             {
                 height += RowHeight(i, row);
                 if (row.look == StepLook.Current && HasDetail(i, row.step)) height += HudSkin.Px(PanelDetail);
+                if (row.look == StepLook.Current) height += HudSkin.Px(PanelIntel) * IntelLines(i, row.step);
             }
             return height;
         }
@@ -469,7 +496,8 @@ namespace HakoOnna.Multiplayer
             // Under the minimap's corner and its plate; room left for the column's lines under the panel. Too tall, the
             // panel folds (CardRows), and at the last fold is set smaller, down to PanelLeast.
             float corner = MinimapSpace.yMax + HudSkin.Px(40f);
-            float room = Screen.height - HudSkin.Px(36f) - corner - HudSkin.Px(ColumnLine) * (columnRow + 1);
+            // Room is kept at the foot for the stamina gauge (bottom left).
+            float room = Screen.height - HudSkin.Px(110f) - corner;
             panelFold = 0;
             while (panelFold < 3 && PanelHeight(panelFold) > room) panelFold++;
             float fit = Mathf.Clamp(room / PanelHeight(panelFold), PanelLeast, 1f);
@@ -570,7 +598,8 @@ namespace HakoOnna.Multiplayer
             {
                 float height = HudSkin.Px(row.look == StepLook.Current ? PanelCurrent : PanelStep), lines = RowHeight(i, row);
                 bool detail = row.look == StepLook.Current && HasDetail(i, row.step);
-                float whole = lines + (detail ? HudSkin.Px(PanelDetail) : 0f);
+                int intel = row.look == StepLook.Current ? IntelLines(i, row.step) : 0;
+                float whole = lines + (detail ? HudSkin.Px(PanelDetail) : 0f) + HudSkin.Px(PanelIntel) * intel;
                 // What lies below the card's height so far (it is still opening) is not out yet; a step just revealed
                 // comes down into its place.
                 float out01 = Mathf.Clamp01((bottom - rowY) / whole);
@@ -580,6 +609,7 @@ namespace HakoOnna.Multiplayer
                 {
                     DrawStepRow(i, card, row, x, rowY + drop, height, width, colour, a);
                     if (detail) DrawStepDetail(i, card, row.step, x, rowY + lines + drop, colour, a);
+                    if (intel > 0) DrawStepIntel(x, rowY + lines + (detail ? HudSkin.Px(PanelDetail) : 0f) + drop, width, colour, a);
                 }
                 rowY += whole;
             }

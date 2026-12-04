@@ -125,6 +125,29 @@ namespace HakoOnna.Tests
             WalkRoute(new Vector3(x, .55f, z), new Vector3(endX, 0, endZ), true, "Window_Glass");
         }
 
+        // V1.4 3.4 (playtest 2026-12-03): the two main-garden glass doors slide open once the garden key unlocks them.
+        // Out to the garden and back again: the engawa is 0.55 m above the yard, so an invisible ramp lies over the step stone.
+        [TestCase("GlassDoor_Engawa_1", 30f, 2.3835f, 30f, -2.24f)]
+        [TestCase("GlassDoor_EngawaE_1", 34.9264f, 9f, 39.55f, 9f)]
+        public void UnlockedGardenGlassDoorLetsPlayerOutAndBack(string doorName, float x, float z, float endX, float endZ)
+        {
+            var door = house.GetRootGameObjects()[0].transform.Find("Doors/" + doorName).GetComponent<HakoOnna.Art.DoorVisual>();
+            Assert.IsTrue(door.Locked, doorName + " starts locked");
+            try
+            {
+                door.SetLocked(false);
+                door.SetOpenImmediate(true);
+                Physics.SyncTransforms();
+                WalkRoute(new Vector3(x, .55f, z), new Vector3(endX, 0, endZ));
+                WalkRoute(new Vector3(endX, 0, endZ), new Vector3(x, .55f, z));
+            }
+            finally
+            {
+                door.SetLocked(true);
+                Physics.SyncTransforms();
+            }
+        }
+
         [TestCase("GardenFence_Front", 9.42f, -5f, 12.42f, -5f)]
         [TestCase("GardenFence_Front", 12.42f, -5f, 9.42f, -5f)]
         [TestCase("GardenFence_West", -4.5f, -1.5f, -4.5f, 1.5f)]

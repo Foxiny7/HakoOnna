@@ -848,17 +848,22 @@ namespace HakoOnna.Multiplayer
         }
 
         // The left side of the screen (the user, 2026-12-03): the top left corner is kept for the minimap (rework 7.10,
-        // drawn by the map once there is one); the task list sits at the left edge in the middle of the height, and the
-        // notes of the diaries and the lines about the things carried run on under it (Column).
+        // drawn by the map once there is one); the task list sits at the left edge in the middle of the height. What the
+        // diaries have told goes into the escape route's card (NetworkPlayer.TaskPanel.cs).
         internal static Rect MinimapSpace => new Rect(HudSkin.Px(28), HudSkin.Px(22), HudSkin.Px(MapSettings.Size), HudSkin.Px(MapSettings.Size));   // its size: the map settings
-        private const float TaskLine = 25f, ColumnLine = 38f;
-        private int columnRow;
+        private const float TaskLine = 25f, SideLine = 38f;
+        private int sideRow;
 
-        // One line of the column under the task list; DrawRouteNotes starts it each time the HUD is drawn. It starts under
-        // the task panel (ColumnTop, NetworkPlayer.TaskPanel.cs).
-        private void Column(string words) =>
-            Corner(new Rect(HudSkin.Px(28), ColumnTop + HudSkin.Px(ColumnLine) * columnRow++,
-                HudSkin.Px(520), HudSkin.Px(34)), words);
+        // The right side (the user, 2026-12-03: “每次手持物品时把物品的使用方法写在屏幕右边而不是任务栏下面”): how to use the
+        // thing in hand and what the things carried say, one line each, set against the right edge and stacked upwards
+        // from just above the bag's row. DrawRouteNotes starts it each time the HUD is drawn.
+        private void Side(string words)
+        {
+            float height = HudSkin.Px(34), width = Mathf.Min(HudSkin.Px(560), HudSkin.Size(words, 20f).x + HudSkin.Px(30));
+            var rect = new Rect(Screen.width - HudSkin.Px(28) - width, Screen.height - HudSkin.Px(170) - HudSkin.Px(SideLine) * sideRow++, width, height);
+            HudSkin.Bar(rect, HudSkin.Faded(HudSkin.Ink, .55f));
+            HudSkin.Text(new Rect(rect.x + HudSkin.Px(12), rect.y, rect.width - HudSkin.Px(24), rect.height), words, 20f, HudSkin.Paper, TextAnchor.MiddleRight);
+        }
 
         // Rework 7.11 / 7.14: the open routes with the step each is at, then this explorer's own route.
         private void DrawTasks()
@@ -893,11 +898,10 @@ namespace HakoOnna.Multiplayer
                 HudSkin.Faded(personalDone ? HudSkin.Pale : HudSkin.Paper, .75f), TextAnchor.MiddleLeft);
         }
 
-        // Left, in the column under the task list and the notes of the diaries: what the things carried say, and how
-        // to use the one in hand.
+        // Right (Side): what the things carried say, and how to use the one in hand.
         private void DrawItemStatus()
         {
-            void Line(string words) => Column(words);
+            void Line(string words) => Side(words);
             if (ThermoStep >= 0) Line(GameText.Get(ThermoKeys[Mathf.Clamp(ThermoStep, 0, 2)]));
             if (session.SealedBox >= 0) Line(GameText.Get("hud.sealHolds", Mathf.CeilToInt(session.SealLeft)));
             if (TonicWorks) Line(GameText.Get("hud.tonicWorks"));

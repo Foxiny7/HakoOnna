@@ -203,8 +203,8 @@ spectator.nobody	已无队友可观战	No teammates left to watch
 # ---- 主菜单（GameMenu，界面方案 3.1、5.4、8.5）----
 menu.titleTop	怪谈研究会的	怪谈研究会的	标题只有中文（原创性修改文档），两列都写中文；标题第一行
 menu.titleMain	最终探险	最终探险	标题第二行，大字
-menu.host	开始游戏	Start Game	自己开房间
-menu.join	加入房间	Join Room
+menu.host	开始游戏	Start Game	在游戏服务器上开一个房间，自己当房主（界面方案 10.9）
+menu.join	加入房间	Join Room	游戏服务器上的房间列表，点一行加入
 menu.solo	单人测试	Solo Test	只在编辑器和开发版显示：一个人直接开局，扮演大辅，没有郁子（LocalSession.StartSolo）
 menu.settings	设置	Settings
 menu.credits	制作人员	Credits
@@ -225,12 +225,31 @@ menu.badPort	端口须为 1 到 65535 之间的数字。	The port must be a numb
 menu.badAddress	地址格式有误。请输入 IP 或域名，可附加“:端口”。	Invalid address. Enter an IP or a domain name, optionally with :port.
 menu.connecting	正在连接 {0}…	Connecting to {0}...	{0} = 地址
 menu.cancel	取消	Cancel
+menu.hostLocal	本机建房	Host on This PC	只在编辑器和开发版显示：在本机创建房间，其他玩家按地址加入
+menu.joinAddress	按地址加入	Join by Address	只在编辑器和开发版显示：输入 IP 或域名加入房间
+menu.createNote	在游戏服务器上创建房间，你将成为房主。	Opens a room on the game server, with you as its owner.
+menu.creating	正在创建房间…	Opening a room...
+menu.entering	正在进入 {0} 号房间…	Entering room {0}...	{0} = 房间号
+menu.roomsNumber	房间	Room	房间列表的表头
+menu.roomsOwner	房主	Owner	房间列表的表头
+menu.roomsCount	人数	Players	房间列表的表头
+menu.roomsState	状态	Status	房间列表的表头
+menu.roomsPing	延迟	Ping	房间列表的表头
+menu.roomNoName	未命名玩家	Unnamed player	房主没有填名字时
+menu.roomWaiting	等待中	Waiting	房间列表：还没开局，可以加入
+menu.roomStarted	对局中	In a match	房间列表：已经开局，不能加入
+menu.roomFull	已满	Full	房间列表：6 人已满，不能加入
+menu.roomVersion	版本不同	Other version	房间列表：服务器上的游戏版本和自己的不一样，不能加入
+menu.roomsAsking	正在查询游戏服务器…	Asking the game server...
+menu.roomsDown	无法连接到游戏服务器。	Can't reach the game server.
+menu.roomsNone	暂无房间。可在主菜单选择“开始游戏”创建房间。	No rooms yet. Choose Start Game on the main menu to open one.
 
 # ---- 大厅（GameMenu.Lobby，界面方案 3.3、8.5）----
 lobby.title	大厅	Lobby
 lobby.hostAddress	其他玩家可通过此地址加入：{0}	Others join at: {0}	{0} = 本机的地址和端口，几个之间用 / 隔开
 lobby.joined	已加入 {0}	Joined {0}	{0} = 房间的地址和端口
 lobby.portNote	不在同一局域网的玩家加入前，需在路由器上转发 UDP 端口 {0}。	Players outside your network need UDP port {0} forwarded on your router.	{0} = 端口
+lobby.serverRoom	游戏服务器 {0} 号房间	Room {0} on the game server	{0} = 房间号；从房间列表或“开始游戏”进入时显示
 lobby.roster	座位	Seats
 lobby.empty	空位	Open
 lobby.owner	房主	Owner	先进房间的人；专用服务器上是第一个进来的玩家
@@ -340,6 +359,10 @@ dialog.cannotConnect	无法连接到该地址。请检查地址和端口，并�
 dialog.noAddress	找不到该地址。	That address couldn't be found.
 dialog.lost	与房间的连接已断开。	Lost the connection to the room.
 dialog.hostLeft	房主离开了，房间已经关闭。	The host left and the room has closed.
+dialog.serverDown	无法连接到游戏服务器，请稍后重试。	Couldn't reach the game server. Try again later.
+dialog.serverFull	游戏服务器上的房间已全部占用，请稍后重试。	Every room on the game server is in use. Try again later.
+dialog.serverVersion	游戏版本与游戏服务器不一致，无法创建房间。	Your game version doesn't match the game server's, so a room can't be opened.
+dialog.roomGone	无法进入该房间，房间可能已经关闭。	Couldn't enter the room. It may have closed.
 
 # ---- 大门开场（GateIntro、GameMenu.Intro，界面方案 4.1、10.8）----
 intro.skip	按空格键跳过	Press Space to skip	所有人都按了才跳过（用户 2026-12-01）

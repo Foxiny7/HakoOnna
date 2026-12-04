@@ -111,7 +111,8 @@ namespace HakoOnna.Multiplayer
             if (chosen >= 0) cardSeat = chosen;
             else if (me != null && me.Seated) cardSeat = me.Seat;
             if (stage) stage.Highlight(cardSeat < LobbyRules.ExplorerSeats ? cardSeat : -1);
-            lobbyAddress.text = GameText.Get(session.IsRoomHost ? "lobby.hostAddress" : "lobby.joined", roomAddresses);
+            lobbyAddress.text = session.ServerRoom > 0 ? GameText.Get("lobby.serverRoom", session.ServerRoom)
+                : GameText.Get(session.IsRoomHost ? "lobby.hostAddress" : "lobby.joined", roomAddresses);
             lobbyNote.text = session.IsRoomHost ? GameText.Get("lobby.portNote", session.RoomPort) : "";
             cardTitle.text = GameText.Get(CardTitles[cardSeat]);
             cardLine.text = GameText.Get(CardLines[cardSeat]);

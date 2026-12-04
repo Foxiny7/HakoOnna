@@ -7,7 +7,7 @@ namespace HakoOnna.Multiplayer
 {
     // Development builds: -hakoHudShot <folder> saves pictures of the HUD and quits, so its look can be checked
     // without playing (UI proposal 11.2). With -hakoMode host: the plain HUD, the first prompt found by turning on
-    // the spot, the safe's dial and the map. With -hakoMode hider: her bar in the box and on the map.
+    // the spot, the unlock ring part way round, the safe's dial and the map. With -hakoMode hider: her bar in the box and on the map.
     public sealed partial class NetworkPlayer
     {
         internal bool ShotAimsAtSomething => aimed >= 0 || aimedDoor >= 0 || aimedGround || aimedSafe;
@@ -23,6 +23,15 @@ namespace HakoOnna.Multiplayer
             if (open) OpenSafe();
             else CloseSafe();
             digits = typed;
+        }
+
+        // As if E were held on a lock this far (0 to 1); below 0, let go. The owner's own view only.
+        internal void ShotUnlock(float progress)
+        {
+            hold = progress < 0f ? Hold.None : Hold.Box;
+            holdId = aimed;
+            holdSeconds = 1f;
+            holdStart = NetworkManager.ServerTime.Time - Mathf.Max(0f, progress);
         }
     }
 
@@ -87,12 +96,33 @@ namespace HakoOnna.Multiplayer
                         found = player.ShotAimsAtSomething;
                     }
                 yield return Shot(folder, found ? "e2_prompt" : "e2_no_prompt");
+                yield return UnlockShot(folder, player, .35f);
+                yield return UnlockShot(folder, player, .8f);
                 player.ShotSafe(true, "47");
                 yield return Shot(folder, "e3_safe");
                 player.ShotSafe(false);
             }
             Debug.Log("[HudShots] saved in " + folder);
             Application.Quit();
+        }
+
+        // The unlock ring part way round (the user, 2026-12-03). No key is down, so the owner's Update lets go of the
+        // lock every frame; it is set again after each Update, and the picture read straight off the finished frame.
+        private static IEnumerator UnlockShot(string folder, NetworkPlayer player, float progress)
+        {
+            float until = Time.realtimeSinceStartup + .5f;
+            while (Time.realtimeSinceStartup < until)
+            {
+                player.ShotUnlock(progress);
+                yield return null;
+            }
+            player.ShotUnlock(progress);
+            yield return new WaitForEndOfFrame();
+            var picture = ScreenCapture.CaptureScreenshotAsTexture();
+            File.WriteAllBytes(Path.Combine(folder, "e4_unlock_" + Mathf.RoundToInt(progress * 100) + ".png"), picture.EncodeToPNG());
+            Destroy(picture);
+            yield return null;
+            player.ShotUnlock(-1f);
         }
 
         private static IEnumerator Wait(float seconds)

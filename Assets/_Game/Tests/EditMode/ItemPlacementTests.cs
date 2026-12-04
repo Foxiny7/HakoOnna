@@ -62,18 +62,18 @@ namespace HakoOnna.Tests
         [Test]
         public void TheListIsReworksAndGrowsWithTheExplorers()
         {
-            // 48 fixed things (rework 7.13, the calendar page of 7.16 and the kokkuri sheet of 7.15) and two batteries
-            // and two bags for each explorer.
-            Assert.AreEqual(52, ItemPlacement.ItemsFor(1).Count);
-            Assert.AreEqual(60, ItemPlacement.ItemsFor(3).Count);
-            Assert.AreEqual(64, ItemPlacement.ItemsFor(4).Count);
-            Assert.AreEqual(68, ItemPlacement.ItemsFor(5).Count);
+            // 52 fixed things (rework 7.13, the calendar page of 7.16, the kokkuri sheet of 7.15, twelve boxes of matches
+            // since 2026-12-03) and two batteries and two bags for each explorer.
+            Assert.AreEqual(56, ItemPlacement.ItemsFor(1).Count);
+            Assert.AreEqual(64, ItemPlacement.ItemsFor(3).Count);
+            Assert.AreEqual(68, ItemPlacement.ItemsFor(4).Count);
+            Assert.AreEqual(72, ItemPlacement.ItemsFor(5).Count);
             Assert.AreEqual(1, ItemPlacement.ItemsFor(5).Count(kind => kind == ItemKind.Kokkuri));
             Assert.AreEqual(1, ItemPlacement.ItemsFor(5).Count(kind => kind == ItemKind.CalendarPage));
             var five = ItemPlacement.ItemsFor(5);
             Assert.AreEqual(6, five.Count(kind => kind == ItemKind.Diary));
             Assert.AreEqual(3, five.Count(kind => kind == ItemKind.Ofuda));
-            Assert.AreEqual(8, five.Count(kind => kind == ItemKind.Matches));
+            Assert.AreEqual(12, five.Count(kind => kind == ItemKind.Matches));
             Assert.AreEqual(3, five.Count(kind => kind == ItemKind.ShellBox));
             Assert.AreEqual(10, five.Count(kind => kind == ItemKind.Batteries));
             Assert.AreEqual(10, five.Count(kind => kind == ItemKind.Bag));

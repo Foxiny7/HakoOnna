@@ -16,9 +16,10 @@ using UnityEngine.SceneManagement;
 
 namespace HakoOnna.Multiplayer
 {
-    // The room before a match, for games started from the menu (Docs/HakoOnna_UI_Proposal.md 3.3 and 8.5): host one on
-    // this PC, join one by address (an IP or a domain name), or run one on a dedicated server (-hakoMode dedicated,
-    // -hakoPort to change 7777). The rules are LobbyRules; the server sends every client a copy after each change.
+    // The room before a match, for games started from the menu (Docs/HakoOnna_UI_Proposal.md 3.3, 8.5 and 10.9): open
+    // or join one of the rooms on the game's own server (RoomServer), run one there (-hakoMode dedicated, -hakoPort to
+    // change 7777), or, in development builds, host one on this PC or join one by address (an IP or a domain name).
+    // The rules are LobbyRules; the server sends every client a copy after each change.
     // Nobody has a pawn until the owner starts; then each explorer appears at the spawn point of their seat and she in a
     // container. Leaving, being refused or losing the server loads the scenes again, so every room starts with a house
     // nobody has touched.
@@ -36,6 +37,10 @@ namespace HakoOnna.Multiplayer
         private bool roomMode, dedicated, quickLaunch, debugPanel, leaving, connected;
         private string lastReason = "";
         private LobbyRules lobby;
+        // A dedicated room's answers to the room list (UI proposal 10.9).
+        private RoomBeacon beacon;
+        // A dedicated server with nobody in its room runs at this frame rate (it only waits), and at 60 once someone is in.
+        private const int IdleServerFrameRate = 10;
 
         // On the server the room itself; on a client the server's last copy (null until the first arrives).
         internal LobbyRules Room => lobby;
@@ -45,6 +50,8 @@ namespace HakoOnna.Multiplayer
         internal ulong LocalId => manager.LocalClientId;
         internal string RoomAddress { get; private set; } = "";
         internal ushort RoomPort { get; private set; } = Port;
+        // The room's number on the game's own server (RoomServer) when joined from the room list or 开始游戏; 0 otherwise.
+        internal int ServerRoom { get; private set; }
         internal event Action RoomChanged;
         // The session is ending and the scenes are about to load again.
         internal bool Leaving => leaving;
@@ -127,6 +134,15 @@ namespace HakoOnna.Multiplayer
             StartCoroutine(Join(address, port, playerName));
         }
 
+        // The room list and 开始游戏: room `room` on the game's own server (RoomServer, UI proposal 10.9).
+        internal void JoinServerRoom(int room, string playerName)
+        {
+            if (!ready || roomMode || manager.IsListening || manager.ShutdownInProgress)
+                return;
+            ServerRoom = room;
+            JoinRoom(RoomServer.Address, RoomServer.GamePort(room), playerName);
+        }
+
         private IEnumerator Join(string address, ushort port, string playerName)
         {
             string ip = null;
@@ -163,7 +179,8 @@ namespace HakoOnna.Multiplayer
         }
 
         // -hakoMode dedicated: a room with no player on this machine; the first to join owns it. When a match has
-        // emptied, the server loads again and opens a fresh room.
+        // emptied, the server loads again and opens a fresh room. The room list asks it how it is on its port +
+        // RoomStatus.StatusOffset (RoomBeacon, UI proposal 10.9).
         private void StartDedicated()
         {
             var port = ushort.TryParse(Argument("-hakoPort"), out var chosen) && chosen > 0 ? chosen : Port;
@@ -176,7 +193,22 @@ namespace HakoOnna.Multiplayer
                 return;
             }
             ListenToRoom();
-            Debug.Log("[Hako] Dedicated server: the room is open on port " + port + ".");
+            if (port <= ushort.MaxValue - RoomStatus.StatusOffset)
+                beacon = RoomBeacon.Open(ListenAddress, (ushort)(port + RoomStatus.StatusOffset), Application.version);
+            PublishRoom();
+            Debug.Log("[Hako] Dedicated server " + Application.version + ": the room is open on port " + port +
+                      (beacon != null ? ", its status on " + (port + RoomStatus.StatusOffset) : "") + ".");
+        }
+
+        // Where rooms listen: every network card (friends on the same network, or from outside with the port forwarded
+        // to this PC), or only -hakoListen's address (127.0.0.1 for a test that stays on this PC).
+        private static string ListenAddress
+        {
+            get
+            {
+                var only = Argument("-hakoListen").Trim();
+                return IPAddress.TryParse(only, out _) ? only : "0.0.0.0";
+            }
         }
 
         private void OpenRoom(ushort port)
@@ -186,8 +218,24 @@ namespace HakoOnna.Multiplayer
             RoomPort = port;
             lobby = NewRoom();
             ClearMatch(true);
-            // Every network card: friends on the same network, or from outside with the port forwarded to this PC.
-            GetComponent<UnityTransport>().SetConnectionData("127.0.0.1", port, "0.0.0.0");
+            GetComponent<UnityTransport>().SetConnectionData("127.0.0.1", port, ListenAddress);
+        }
+
+        // Dedicated rooms: what the room list sees, and the frame rate (low while nobody is in).
+        private void PublishRoom()
+        {
+            if (!dedicated || lobby == null)
+                return;
+            var owner = lobby.Owner.HasValue ? lobby.Find(lobby.Owner.Value) : null;
+            beacon?.Publish(lobby.Members.Count, lobby.Started, owner?.Name);
+            Application.targetFrameRate = lobby.Members.Count > 0 ? 60 : IdleServerFrameRate;
+        }
+
+        // OnDestroy: the status port closes with the room.
+        private void CloseRoomBeacon()
+        {
+            beacon?.Dispose();
+            beacon = null;
         }
 
         private void ClearMatch(bool server)
@@ -269,16 +317,18 @@ namespace HakoOnna.Multiplayer
             if (leaving)
                 return;
             var reason = string.IsNullOrEmpty(lastReason) ? manager.DisconnectReason : lastReason;
+            // A room from the list that can't be reached has most likely just closed (the address was never typed).
             var notice = !string.IsNullOrEmpty(reason) && GameText.Has(reason) ? reason
-                : connected ? "dialog.lost" : "dialog.cannotConnect";
+                : connected ? "dialog.lost" : ServerRoom > 0 ? "dialog.roomGone" : "dialog.cannotConnect";
             ReturnToMenu(dedicated ? null : notice);
         }
 
-        // Server: everyone gets the room as it is now, the host's own menu included.
+        // Server: everyone gets the room as it is now, the host's own menu included (and the room list, PublishRoom).
         private void SendRoom()
         {
             if (lobby == null || !manager.IsServer || !manager.IsListening)
                 return;
+            PublishRoom();
             var bytes = lobby.Write();
             using (var writer = new FastBufferWriter(bytes.Length + 16, Allocator.Temp))
             {

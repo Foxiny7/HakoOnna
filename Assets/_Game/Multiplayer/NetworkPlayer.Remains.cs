@@ -99,21 +99,34 @@ namespace HakoOnna.Multiplayer
             {
                 int digit = session.Rules.ReadDiary(PlayerId);
                 if (digit < 0) return;
+                PlayHands(HandsAct.Raise);   // held up and read (NetworkPlayer.Hands.cs); sent before the bag, so it is still in hand
                 SyncBag();
                 session.Tell(LocalSession.HouseEvent.DigitRuledOut, digit);
+                OpenEscapeRoute();
             }
             else if (held == ItemKind.CalendarPage)
             {
                 int place = session.Rules.ReadCalendarPage(PlayerId);
                 if (place <= 0) return;
+                PlayHands(HandsAct.Raise);
                 SyncBag();
                 session.Tell(LocalSession.HouseEvent.LargestPlaceKnown, place);
+                OpenEscapeRoute();
             }
             else if (held == ItemKind.WellClue && session.Rules.ReadWellClue(PlayerId))
             {
+                PlayHands(HandsAct.Raise);
                 SyncBag();
                 session.Tell(LocalSession.HouseEvent.WellRevealed);
             }
+        }
+
+        // What a diary or the calendar page told is shown in the escape route's card (NetworkPlayer.TaskPanel.cs), so
+        // reading one opens that route too, as coming up to the safe does (2026-12-03, 【建议】: the user's rule was the
+        // safe alone; without this the digits would have nowhere to show until then).
+        private void OpenEscapeRoute()
+        {
+            if (!session.RouteOpen(Ending.Escape)) session.Tell(LocalSession.HouseEvent.RouteOpened, (int)Ending.Escape);
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
@@ -224,17 +237,14 @@ namespace HakoOnna.Multiplayer
             HudSkin.Text(new Rect(rect.x + HudSkin.Px(10), rect.y, rect.width - HudSkin.Px(10), rect.height), words, 20f, HudSkin.Paper, TextAnchor.MiddleLeft);
         }
 
-        // Explorers: the digits the diaries have ruled out, the hint for a diary in hand, and where the well is while
-        // a well clue has just been read.
+        // Explorers: the hint for a diary in hand (on the right, NetworkPlayer.Items.cs, Side), and where the well is
+        // while a well clue has just been read. What the diaries told sits in the escape route's card
+        // (NetworkPlayer.TaskPanel.cs, EscapeIntel).
         private void DrawRouteNotes()
         {
-            // The first lines of the column under the task list (NetworkPlayer.Items.cs, Column).
-            columnRow = 0;
+            sideRow = 0;
             if (explorer != null && explorer.Role != Role.Explorer) return;
-            var digits = session.RuledOutDigits;
-            if (digits.Length > 0) Column(GameText.Get("hud.ruledOut", string.Join("  ", digits)));
-            if (session.LargestPlace > 0) Column(GameText.Get("hud.largestPlace", session.LargestPlace));
-            if (Readable(HeldKind)) Column(GameText.Get("hud.readHint"));
+            if (Readable(HeldKind)) Side(GameText.Get("hud.readHint"));
             if (session.WellRevealLeft > 0 && session.Well && playerCamera)
             {
                 var screen = playerCamera.WorldToScreenPoint(session.WellPoint + Vector3.up * 1.2f);

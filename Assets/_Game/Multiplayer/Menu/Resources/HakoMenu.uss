@@ -114,10 +114,11 @@
     -unity-background-image-tint-color: rgb(255, 255, 255);
 }
 
-/* A whole row that is chosen (a setting, a seat, a text box): the same blood, drawn out along it. */
+/* A whole row that is chosen (a setting, a seat, a text box, a room): the same blood, drawn out along it. */
 .hako-row,
 .hako-field-row,
-.hako-seat {
+.hako-seat,
+.hako-room {
     -unity-background-image-tint-color: rgba(255, 255, 255, 0);
     transition-property: -unity-background-image-tint-color;
     transition-duration: 0.2s;
@@ -125,7 +126,8 @@
 
 .hako-row.hako-chosen,
 .hako-field-row.hako-chosen,
-.hako-seat.hako-chosen {
+.hako-seat.hako-chosen,
+.hako-room.hako-chosen {
     background-image: url("/Assets/_Art/UI/Resources/UI/ui_chosen_row.png");
     -unity-background-image-tint-color: rgba(255, 255, 255, 0.8);
 }
@@ -274,6 +276,105 @@
 
 .hako-field .unity-base-text-field__input--placeholder {
     color: rgba(232, 225, 210, 0.35);
+}
+
+/* ---- The rooms on the game's own server (GameMenu.Rooms.cs, UI proposal 10.9) ---- */
+
+.hako-rooms-page {
+    justify-content: center;
+    padding-left: 140px;
+}
+
+/* On the same paper as the settings. */
+.hako-rooms {
+    width: 1060px;
+    padding: 60px 86px 64px 86px;
+    margin-left: -30px;
+    background-image: url("/Assets/_Art/UI/Resources/UI/ui_panel.png");
+    -unity-slice-left: 120;
+    -unity-slice-top: 120;
+    -unity-slice-right: 120;
+    -unity-slice-bottom: 120;
+}
+
+.hako-rooms > .hako-field-row {
+    width: 560px;
+    margin-bottom: 26px;
+}
+
+.hako-room-head,
+.hako-room {
+    flex-direction: row;
+    align-items: center;
+    padding: 0 6px;
+    border-bottom-width: 1px;
+}
+
+.hako-room-head {
+    height: 44px;
+    border-color: rgba(232, 225, 210, 0.22);
+}
+
+.hako-room {
+    height: 58px;
+    border-color: rgba(232, 225, 210, 0.07);
+}
+
+/* Full, in a match or of another version: listed, but it can't be chosen. */
+.hako-room:disabled {
+    opacity: 0.45;
+}
+
+.hako-root .hako-room-head > Label {
+    font-size: 22px;
+    letter-spacing: 4px;
+    color: rgba(232, 225, 210, 0.6);
+}
+
+.hako-root .hako-room > Label {
+    font-size: 26px;
+}
+
+.hako-root .hako-col-room {
+    width: 100px;
+    flex-shrink: 0;
+}
+
+.hako-root .hako-col-owner {
+    flex-grow: 1;
+    flex-shrink: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* The owner's name as they typed it (any script). */
+.hako-root .hako-room-owner {
+    -unity-font: url("/Assets/_Art/UI/Fonts/NotoSansSC-Regular.otf");
+    -unity-font-definition: initial;
+}
+
+.hako-root .hako-col-count {
+    width: 100px;
+    flex-shrink: 0;
+    -unity-text-align: middle-right;
+}
+
+.hako-root .hako-col-state {
+    width: 180px;
+    flex-shrink: 0;
+    -unity-text-align: middle-right;
+}
+
+.hako-root .hako-col-ping {
+    width: 130px;
+    flex-shrink: 0;
+    -unity-text-align: middle-right;
+}
+
+.hako-root .hako-rooms-status {
+    margin-top: 22px;
+    margin-bottom: 0;
 }
 
 /* ---- Credits ---- */
@@ -580,15 +681,6 @@
 
 .hako-pause {
     width: 900px;
-}
-
-.hako-root .hako-help {
-    -unity-font: url("/Assets/_Art/UI/Fonts/NotoSansSC-Regular.otf");
-    -unity-font-definition: initial;
-    font-size: 22px;
-    white-space: normal;
-    color: rgba(232, 225, 210, 0.6);
-    margin-top: 52px;
 }
 
 /* ---- Notices ---- */

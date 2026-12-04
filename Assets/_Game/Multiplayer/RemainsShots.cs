@@ -88,6 +88,7 @@ namespace HakoOnna.Multiplayer
             }
             yield return Wait(2f);
             pawn.TestToggleLamp();
+            int startItems = pawn.TestOccupied; // what the explorer starts with (flashlight, walkie-talkie)
             var rules = session.Rules;
             string code = rules.SafeCode.ToString("0000");
             Check(rules.SafeCode >= 0 && new System.Collections.Generic.HashSet<char>(code).Count == 4, "the safe's code has four different digits: " + code);
@@ -97,8 +98,21 @@ namespace HakoOnna.Multiplayer
             {
                 Check(pawn.TestGive(ItemKind.Diary), "diary " + (i + 1) + " in the bag");
                 yield return Wait(.2f);
+                if (i == 0)
+                {
+                    // The first one: in hand (the read hint on the right), then held up while it is read (2026-12-03)
+                    yield return Wait(.8f);
+                    yield return Capture("004_diary_in_hand");
+                }
                 pawn.TestRead();
                 yield return Wait(.3f);
+                if (i == 0)
+                {
+                    yield return Wait(.5f);
+                    Check(session.RouteOpen(Ending.Escape), "reading a diary opens the escape route");
+                    yield return Capture("005_diary_reading");
+                    yield return Wait(1.6f);
+                }
             }
             var ruled = session.RuledOutDigits;
             bool clean = ruled.Length == 6;
@@ -197,7 +211,7 @@ namespace HakoOnna.Multiplayer
                 yield return Capture("09" + i + "_fire_" + stages[i]);
             }
             Check(fire.HasRemains && fire.HasWood && fire.HasGasoline && fire.IsBurning, "the incinerator shows remains, wood, gasoline and fire");
-            Check(pawn.TestOccupied == 1, "the bag is back to the flashlight alone");
+            Check(pawn.TestOccupied == startItems, "the bag is back to what the explorer started with (" + startItems + ")");
 
             // ---- thirty seconds of fire, then everyone alive wins
             began = Time.realtimeSinceStartup;

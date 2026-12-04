@@ -297,9 +297,9 @@ namespace HakoOnna.Multiplayer
                 else if (energy.Value >= hunt.Settings.HuntThreshold)
                 {
                     HudSkin.Text(words, GameText.Get("hider.huntReady", session.Config.huntKey), 18f, HudSkin.Pale, TextAnchor.MiddleLeft);
+                    // The hold to hunt: the ring round the aim, like every held key (the user, 2026-12-03: "都改成圆环").
                     if (huntHeldFor > 0f)
-                        HudSkin.Bar(new Rect(left, top + high + HudSkin.Px(4), wide * Mathf.Clamp01(huntHeldFor / Mathf.Max(.01f, session.Config.huntHoldSeconds)),
-                            HudSkin.Px(2)), HudSkin.Paper);
+                        HudSkin.Hold(huntHeldFor / Mathf.Max(.01f, session.Config.huntHoldSeconds));
                 }
                 return false;
             }

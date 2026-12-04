@@ -421,6 +421,7 @@ namespace HakoOnna.Multiplayer
         private void OnDestroy()
         {
             ReleaseNav();   // the explorers' routes (LocalSession.Map.cs)
+            CloseRoomBeacon();   // a dedicated room's status port (LocalSession.Room.cs)
             if (manager == null)
                 return;
             manager.ConnectionApprovalCallback = null;

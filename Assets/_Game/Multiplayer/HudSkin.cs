@@ -241,21 +241,103 @@ namespace HakoOnna.Multiplayer
             if (blood) Draw(blood, new Rect(words.x - Px(18), words.y - Px(2), words.width + Px(46), words.height + Px(4)), new Color(1, 1, 1, alpha));
         }
 
-        // The aim: a small dot, and a thin ring around it on something the player can use.
+        // The aim: a small dot, and a thin ring around it on something the player can use. While a key is being held
+        // the hold ring (Hold) takes the thin ring's place. Prompts are drawn after the aim, so the aim goes by whether
+        // one was drawn in the frame before (a frame's overlap at either end does not show).
         internal static void Aim(bool onSomething)
         {
             var centre = new Vector2(Screen.width / 2f, Screen.height / 2f);
             float size = Px(6);
-            Draw(dot, new Rect(centre.x - size / 2, centre.y - size / 2, size, size), Faded(Paper, onSomething ? .95f : .7f));
-            if (!onSomething) return;
+            bool holding = Time.frameCount - wheelFrame <= 1;
+            Draw(dot, new Rect(centre.x - size / 2, centre.y - size / 2, size, size), Faded(Paper, onSomething || holding ? .95f : .7f));
+            if (!onSomething || holding) return;
             size = Px(26);
             Draw(ring, new Rect(centre.x - size / 2, centre.y - size / 2, size, size), Faded(Paper, .55f));
         }
 
+        // ---------------------------------------------------------------- holding a key (the user, 2026-12-03:
+        // "开锁读条改成圆圈型", then for the other bars "都改成圆环")
+
+        // Across the wheel's square, its line, how much of the paper the part still to go shows, how far its shade reaches.
+        private const float WheelAcross = 68f, WheelLine = 3f, WheelTrack = .22f, WheelShade = 5f;
+        // Made at the size drawn, one texel to a pixel, so the ring stays sharp at any screen height: the soft dark band
+        // under it (so it reads on a lit wall), and the ring itself, filled again whenever the share done changes.
+        private static Texture2D wheelShade, wheel;
+        private static float[] wheelTurn, wheelCover, wheelRound;
+        private static Color32[] wheelPixels;
+        private static int wheelSize, wheelFrame = -100;
+        private static float wheelShown = -1f;
+
+        // How far a held key has got, 0 to 1 (unlocking, searching, salvaging, using a thing; her execution and her
+        // hold to hunt): a ring around the aim, filling clockwise from twelve o'clock over a faint track.
+        internal static void Hold(float progress)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            wheelFrame = Time.frameCount;
+            var centre = new Vector2(Screen.width / 2f, Screen.height / 2f);
+            int size = Mathf.RoundToInt(Px(WheelAcross) / 2f) * 2;
+            if (size != wheelSize || !wheel || !wheelShade) MakeWheel(size);
+            float shown = Mathf.Round(Mathf.Clamp01(progress) * 1024f) / 1024f;
+            if (shown != wheelShown) FillWheel(shown);
+            var rect = new Rect(centre.x - size / 2f, centre.y - size / 2f, size, size);
+            Draw(wheelShade, rect, Faded(Color.black, .5f));
+            Draw(wheel, rect, Paper);
+        }
+
+        private static void MakeWheel(int size)
+        {
+            if (wheel) Object.Destroy(wheel);
+            if (wheelShade) Object.Destroy(wheelShade);
+            wheel = New(size, size);
+            wheelShade = New(size, size);
+            wheelSize = size;
+            int count = size * size;
+            wheelTurn = new float[count];
+            wheelCover = new float[count];
+            wheelRound = new float[count];
+            wheelPixels = new Color32[count];
+            var shade = new Color32[count];
+            float half = size / 2f, line = Px(WheelLine), soft = Px(WheelShade);
+            float radius = half - Px(WheelShade + 1f) - line / 2f;
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    int i = y * size + x;
+                    // Texture rows run bottom to top: dy > 0 is above the middle.
+                    float dx = x + .5f - half, dy = y + .5f - half, r = Mathf.Sqrt(dx * dx + dy * dy);
+                    // How far outside the line this pixel's middle lies (negative inside it).
+                    float off = Mathf.Abs(r - radius) - line / 2f;
+                    wheelCover[i] = Mathf.Clamp01(.5f - off);
+                    // Clockwise from twelve o'clock, 0–1 of a turn; and how many pixels one whole turn is at this radius.
+                    wheelTurn[i] = Mathf.Repeat(Mathf.Atan2(dx, dy) / (2f * Mathf.PI), 1f);
+                    wheelRound[i] = 2f * Mathf.PI * r;
+                    float dark = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(1f - off / soft));
+                    shade[i] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(255f * dark));
+                }
+            wheelShade.SetPixels32(shade);
+            wheelShade.Apply(false, true);
+            wheelShown = -1f;
+        }
+
+        // The share done in full paper, the rest faint; the moving end smoothed over a pixel.
+        private static void FillWheel(float shown)
+        {
+            wheelShown = shown;
+            for (int i = 0; i < wheelPixels.Length; i++)
+            {
+                float lit = shown <= 0f ? 0f : shown >= 1f ? 1f : Mathf.Clamp01(.5f + (shown - wheelTurn[i]) * wheelRound[i]);
+                float alpha = wheelCover[i] * (WheelTrack + (1f - WheelTrack) * lit);
+                wheelPixels[i] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(255f * alpha));
+            }
+            wheel.SetPixels32(wheelPixels);
+            wheel.Apply(false);
+        }
+
         // What a key does here, under the aim. The table writes these as "E  |  开门": the key goes in a thin square.
-        // With `progress` (0 to 1) the hairline under the words fills from the left.
+        // With `progress` (0 to 1: a key being held) the hold ring goes round the aim (Hold).
         internal static void Prompt(string words, float progress = -1f)
         {
+            if (progress >= 0f) Hold(progress);
             if (string.IsNullOrEmpty(words)) return;
             string key = null;
             int cut = words.IndexOf("  |  ", System.StringComparison.Ordinal);
@@ -278,9 +360,7 @@ namespace HakoOnna.Multiplayer
             }
             Text(new Rect(left + cap + gap, top, wide, height), words, size, Paper, TextAnchor.MiddleLeft);
             float line = Mathf.Max(total + Px(120), Px(320));
-            Line(centre - line / 2, top + height + Px(6), line, Faded(Paper, progress >= 0 ? .3f : .42f));
-            if (progress >= 0)
-                Bar(new Rect(centre - line * .4f, top + height + Px(5), line * .8f * Mathf.Clamp01(progress), Px(3)), Paper);
+            Line(centre - line / 2, top + height + Px(6), line, Faded(Paper, .42f));
         }
 
         // A line of words low in the middle with a hairline under it (what is in the open container).

@@ -70,7 +70,7 @@ namespace HakoOnna.Rules
             (ItemKind.Gasoline, 1, 0),
             (ItemKind.Diary, 6, 0), (ItemKind.CalendarPage, 1, 0), (ItemKind.WellClue, 2, 0), (ItemKind.Ofuda, 3, 0),
             (ItemKind.Bucket, 1, 0), (ItemKind.Rope, 1, 0), (ItemKind.Pulley, 1, 0),
-            (ItemKind.Matches, 8, 0),
+            (ItemKind.Matches, 12, 0), // 8 → 12 (user 2026-12-03, with the lamps going from 12 to 20)
             (ItemKind.Tonic, 4, 0), (ItemKind.Omamori, 2, 0),
             (ItemKind.DipNeedle, 1, 0), (ItemKind.BloodMirror, 1, 0), (ItemKind.Thermometer, 1, 0),
             (ItemKind.PhotoFrame, 1, 0), (ItemKind.Kokkuri, 1, 0),

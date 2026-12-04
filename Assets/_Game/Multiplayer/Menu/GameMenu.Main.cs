@@ -7,13 +7,16 @@ using UnityEngine.UIElements;
 
 namespace HakoOnna.Multiplayer
 {
-    // The main menu (UI proposal 3.2): 开始游戏 hosts a room on this PC, 加入房间 joins one by address, then 设置,
-    // 制作人员 and 退出游戏. The name, the address and the port typed last are kept for next time.
+    // The main menu (UI proposal 3.2 and 10.9): 开始游戏 opens a room on the game's own server and 加入房间 lists its
+    // rooms (both GameMenu.Rooms.cs), then 设置, 制作人员 and 退出游戏. Development builds also host a room on this PC
+    // (本机建房) or join one by address (按地址加入), and have 单人测试. The name, the address and the port typed last are
+    // kept for next time.
     internal sealed partial class GameMenu
     {
         private TextField hostName, hostPort, joinName, joinAddress;
         private Label hostError, joinError;
-        private string connectingTo = "";
+        // The connecting page: its line (a table key) and what fills it in.
+        private string connectingKey = "menu.connecting", connectingTo = "";
 
         private static string SavedName
         {
@@ -53,10 +56,13 @@ namespace HakoOnna.Multiplayer
             WearLogo(logo);
             page.refresh.Add(() => logo.EnableInClassList("hako-logo--en", GameText.Current == GameLanguage.English));
             var list = Box(page.root, "hako-menu");
-            Word(page, list, "menu.host", OpenHost);
-            Word(page, list, "menu.join", OpenJoin);
+            Word(page, list, "menu.host", OpenCreate);
+            Word(page, list, "menu.join", OpenRooms);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            // Editor and development builds: one person straight into the house (LocalSession.StartSolo).
+            // Editor and development builds: a room on this PC or one by its address, as before the server (the user,
+            // 2026-12-04), and one person straight into the house (LocalSession.StartSolo).
+            Word(page, list, "menu.hostLocal", OpenHost);
+            Word(page, list, "menu.joinAddress", OpenJoin);
             Word(page, list, "menu.solo", StartSolo);
 #endif
             Word(page, list, "menu.settings", () => Push(PageId.Settings));
@@ -69,7 +75,7 @@ namespace HakoOnna.Multiplayer
         {
             var page = NewPage(PageId.Host, "hako-form-page");
             var form = Box(page.root, "hako-form");
-            Text(form, "menu.host", "hako-heading");
+            Text(form, "menu.hostLocal", "hako-heading");
             Text(form, "menu.hostNote", "hako-note");
             hostName = Field(page, form, "menu.name", LobbyRules.MaxNameLength, CreateRoom);
             hostPort = Field(page, form, "menu.port", 5, CreateRoom);
@@ -83,7 +89,7 @@ namespace HakoOnna.Multiplayer
         {
             var page = NewPage(PageId.Join, "hako-form-page");
             var form = Box(page.root, "hako-form");
-            Text(form, "menu.join", "hako-heading");
+            Text(form, "menu.joinAddress", "hako-heading");
             Text(form, "menu.joinNote", "hako-note");
             joinName = Field(page, form, "menu.name", LobbyRules.MaxNameLength, JoinRoom);
             joinAddress = Field(page, form, "menu.address", 128, JoinRoom);
@@ -99,11 +105,13 @@ namespace HakoOnna.Multiplayer
             var page = NewPage(PageId.Connecting, "hako-form-page");
             var form = Box(page.root, "hako-form");
             var label = Plain(form, "hako-heading");
-            Bind(label, () => GameText.Get("menu.connecting", connectingTo));
-            page.shown = () => label.text = GameText.Get("menu.connecting", connectingTo);
+            Bind(label, () => GameText.Get(connectingKey, connectingTo));
+            page.shown = () => label.text = GameText.Get(connectingKey, connectingTo);
             var buttons = Box(form, "hako-buttons");
             Word(page, buttons, "menu.cancel", CancelJoin);
             page.back = CancelJoin;
+            // 开始游戏 picks its room while this page is up (GameMenu.Rooms.cs).
+            page.update = UpdateCreate;
         }
 
         private void BuildCredits()
@@ -180,6 +188,7 @@ namespace HakoOnna.Multiplayer
             SavedName = name;
             SavedAddress = joinAddress.value.Trim();
             PlayerPrefs.Save();
+            connectingKey = "menu.connecting";
             connectingTo = host.Contains(":") ? "[" + host + "]:" + port : host + ":" + port;
             session.JoinRoom(host, port, name);
             Reset(PageId.Connecting);
@@ -195,8 +204,12 @@ namespace HakoOnna.Multiplayer
         }
 #endif
 
-        // Back to a fresh main menu (the scenes load again, as after any room).
-        private void CancelJoin() => session.ReturnToMenu(null);
+        // Back to a fresh main menu (the scenes load again, as after any room); while 开始游戏 is still picking a room,
+        // back to its page.
+        private void CancelJoin()
+        {
+            if (!CancelCreate()) session.ReturnToMenu(null);
+        }
 
         private static void Quit()
         {
