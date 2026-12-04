@@ -46,8 +46,8 @@
 | 房间名、地标名（她和探索者的地图、她的通道栏和容器标记） | 场景里的 `HouseGraph.rooms[].label`、`HouseMapProxy.landmarkLabels`，由美术生成器写进场景 | 日文，比如「次の間」「奥の間」「子供部屋」「玄関口」「勝手口」「表門」「金庫」「仏壇」 |
 | 她的界面 | `NetworkHider.Views.cs`、`NetworkHider.cs`、`GhostSight.cs` | 英文：Occupied、Not adjacent、Transfer unavailable.、Recovering 3.2s、Resume，还有操作说明。房间名是日文。 |
 | 观战 | `SpectatorView.cs` | 中文：你被带走了、观战 · 大輔、← →  换人、没有可以观战的队友了。<br>五个人名是日文写法：大輔、美穂、健太、由香、直樹。 |
-| 窗口标题 | `ProjectSettings` 的 productName | 《怪谈研究会的最终探险》，两种语言都是中文（2026-12-04 用户定，原来是 `HakoOnna`）。公司名 companyName 同一天改成 `Foxiny7's Studio`。设置的保存位置跟着这两个名字走 |
-| exe 名 | 打包时给的路径 | `HakoOnna.exe`，不跟着产品名变 |
+| 窗口标题 | `ProjectSettings` 的 productName | `The Kaidan Club's Final Expedition`（2026-12-04 用户定：产品名和 exe 用英文，不再用 `HakoOnna`）。游戏里的标题仍是中文的标志，两种语言都一样。公司名 companyName 同一天改成 `Foxiny7's Studio`。设置的保存位置跟着这两个名字走 |
+| exe 名 | 打包时给的路径 | 正式版的包是 `KaidanClub.exe`（数据文件夹 `KaidanClub_Data`）；开发用的包暂时还叫 `HakoOnna.exe` |
 
 不算界面文字、照旧不动的：
 - 墙上的血字。它是场景贴图上的日文，比如「開けるな」「みつけた」，只是气氛，不是线索。

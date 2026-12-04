@@ -1,4 +1,4 @@
-﻿# 箱女游戏服务器：安装或更新（界面方案 10.10）。由“安装或更新.cmd”以管理员身份运行。
+﻿# 箱女游戏服务器：安装或更新（界面方案 10.9）。由“安装或更新.cmd”以管理员身份运行。
 #  1. 停下正在运行的房间
 #  2. 把这个包里的游戏复制到 C:\HakoServer\Game（旧版本整个换掉）
 #  3. Windows 防火墙放行 UDP 7777-7799
@@ -13,11 +13,14 @@ $ruleName = 'HakoOnna Rooms (UDP 7777-7799)'
 $rooms = 3            # 与 Run-HakoRooms.ps1 一致
 $firstPort = 7777
 $statusOffset = 10    # 房间列表的查询端口 = 游戏端口 + 10（RoomStatus.StatusOffset）
+# 正式版的 exe 叫 KaidanClub.exe（2026-12-04 改名）；早先的测试包叫 HakoOnna.exe，更新时两种都要停下
+$exeName = 'KaidanClub.exe'
+$roomProcesses = @('KaidanClub', 'HakoOnna')
 
 function Say([string]$text) { Write-Host $text -ForegroundColor Cyan }
 
-if (-not (Test-Path (Join-Path $here 'Game\HakoOnna.exe'))) {
-    throw '没有找到 Game\HakoOnna.exe。请先把 zip 全部解压，再双击解压出来的“安装或更新.cmd”。'
+if (-not (Test-Path (Join-Path $here "Game\$exeName"))) {
+    throw ('没有找到 Game\' + $exeName + '。请先把 zip 全部解压，再双击解压出来的“安装或更新.cmd”。')
 }
 $version = (Get-Content -Raw -Encoding UTF8 (Join-Path $here 'version.txt')).Trim()
 Say "箱女游戏服务器：安装版本 $version"
@@ -26,7 +29,7 @@ Say '1/5 停止正在运行的房间'
 if (Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue) {
     Stop-ScheduledTask -TaskName $taskName
 }
-Get-Process -Name 'HakoOnna' -ErrorAction SilentlyContinue |
+Get-Process -Name $roomProcesses -ErrorAction SilentlyContinue |
     Where-Object { $_.Path -and $_.Path.StartsWith($root, [StringComparison]::OrdinalIgnoreCase) } |
     Stop-Process -Force
 Start-Sleep -Seconds 2

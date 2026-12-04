@@ -1,5 +1,5 @@
 @echo off
-rem HakoOnna game server: install or update (Docs/HakoOnna_UI_Proposal.md 10.10).
+rem HakoOnna game server: install or update (Docs/HakoOnna_UI_Proposal.md 10.9).
 rem Double-click it in the unzipped folder. Windows asks for administrator rights,
 rem then Install-HakoServer.ps1 next to this file does the work.
 cd /d "%~dp0"

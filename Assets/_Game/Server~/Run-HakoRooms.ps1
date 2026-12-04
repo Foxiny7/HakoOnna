@@ -1,5 +1,5 @@
-﻿# 箱女游戏服务器：让每个房间一直开着（界面方案 10.10）。由计划任务“HakoOnna Rooms”在开机后以 SYSTEM 身份
-# 运行，不需要手动运行。每个房间是一个 HakoOnna.exe 专用服务器（-batchmode -nographics -hakoMode dedicated），
+﻿# 箱女游戏服务器：让每个房间一直开着（界面方案 10.9）。由计划任务“HakoOnna Rooms”在开机后以 SYSTEM 身份
+# 运行，不需要手动运行。每个房间是一个 KaidanClub.exe 专用服务器（-batchmode -nographics -hakoMode dedicated），
 # 游戏端口 7777、7778、7779，房间列表的查询端口是游戏端口 + 10。对局结束后房间会自己重新载入，不会退出；
 # 万一退出（崩溃），几秒内重新开一个。日志在 C:\HakoServer\Logs：每个房间的 roomN.log（上一次的在
 # roomN.prev.log），以及记录每个房间何时启动、何时退出的 rooms.log。
@@ -7,7 +7,7 @@ $Rooms = 3
 $FirstPort = 7777
 
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$exe = Join-Path $root 'Game\HakoOnna.exe'
+$exe = Join-Path $root 'Game\KaidanClub.exe'
 $logs = Join-Path $root 'Logs'
 New-Item -ItemType Directory -Force -Path $logs | Out-Null
 $journal = Join-Path $logs 'rooms.log'

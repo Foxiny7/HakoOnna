@@ -510,7 +510,7 @@ HakoOnna.exe -batchmode -nographics -hakoMode dedicated -hakoPort 7777
 
 **打包和上传服务器**：
 
-- `Hako/Server/Build release and server package`（批处理：`-executeMethod HakoOnna.EditorTools.RoomServerBuild.BuildRelease`）打到 `Builds/Release/<版本>/`：`HakoOnna_<版本>.zip` 发给玩家，`HakoServer_<版本>.zip` 传到服务器（同一份游戏，加上 `Assets/_Game/Server~` 里的脚本和说明）。数据用 LZ4HC 压缩，包小一些。
+- `Hako/Server/Build release and server package`（批处理：`-executeMethod HakoOnna.EditorTools.RoomServerBuild.BuildRelease`）打到 `Builds/Release/<版本>/`：`KaidanClub_<版本>.zip` 发给玩家（解压后运行 `KaidanClub.exe`，2026-12-04 改名，见 11.13），`KaidanClubServer_<版本>.zip` 传到服务器（同一份游戏，加上 `Assets/_Game/Server~` 里的脚本和说明）。数据用 LZ4HC 压缩，包小一些。
 - 服务器包里的 `说明.txt` 写了步骤：第一次先在阿里云安全组放行 UDP 7777/7799；远程桌面把 zip 拷过去，解压，双击“安装或更新.cmd”。脚本会停掉旧房间，把游戏复制到 `C:\HakoServer\Game`，在 Windows 防火墙放行 UDP 7777–7799，建计划任务“HakoOnna Rooms”（开机以 SYSTEM 身份运行 `Run-HakoRooms.ps1`，哪个房间退出了几秒后重开），然后启动房间，并逐个询问它们是否已在应答。日志在 `C:\HakoServer\Logs`。
 - 不要用阿里云的“节省停机模式”：公网 IP 可能会变，而游戏里写的是 8.217.189.171。
 
@@ -709,4 +709,4 @@ HakoOnna.exe -batchmode -nographics -hakoMode dedicated -hakoPort 7777
 - 检查（2026-12-03）：打了开发版 `Builds/TeamCheck`（`TeamArt.BuildCheck`），从 `HakoOnna.exe` 里把图标资源取出来看，九个尺寸（256、192、128、96、64、48、32、24、16）都是这张画，圆角外是透明的；192、96、24 是 Unity 从相邻的尺寸缩出来的。取出来的图：`Docs/screenshots/ui_restyle/icon_r6_exe.png`（上面一行深色底，下面一行浅色底）。没有运行游戏去看任务栏和窗口左上角的样子。
 - 顺带修的（用户 2026-12-03：“修掉并确认”）：不勾“开发版”的正式打包原来编译不过，因为小地图（`NetworkPlayer.Minimap.cs` 第 342 行）用到的 `MapShowsOpened` 只在 `UNITY_EDITOR || DEVELOPMENT_BUILD` 下定义。现在把这个函数移到了条件编译外面（`NetworkPlayer.Map.cs`），只给测试用的 `MapHeardOpened` 仍留在里面。确认：命令行 `-buildWindows64Player` 打出了正式版 `Builds/ReleaseCheck`（`boot.config` 里没有开发版的连接项），exe 的图标和开发版的逐像素相同；不开窗口启动 25 秒，日志里没有异常或错误。没有进对局试玩。这个包按 Build Settings 的场景表打，比平时多带一个 `SampleScene`。
 - 已知的不足：和服上的明暗块比脸和手碎；画面底部袖口破边的线比较乱（小尺寸裁不到）；两只手和脸差不多高；脸保留了贴图的柔和过渡，比手的平涂软。
-- 名字（用户 2026-12-04：“改掉 公司名改成Foxiny7's Studio”）：产品名 `HakoOnna` 改成《怪谈研究会的最终探险》（窗口标题），公司名 `DefaultCompany` 改成 `Foxiny7's Studio`；exe 仍叫 `HakoOnna.exe`，由打包路径决定。设置（PlayerPrefs）的保存位置跟着这两个名字走，改名前保存的设置不会带过来。产品名用户没有另外指定，按游戏的名字填。
+- 名字（用户 2026-12-04：“改掉 公司名改成Foxiny7's Studio”“产品名改成英文”“exe文件改成怪谈什么什么的英文 我们彻底舍弃掉hanoOna的名字了”）：公司名 `DefaultCompany` 改成 `Foxiny7's Studio`；产品名 `HakoOnna` 改成 `The Kaidan Club's Final Expedition`（窗口标题）；正式版的 exe 叫 `KaidanClub.exe`。英文名是给了三个候选（Ghost Story Club / Kaidan Club / Occult Club）后用户选的；查过重名：单独叫 The Final Expedition（itch.io）和 The Last Expedition（Steam，1–4 人合作恐怖）的游戏已经有了，所以英文名一定带着前半截，exe 只用前半截。游戏里的标题仍是中文的标志。设置（PlayerPrefs）的保存位置跟着公司名和产品名走，改名前保存的设置不会带过来。开发用的包（`Builds/PhaseOne`、`Builds/TeamCheck`）和拍图脚本暂时还用 `HakoOnna.exe`，工程里的代码名也没动。

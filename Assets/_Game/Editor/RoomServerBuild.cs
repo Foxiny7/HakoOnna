@@ -14,14 +14,17 @@ namespace HakoOnna.EditorTools
     //   HakoOnna.EditorTools.RoomServerBuild.BuildCheck    a development build in Builds/RoomCheck, to try rooms on this
     //                                                      PC (GameMenu.RoomShots.cs)
     //   HakoOnna.EditorTools.RoomServerBuild.BuildRelease  a release in Builds/Release/<version>, with
-    //       HakoOnna_<version>.zip    for the players: unzip anywhere and run HakoOnna.exe
-    //       HakoServer_<version>.zip  for the server: the same game, and the scripts in Assets/_Game/Server~ that
-    //                                 install it and keep its rooms running (说明.txt there says what to do)
+    //       KaidanClub_<version>.zip        for the players: unzip anywhere and run KaidanClub.exe
+    //       KaidanClubServer_<version>.zip  for the server: the same game, and the scripts in Assets/_Game/Server~
+    //                                       that install it and keep its rooms running (说明.txt there says what to do)
+    // Only the release has the English name (the user, 2026-12-04, UI proposal 11.13): the development builds, the
+    // shot scripts and the code keep HakoOnna until after the first release ("上线后再改").
     // A release has a version of its own (Application.version, such as 0.1.0-261204.0230), and a room only lets in
     // players with the same one, so the server and every player run the same release.
     public static class RoomServerBuild
     {
         private const string CheckPath = "Builds/RoomCheck/HakoOnna.exe";
+        private const string ReleaseName = "KaidanClub";
         private const string ReleaseFolder = "Builds/Release";
         private const string ServerScripts = "Assets/_Game/Server~";
 
@@ -34,22 +37,22 @@ namespace HakoOnna.EditorTools
             var plain = PlayerSettings.bundleVersion;
             var version = plain + "-" + DateTime.Now.ToString("yyMMdd.HHmm", CultureInfo.InvariantCulture);
             var folder = Path.Combine(ReleaseFolder, version);
-            var game = Path.Combine(folder, "HakoOnna");
+            var game = Path.Combine(folder, ReleaseName);
             try
             {
                 // Only for this build: the project keeps its plain version.
                 PlayerSettings.bundleVersion = version;
-                Build(Path.Combine(game, "HakoOnna.exe"), BuildOptions.CompressWithLz4HC);
+                Build(Path.Combine(game, ReleaseName + ".exe"), BuildOptions.CompressWithLz4HC);
             }
             finally
             {
                 PlayerSettings.bundleVersion = plain;
             }
 
-            var players = Path.Combine(folder, "HakoOnna_" + version + ".zip");
+            var players = Path.Combine(folder, ReleaseName + "_" + version + ".zip");
             using (var zip = NewZip(players))
-                AddFolder(zip, game, "HakoOnna/");
-            var server = Path.Combine(folder, "HakoServer_" + version + ".zip");
+                AddFolder(zip, game, ReleaseName + "/");
+            var server = Path.Combine(folder, ReleaseName + "Server_" + version + ".zip");
             using (var zip = NewZip(server))
             {
                 AddFolder(zip, game, "Game/");
