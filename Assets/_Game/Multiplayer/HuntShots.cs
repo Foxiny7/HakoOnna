@@ -271,6 +271,45 @@ namespace HakoOnna.Multiplayer
             yield return Wait(.5f);
             yield return Capture("151_freed_victim_view");
             yield return Until(() => !rules.Staggered, 3f);
+            // A door (the user, 2026-12-03: "加上开关门"): set before the nearest unlocked one she opens it and shuts it;
+            // out of reach nothing happens. Then back where she stood.
+            {
+                var dStood = hunt.ServerPosition;
+                int nearDoor = -1;
+                float nearDoorAt = float.PositiveInfinity;
+                for (int dI = 0; dI < session.Doors.Length; dI++)
+                {
+                    var dEach = session.Doors[dI];
+                    float dGap = (dEach.WorldOpening.center - dStood).sqrMagnitude;
+                    if (dEach.Locked || dEach.IsMoving || Mathf.Abs(dEach.WorldOpening.min.y - dStood.y) > .8f || dGap >= nearDoorAt) continue;
+                    nearDoor = dI;
+                    nearDoorAt = dGap;
+                }
+                if (nearDoor < 0) Debug.LogError("[HuntShots] door FAILED: no unlocked door on her floor");
+                else
+                {
+                    var dDoor = session.Doors[nearDoor];
+                    bool dFar = nearDoorAt > 16f && hunt.UseDoor(nearDoor);
+                    var dOpening = dDoor.WorldOpening;
+                    var dAcross = dOpening.size.x < dOpening.size.z ? Vector3.right : Vector3.forward;
+                    var dSpot = new Vector3(dOpening.center.x, dStood.y + .05f, dOpening.center.z) + dAcross * .9f;
+                    hunt.TestPlace(dSpot, Quaternion.LookRotation(-dAcross).eulerAngles.y);
+                    yield return Wait(.1f);
+                    bool dWas = dDoor.IsOpen;
+                    bool dFirst = hunt.UseDoor(nearDoor) && dDoor.IsOpen != dWas;
+                    yield return Until(() => !dDoor.IsMoving, 3f);
+                    yield return Capture("155_door_victim_view");
+                    bool dSecond = hunt.UseDoor(nearDoor) && dDoor.IsOpen == dWas;
+                    yield return Until(() => !dDoor.IsMoving, 3f);
+                    bool dOk = dFirst && dSecond && !dFar;
+                    string dLine = "[HuntShots] door " + (dOk ? "OK" : "FAILED") + ": " + dDoor.name + ", first " + dFirst + ", second " + dSecond +
+                        ", from afar " + dFar + ", energy " + rules.Energy.ToString("F1", CultureInfo.InvariantCulture);
+                    if (dOk) Debug.Log(dLine);
+                    else Debug.LogError(dLine);
+                    hunt.TestPlace(dStood, Quaternion.LookRotation(-front).eulerAngles.y);
+                    yield return Wait(.1f);
+                }
+            }
             // Back to her container and in.
             float away = Quaternion.LookRotation(-front).eulerAngles.y;
             var until = Time.realtimeSinceStartup + 4f;

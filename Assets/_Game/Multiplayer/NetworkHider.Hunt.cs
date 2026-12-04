@@ -55,6 +55,33 @@ namespace HakoOnna.Multiplayer
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void HuntReturnRpc() => session.Hunt.Return();
 
+        // The door she looks at (the user, 2026-12-03: "加上开关门"); the server judges it (HuntView.UseDoor).
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        private void HuntDoorRpc(int id) => session.Hunt.UseDoor(id);
+
+        // HuntView.UseDoor: the other screens are told, as for an explorer's door (NetworkPlayer.DoorChangedRpc).
+        internal void DoorChanged(int id, bool open) => HuntDoorChangedRpc(id, open);
+
+        [Rpc(SendTo.NotServer)]
+        private void HuntDoorChangedRpc(int id, bool open)
+        {
+            if (!session || id < 0 || id >= session.Doors.Length) return;
+            var door = session.Doors[id];
+            if (door.Locked) door.Rattle();
+            else door.IsOpen = open;
+        }
+
+        // Her own screen: the door at the middle of her view, within an explorer's reach (-1: none).
+        private int huntDoor = -1;
+
+        private int AimedHuntDoor()
+        {
+            var ray = new Ray(view.position, view.forward);
+            float reach = session.Config.SearchReach;
+            Physics.Raycast(ray, out var hit, reach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            return NetworkPlayer.FindDoorAtFrame(session.Doors, ray, reach, hit);
+        }
+
         // ------------------------------------------------------------------ her own screen
 
         // From HuntView, every frame: is she out of her container on this screen's latest news?
@@ -132,9 +159,15 @@ namespace HakoOnna.Multiplayer
                 huntInputAt = Time.unscaledTime;
                 HuntInputRpc(direction, yaw);
             }
+            huntDoor = free ? AimedHuntDoor() : -1;
             if (!free) return true;
             if (mouse.leftButton.wasPressedThisFrame) HuntGrabRpc();
-            if (kb.eKey.wasPressedThisFrame && !hunt.Final) HuntReturnRpc();
+            // E: the door she looks at, else back into a container.
+            if (kb.eKey.wasPressedThisFrame)
+            {
+                if (huntDoor >= 0) HuntDoorRpc(huntDoor);
+                else if (!hunt.Final) HuntReturnRpc();
+            }
             return true;
         }
 
@@ -283,7 +316,12 @@ namespace HakoOnna.Multiplayer
             else if (hunt.Phase == HuntPhase.Hunting)
             {
                 HudSkin.Aim(false);
-                if (!hunt.Final && BoxInReach(hunt.Position)) HudSkin.Prompt(GameText.Get("hider.huntReturn"));
+                if (huntDoor >= 0 && huntDoor < session.Doors.Length)
+                {
+                    var door = session.Doors[huntDoor];
+                    HudSkin.Prompt(GameText.Get(door.Locked ? "hud.tryDoor" : door.IsOpen ? "hud.closeDoor" : "hud.openDoor"));
+                }
+                else if (!hunt.Final && BoxInReach(hunt.Position)) HudSkin.Prompt(GameText.Get("hider.huntReturn"));
             }
             return true;
         }

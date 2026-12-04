@@ -388,8 +388,8 @@ hud.largestPlace	最大的数字位于第 {0} 位	The largest digit is in place 
 hider.energy	能量	Energy	她自己屏幕上的能量条（返工 7.17）
 hider.huntReady	按住 {0} 发动猎杀	Hold {0} to hunt	{0} = 按键
 hider.huntCooling	{0:F0} 秒后可再次猎杀	Hunt again in {0:F0}s	{0} = 还要等几秒
-hider.huntHelp	左键：抓人   E：回到容器   W/A/S/D：移动   Esc：菜单	LMB: grab   E: back into a container   W/A/S/D: move   Esc: menu
-hider.finalHelp	左键：抓人   W/A/S/D：移动   Esc：菜单	LMB: grab   W/A/S/D: move   Esc: menu	最终猎杀：回不了容器
+hider.huntHelp	左键：抓人   E：开关门、回到容器   W/A/S/D：移动   Esc：菜单	LMB: grab   E: door, back into a container   W/A/S/D: move   Esc: menu
+hider.finalHelp	左键：抓人   E：开关门   W/A/S/D：移动   Esc：菜单	LMB: grab   E: door   W/A/S/D: move   Esc: menu	最终猎杀：回不了容器
 hider.huntReturn	E  |  回到容器	E  |  Back into the container
 hider.huntHolding	处决中	Executing	抓住人到处决的 6 秒，下面的线是进度
 hider.finalHunt	最终猎杀	Final Hunt	尸骨路线点火后（返工 2.2）

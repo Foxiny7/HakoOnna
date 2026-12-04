@@ -305,6 +305,38 @@ namespace HakoOnna.Multiplayer
             return target >= 0 && PutBack(target, false);
         }
 
+        // E on a door she looks at (the user, 2026-12-03: "加上开关门"): it opens or shuts as it does for an explorer
+        // (NetworkPlayer.UseDoorRpc), and never shuts on somebody standing in it. A locked one only rattles: she has
+        // no keys. A door she moves is not a noise she feeds on (no LocalSession.Hear). False: nothing happened.
+        internal bool UseDoor(int id)
+        {
+            if (!Server || !body || session.MatchOver || id < 0 || id >= session.Doors.Length) return false;
+            var rules = session.Rules;
+            rules.AdvanceTo(Time.realtimeSinceStartupAsDouble);
+            if (rules.Phase != HuntPhase.Hunting || rules.Staggered) return false;
+            var door = session.Doors[id];
+            float reach = session.Config.SearchReach + DoorSlack;
+            var eye = body.transform.position + Vector3.up * session.Config.huntEyeHeight;
+            if (door.IsMoving || door.WorldOpening.SqrDistance(eye) > reach * reach) return false;
+            if (door.Locked) door.Rattle();
+            else
+            {
+                if (door.IsOpen)
+                {
+                    if (door.WorldClosedVolume.Intersects(body.bounds)) return false;
+                    foreach (var peer in manager.ConnectedClientsList)
+                        if (peer.PlayerObject && peer.PlayerObject.TryGetComponent<CharacterController>(out var character) &&
+                            door.WorldClosedVolume.Intersects(character.bounds)) return false;
+                }
+                door.IsOpen = !door.IsOpen;
+            }
+            if (hider) hider.DoorChanged(id, door.IsOpen);
+            return true;
+        }
+
+        // Her player aims from where its own screen shows her, a little behind or ahead of the server's body.
+        private const float DoorSlack = .5f;
+
         // The nearest container nobody is at; `anywhere`: however far, and if every one is being handled, the nearest
         // of them all (whoever is at it is pushed off, MatchRules.ReturnTo).
         private int NearestBox(bool anywhere)
