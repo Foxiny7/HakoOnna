@@ -8,7 +8,8 @@ namespace HakoOnna
     public sealed class GameConfig : ScriptableObject
     {
         [SerializeField, Min(0.01f)] private float searchSeconds = 2f;
-        [SerializeField, Min(0f)] private float transferCooldownSeconds = 3f;
+        // Her wait between two transfers (the user, 2026-12-03: 20 s; it was a 3 s test value).
+        [SerializeField, Min(0f)] private float transferCooldownSeconds = 20f;
         [SerializeField, Min(0.01f)] private float walkSpeed = 3f;
         [SerializeField, Min(0.01f)] private float runSpeed = 5f;
         [SerializeField, Min(0.001f)] private float mouseSensitivity = 0.1f;

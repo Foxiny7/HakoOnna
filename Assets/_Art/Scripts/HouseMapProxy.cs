@@ -122,7 +122,11 @@ namespace HakoOnna.Art
             Refresh();
         }
 
-        /// <summary>按房间锚点现在的位置重画楼梯 / 后院的连接线（错开、隐藏某一组、切换视图以后调用）。</summary>
+        /// <summary>
+        /// 按现在的位置重画楼梯 / 后院的连接线（错开、隐藏某一组、切换视图以后调用）。
+        /// 箱女视图连的是那一对固定通道的容器（2026-12-03 起跨楼层、跨土蔵只走这一对，见 <see cref="HouseGraph.crossings"/>）；
+        /// 探索者视图照旧连两个房间的地板中心，不告诉探索者是哪两个容器。
+        /// </summary>
         public void Refresh()
         {
             if (!graph) return;
@@ -131,14 +135,35 @@ namespace HakoOnna.Art
                 var line = linkLines[i];
                 if (!line) continue;
                 var link = graph.links[i];
-                var a = roomAnchors[link.a];
-                var b = roomAnchors[link.b];
-                // 探索者视图不画后院的线：它表示箱女一次转移够得着，探索者看了会以为風呂能直通土蔵
-                bool visible = a && b && a.gameObject.activeInHierarchy && b.gameObject.activeInHierarchy
-                               && !(ExplorerView && link.kind == HouseGraph.LinkKind.Yard);
+                bool visible;
+                Vector3 p0 = default, p1 = default;
+                if (!ExplorerView && graph.TryGetCrossing(link.a, link.b, out int boxA, out int boxB) &&
+                    boxA < containerMarkers.Length && boxB < containerMarkers.Length && containerMarkers[boxA] && containerMarkers[boxB])
+                {
+                    var ma = containerMarkers[boxA];
+                    var mb = containerMarkers[boxB];
+                    visible = ma.gameObject.activeInHierarchy && mb.gameObject.activeInHierarchy;
+                    if (visible)
+                    {
+                        p0 = ma.bounds.center + Vector3.up * .4f;
+                        p1 = mb.bounds.center + Vector3.up * .4f;
+                    }
+                }
+                else
+                {
+                    var a = roomAnchors[link.a];
+                    var b = roomAnchors[link.b];
+                    // 探索者视图不画后院的线：它表示箱女一次转移够得着，探索者看了会以为玄関能直通土蔵
+                    visible = a && b && a.gameObject.activeInHierarchy && b.gameObject.activeInHierarchy
+                              && !(ExplorerView && link.kind == HouseGraph.LinkKind.Yard);
+                    if (visible)
+                    {
+                        p0 = a.position + Vector3.up * .5f;
+                        p1 = b.position + Vector3.up * .5f;
+                    }
+                }
                 line.enabled = visible;
                 if (!visible) continue;
-                Vector3 p0 = a.position + Vector3.up * .5f, p1 = b.position + Vector3.up * .5f;
                 // 一条往上鼓的弧线，看得出是“连过去”的
                 float lift = link.kind == HouseGraph.LinkKind.Yard ? Vector3.Distance(p0, p1) * .25f : 1.2f;
                 const int n = 12;

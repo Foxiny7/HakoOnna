@@ -24,7 +24,7 @@ namespace HakoOnna.Multiplayer
         private static Font serif, mono;
         private static bool loaded;
         private static GUIStyle text, hidden;
-        private static Texture2D taper, dot, ring, fall;
+        private static Texture2D taper, dot, ring, fall, arrow;
         // The menus' baked backings (Assets/_Art/UI/Resources/UI, Tools~/ui_textures.py): damp dark paper, the stain
         // of blood under what is chosen, ink run into wet paper under words on the picture. Null if missing.
         private static Texture2D paper, blood, wash;
@@ -88,6 +88,32 @@ namespace HakoOnna.Multiplayer
             for (int y = 0; y < 64; y++)
                 fall.SetPixel(0, y, new Color(1, 1, 1, Mathf.SmoothStep(1, 0, y / 63f)));
             fall.Apply(false, true);
+
+            // An arrowhead pointing right, notched at the back (her edge markers), each pixel sampled 4 x 4.
+            arrow = New(64, 64);
+            for (int y = 0; y < 64; y++)
+                for (int x = 0; x < 64; x++)
+                {
+                    int inside = 0;
+                    for (int sy = 0; sy < 4; sy++)
+                        for (int sx = 0; sx < 4; sx++)
+                        {
+                            float px = x + (sx + .5f) / 4f, up = Mathf.Abs(y + (sy + .5f) / 4f - 32f);
+                            if (px >= 8f && up <= 26f * (1f - (px - 8f) / 50f) && px >= 8f + 16f * (1f - up / 26f)) inside++;
+                        }
+                    arrow.SetPixel(x, y, new Color(1, 1, 1, inside / 16f));
+                }
+            arrow.Apply(false, true);
+        }
+
+        // An arrowhead of `size` pixels centred on `centre`, turned `degrees` clockwise from pointing right.
+        internal static void Pointer(Vector2 centre, float size, float degrees, Color color)
+        {
+            if (Event.current.type != EventType.Repaint || color.a <= .004f) return;
+            var matrix = GUI.matrix;
+            GUIUtility.RotateAroundPivot(degrees, centre);
+            Draw(arrow, new Rect(centre.x - size / 2, centre.y - size / 2, size, size), color);
+            GUI.matrix = matrix;
         }
 
         private static Texture2D New(int width, int height) =>

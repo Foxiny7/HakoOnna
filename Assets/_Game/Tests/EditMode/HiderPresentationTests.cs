@@ -24,6 +24,9 @@ namespace HakoOnna.Tests
             Assert.That(body.gameObject.activeSelf, Is.False);
         }
 
+        // Any two containers in one room, or in rooms beside each other on the same floor; up or down the stairs and across
+        // the yard only the crossing pairs the user approved on 2026-12-03 (the storehouse from the hall and the kitchen,
+        // no longer from the bath). Every container still reaches every other one, a transfer at a time.
         [Test]
         public void AllHouseContainersReachEachOtherInLocalSteps()
         {
@@ -35,16 +38,102 @@ namespace HakoOnna.Tests
                 Assert.AreEqual(45, boxes.Length);
                 var graph = root.GetComponentInChildren<HakoOnna.Art.HouseGraph>();
                 CollectionAssert.AreEqual(boxes, graph.containers);
-                int kitchen = graph.RoomIndex("Daidokoro"), store = graph.RoomIndex("Kura");
+                int kitchen = graph.RoomIndex("Daidokoro"), store = graph.RoomIndex("Kura"), hall = graph.RoomIndex("Genkan");
                 Assert.IsTrue(graph.TryGetLink(kitchen, store, out var kind));
                 Assert.AreEqual(HakoOnna.Art.HouseGraph.LinkKind.Yard, kind);
+                Assert.IsTrue(graph.TryGetLink(hall, store, out kind), "the storehouse from the hall");
+                Assert.AreEqual(HakoOnna.Art.HouseGraph.LinkKind.Yard, kind);
+                Assert.IsFalse(graph.Adjacent(graph.RoomIndex("Furo"), store), "the bath no longer reaches the storehouse");
+
+                string Name(int box) => boxes[box].transform.parent.name;
+                int Box(string name) => System.Array.FindIndex(boxes, b => b.transform.parent.name == name);
+                var pairs = new[]
+                {
+                    ("Oku_YofukuTansu_02", "Kodomo_Oshiire_01"), ("Daidokoro_Tsuzura_02", "Monooki_Nagamochi_01"),
+                    ("Genkan_GetaBako_02", "Kura_YofukuTansu_03"), ("Daidokoro_Tsuzura_02", "Kura_YofukuTansu_03"),
+                };
+                bool Pair(int a, int b) => System.Array.Exists(pairs, p =>
+                    (p.Item1 == Name(a) && p.Item2 == Name(b)) || (p.Item1 == Name(b) && p.Item2 == Name(a)));
+                Assert.AreEqual(pairs.Length, graph.crossings.Length);
+                foreach (var (a, b) in pairs) Assert.IsTrue(graph.IsCrossing(Box(a), Box(b)), a + " ↔ " + b);
+
+                var steps = new int[boxes.Length];
                 for (int a = 0; a < boxes.Length; a++)
+                {
                     for (int b = 0; b < boxes.Length; b++)
                     {
-                        int hops = graph.Hops(graph.RoomOf(a), graph.RoomOf(b));
-                        Assert.That(hops, Is.GreaterThanOrEqualTo(0));
-                        Assert.AreEqual(a != b && hops <= 1, graph.CanTransfer(a, b));
+                        int ra = graph.RoomOf(a), rb = graph.RoomOf(b);
+                        bool linked = graph.TryGetLink(ra, rb, out var link);
+                        bool expected = a != b && (ra == rb || (linked && (link == HakoOnna.Art.HouseGraph.LinkKind.Wall || Pair(a, b))));
+                        Assert.AreEqual(expected, graph.CanTransfer(a, b), Name(a) + " → " + Name(b));
+                        if (expected && graph.AreaOf(a) != graph.AreaOf(b))
+                            Assert.IsTrue(Pair(a, b), Name(a) + " → " + Name(b) + ": another floor or building outside a crossing pair");
                     }
+                    graph.Transfers(a, steps);
+                    for (int b = 0; b < boxes.Length; b++)
+                        Assert.That(steps[b], Is.GreaterThanOrEqualTo(0), Name(a) + " never reaches " + Name(b));
+                }
+            }
+            finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(house); }
+        }
+
+        // Her bottom bar (HiderRoutes, 2026-12-03): only the rooms she can go to from where she is, and for each other part
+        // of the house the crossing box to go by.
+        [Test]
+        public void HiderBarListsReachableRoomsAndTheCrossingToGoBy()
+        {
+            var house = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene(LocalSession.HouseScene);
+            try
+            {
+                var root = System.Array.Find(house.GetRootGameObjects(), obj => obj.name == "House_Blockout");
+                var graph = root.GetComponentInChildren<HakoOnna.Art.HouseGraph>();
+                int Box(string name) => System.Array.FindIndex(graph.containers, c => c.transform.parent.name == name);
+                int Room(string id) => graph.RoomIndex(id);
+                var rooms = new System.Collections.Generic.List<int>();
+                var areas = new System.Collections.Generic.List<int>();
+                var steps = new int[graph.containers.Length];
+                const int ground = HakoOnna.Art.HouseGraph.GroundFloor, upper = HakoOnna.Art.HouseGraph.UpperFloor,
+                    store = HakoOnna.Art.HouseGraph.Storehouse;
+
+                // The back room, not in its stair box: the children's room upstairs is not on the bar; the way up is the wardrobe.
+                int wardrobe = Box("Oku_YofukuTansu_02");
+                int other = System.Array.FindIndex(graph.containers, c =>
+                    c.transform.parent.name.StartsWith("Oku_") && c.transform.parent.name != "Oku_YofukuTansu_02");
+                Assert.GreaterOrEqual(other, 0);
+                graph.ReachableRooms(other, rooms);
+                CollectionAssert.AreEquivalent(new[] { Room("Zashiki"), Room("Nando") }, rooms);
+                graph.Transfers(other, steps);
+                Assert.AreEqual(wardrobe, graph.NearestGate(other, upper, steps));
+                // In the wardrobe: upstairs is on the bar, after the rooms on her own floor.
+                graph.ReachableRooms(wardrobe, rooms);
+                Assert.AreEqual(Room("Kodomo"), rooms[rooms.Count - 1]);
+                Assert.AreEqual(3, rooms.Count);
+
+                // The hall's shoe cabinet by the front door: the storehouse is on the bar; the way up is the back stairs.
+                int cabinet = Box("Genkan_GetaBako_02");
+                graph.ReachableRooms(cabinet, rooms);
+                CollectionAssert.Contains(rooms, Room("Kura"));
+                graph.AreasAcross(cabinet, areas);
+                CollectionAssert.AreEqual(new[] { upper, store }, areas);
+                graph.Transfers(cabinet, steps);
+                Assert.AreEqual(Box("Daidokoro_Tsuzura_02"), graph.NearestGate(cabinet, upper, steps));
+                Assert.AreEqual(cabinet, graph.NearestGate(cabinet, store, steps), "she is in it already");
+
+                // Deep in the storehouse: no other room on the bar, the way back is its wardrobe, which leads to the hall
+                // and the kitchen.
+                int chest = Box("Kura_Nagamochi_02");
+                graph.ReachableRooms(chest, rooms);
+                Assert.IsEmpty(rooms);
+                graph.AreasAcross(chest, areas);
+                CollectionAssert.AreEqual(new[] { ground }, areas);
+                graph.Transfers(chest, steps);
+                int storeWardrobe = Box("Kura_YofukuTansu_03");
+                Assert.AreEqual(storeWardrobe, graph.NearestGate(chest, ground, steps));
+                graph.ReachableRooms(storeWardrobe, rooms);
+                CollectionAssert.AreEquivalent(new[] { Room("Genkan"), Room("Daidokoro") }, rooms);
+                // The kitchen's wicker trunk is both the back stairs' box and a way out to the storehouse.
+                graph.GateLeads(Box("Daidokoro_Tsuzura_02"), areas);
+                CollectionAssert.AreEqual(new[] { upper, store }, areas);
             }
             finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(house); }
         }

@@ -10,6 +10,8 @@ namespace HakoOnna.Art
     /// 玩法代码只读它，不要再按物体名字推断房间。
     /// <para>相邻（Link）的含义是“藏匿者一次普通转移够得着”：共用一面墙，或者中间只隔一段没有容器的走廊，
     /// 或者由楼梯 / 后院连着。和有没有门无关。</para>
+    /// <para>楼梯、后院连着的两个房间（2026-12-03 用户定）：只有 <see cref="crossings"/> 里的那一对容器之间能转移，
+    /// 跨楼层、跨主屋和土蔵都只走这几对。同一层、同一栋的相邻房间照旧任意两个容器都能去。</para>
     /// </summary>
     public sealed class HouseGraph : MonoBehaviour
     {
@@ -44,12 +46,24 @@ namespace HakoOnna.Art
             public LinkKind kind;
         }
 
+        /// <summary>楼梯、后院的固定通道：两个容器（containers 的下标），各在楼梯 / 后院连着的一个房间里。</summary>
+        [Serializable]
+        public struct Crossing
+        {
+            public int a, b;
+        }
+
+        /// <summary>容器所在的区域：主屋一楼、主屋二楼、土蔵（<see cref="AreaOf"/>）。</summary>
+        public const int GroundFloor = 0, UpperFloor = 1, Storehouse = 2;
+
         public RoomInfo[] rooms = Array.Empty<RoomInfo>();
         public Link[] links = Array.Empty<Link>();
         /// <summary>全部容器，顺序和 House_Blockout/Containers 下 GetComponentsInChildren 的顺序一致。</summary>
         public ContainerVisual[] containers = Array.Empty<ContainerVisual>();
         /// <summary>containers[i] 所在的房间下标。</summary>
         public int[] containerRoom = Array.Empty<int>();
+        /// <summary>楼梯、后院只能走的那几对容器（见 <see cref="Crossing"/>）。为空时（旧场景）楼梯、后院连着的房间任意容器都能去。</summary>
+        public Crossing[] crossings = Array.Empty<Crossing>();
 
         int[,] hops;
 
@@ -107,11 +121,67 @@ namespace HakoOnna.Art
             }
         }
 
-        /// <summary>一次普通转移能不能从容器 from 到容器 to：同房间，或两个房间相邻。</summary>
+        /// <summary>
+        /// 一次转移能不能从容器 from 到容器 to：同房间；同一层、同一栋的相邻房间；楼梯、后院连着的房间只走
+        /// <see cref="crossings"/> 里的那一对。
+        /// </summary>
         public bool CanTransfer(int from, int to)
         {
             int a = RoomOf(from), b = RoomOf(to);
-            return from != to && a >= 0 && b >= 0 && (a == b || Adjacent(a, b));
+            if (from == to || a < 0 || b < 0) return false;
+            if (a == b) return true;
+            if (!TryGetLink(a, b, out var kind)) return false;
+            return kind == LinkKind.Wall || crossings.Length == 0 || IsCrossing(from, to);
+        }
+
+        /// <summary>from、to 是不是一对楼梯 / 后院的固定通道（不分先后）。</summary>
+        public bool IsCrossing(int from, int to)
+        {
+            foreach (var c in crossings)
+                if ((c.a == from && c.b == to) || (c.a == to && c.b == from)) return true;
+            return false;
+        }
+
+        /// <summary>楼梯 / 后院连着的两个房间之间的那一对容器；没有返回 false。</summary>
+        public bool TryGetCrossing(int roomA, int roomB, out int boxA, out int boxB)
+        {
+            foreach (var c in crossings)
+            {
+                int ra = RoomOf(c.a), rb = RoomOf(c.b);
+                if (ra == roomA && rb == roomB) { boxA = c.a; boxB = c.b; return true; }
+                if (ra == roomB && rb == roomA) { boxA = c.b; boxB = c.a; return true; }
+            }
+            boxA = boxB = -1;
+            return false;
+        }
+
+        /// <summary>容器在哪个区域：<see cref="GroundFloor"/>、<see cref="UpperFloor"/> 或 <see cref="Storehouse"/>；不认识的容器为 -1。</summary>
+        public int AreaOf(int container)
+        {
+            int room = RoomOf(container);
+            if (room < 0) return -1;
+            return rooms[room].building == 1 ? Storehouse : rooms[room].floor == 1 ? UpperFloor : GroundFloor;
+        }
+
+        /// <summary>从容器 from 出发，到每个容器最少要转移几次（按 <see cref="CanTransfer"/>，不管容器现在能不能藏）；
+        /// 自己为 0，走不到为 -1。result 的长度要等于容器数。</summary>
+        public void Transfers(int from, int[] result)
+        {
+            for (int i = 0; i < result.Length; i++) result[i] = -1;
+            if (from < 0 || from >= result.Length) return;
+            result[from] = 0;
+            var queue = new Queue<int>();
+            queue.Enqueue(from);
+            while (queue.Count > 0)
+            {
+                int u = queue.Dequeue();
+                for (int v = 0; v < result.Length; v++)
+                {
+                    if (result[v] >= 0 || !CanTransfer(u, v)) continue;
+                    result[v] = result[u] + 1;
+                    queue.Enqueue(v);
+                }
+            }
         }
 
         /// <summary>从 roomA 到 roomB 最少要换几次房间；同一个房间为 0，走不到为 -1。</summary>

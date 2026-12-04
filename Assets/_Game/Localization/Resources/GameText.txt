@@ -166,12 +166,32 @@ map.metres	{0} 米	{0}m	小地图上到目的地的路程和比例尺、Tab 地�
 
 # ---- 她的界面（NetworkHider、GhostSight）----
 hider.occupied	无法藏入	Occupied	要转移去的箱子这会儿不能藏
-hider.notAdjacent	不相邻	Not adjacent
+hider.notAdjacent	无法从此处转移	Out of reach from here	地图上点了一次转移到不了的箱子（2026-12-03 起楼梯、后院只走固定的那一对）
 hider.denied	无法转移。	Transfer unavailable.
-hider.recovering	恢复中 {0:F1} 秒	Recovering {0:F1}s	{0} = 还要等几秒
+hider.recovering	恢复中 {0:F1} 秒	Recovering {0:F1}s	{0} = 还要等几秒；地图上显示在底部栏
+hider.wait	恢复中　{0} 秒	Recovering {0}s	准星下面的冷却倒计时，冷却中按 E 时变红（2026-12-03）；{0} = 还要等几秒（整数）
 hider.marker	{0} {1} 米	{0} {1}m	屏幕边上的箱子标记：{0} = 房间，{1} = 几米
-hider.help	E：转移   1–9：房间   W/A/D：查看其他房间   S：返回   Tab：地图   Esc：菜单	E: transfer   1–9: room   W/A/D: browse   S: return   Tab: map   Esc: menu
-hider.mapHelp	Tab：关闭   右键：旋转视角   滚轮：缩放   Z/X/C：楼层   点击：转移   中键：查看房间	Tab: close   RMB: orbit   Wheel: zoom   Z/X/C: floors   Click: transfer   MMB: view room
+hider.target	{0}　{1} 米	{0}  {1}m	准星下面选中的箱子：{0} = 房间 容器，{1} = 几米
+hider.targetMore	{0}　{1}	{0}  {1}	在上一条后面接“通往二楼”“前往二楼”这类说明
+hider.via	{0}　经由 {1}	{0} via {1}	底部栏右端：{0} = 前往二楼 等，{1} = 要先去的那个箱子（房间 容器）
+hider.toUp	前往二楼	Upstairs
+hider.toDown	前往一楼	Downstairs
+hider.toKura	前往土仓	To the storehouse
+hider.toMain	返回主屋	Back to the house
+hider.leadsUp	通往二楼	Leads upstairs	选中的箱子是楼梯口那一对的这一头
+hider.leadsDown	通往一楼	Leads downstairs
+hider.leadsKura	通往土仓	Leads to the storehouse	玄关、厨房各有一个
+hider.leadsMain	通往主屋	Leads to the house
+hider.help	E：转移   1–9：查看相邻房间   右键或 S：返回   Tab：地图   Esc：菜单	E: transfer   1–9: look into a room   RMB or S: return   Tab: map   Esc: menu	W/A/D 和地图中键 2026-12-03 去掉
+hider.mapHelp	Tab：关闭   右键：旋转视角   滚轮：缩放   Z/X/C：楼层   左键：转移	Tab: close   RMB: orbit   Wheel: zoom   Z/X/C: floors   LMB: transfer
+box.Oshiire	壁橱	Closet	她界面上的容器名，按场景里的名字（Oku_YofukuTansu_02 的中间一段）；hud.kind* 是相框里带冠词的那一套
+box.YofukuTansu	西式衣柜	Wardrobe
+box.ChaTansu	茶柜	Tea cabinet
+box.GetaBako	鞋柜	Shoe cabinet
+box.Tansu	抽屉柜	Chest of drawers
+box.Nagamochi	长木箱	Long chest
+box.Tsuzura	藤箱	Wicker trunk
+box.Komebitsu	米柜	Rice bin
 
 # ---- 死后观战（SpectatorView）----
 spectator.taken	你被带走了	You were taken	【建议】这句；结算页也用“被带走”（界面方案 5.4）

@@ -27,6 +27,15 @@ namespace HakoOnna.Multiplayer
             return GameText.TryGet("room." + info.id, out var name) ? name : info.label;
         }
 
+        // A container as her screen names it: the room, then the kind (from the scene name, "Oku_YofukuTansu_02").
+        internal static string Box(HouseGraph graph, int box)
+        {
+            string room = Room(graph, graph.RoomOf(box));
+            var parts = graph.containers[box].transform.parent.name.Split('_');
+            if (parts.Length < 2) return room;
+            return room + " " + (GameText.TryGet("box." + parts[1], out var kind) ? kind : parts[1]);
+        }
+
         // By the name the map gives the landmark (HouseMapProxy.landmarkLabels).
         internal static string Landmark(string label) => GameText.TryGet("landmark." + label, out var name) ? name : label;
 

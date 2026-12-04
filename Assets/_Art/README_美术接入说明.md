@@ -144,6 +144,7 @@
   - 同一层的相邻是按房间范围算的：共用一面墙（重叠 ≥ 0.5 m），或隔着一段没有容器的走廊正对着。楼梯两条（台所↔物置、奥の間↔子供部屋）和后院一条（風呂↔土蔵）是手写的（`SpecialLinks`）。
   - 算出来的 26 条和程序 `HiderRoutes` 里手写的 26 条完全一致（生成日志里 `[Hako Art] HouseGraph：` 那一行会列出来，以后改了户型可以对）。任意两个有容器的房间最多隔 5 次换房间。
   - 台所↔土蔵那条当天稍后用户定了要加，见下一节（现在是 27 条）。
+  - 2026-12-03 起後院的風呂↔土蔵换成玄関↔土蔵，楼梯、后院只走固定的一对容器，见“郁子转移：楼梯、土蔵的固定容器”。
 - **RoomVantage**（`Gameplay/RoomVantages/Vantage_<房间>`，16 个）：每个有容器的房间一个靠天花板的机位，朝房间中心偏下。从四个角和四面墙正中这八个位置里挑：往每个容器和地面上 3×3 个点打射线，看得见的越多越好，镜头前 1.8 m 内有东西挡着（屏风、高柜子）要扣分；尽量正对着容器的正面，不落在到顶的柜子里；细长的房间（風呂、縁側）从短边正中顺着长边看。
 - **HouseMapProxy**（`Scripts/HouseMapProxy.cs`，生成在 `Gameplay/HouseMapProxy`，默认关着，在真房子正下方 300 m）：每个房间一块地板（有容器的亮一点、走廊暗一点、楼梯间是木色并且有一级级升上去的踏步）、0.7 m 高的矮墙（门洞留空，窗照样是墙）、每个容器一个小方块、楼梯和后院的蓝色弧线。一楼 / 二楼 / 土蔵是三个子节点，可以错开摆、单独隐藏。
   - 材质 `Materials/Detail/MP_Map*.mat` 用自己的着色器 `Shaders/HakoMapUnlit.shader`（纯色，不受光、**不受雾**）。
@@ -222,7 +223,7 @@
   - **能开的两组玻璃拉门留门洞**（2026-12-03）：`GlassDoor_Engawa_1`（座敷前）、`GlassDoor_EngawaE_1`（東縁側东面）V1.4 起能用室外钥匙打开、走进主庭园，所以矮墙上留了门洞，两种视图都一样。图上不画锁，也不算出口（主庭园四周是竹篱笆和围墙）。另外两组（`_0`）照旧锁着，还画成墙。生成时按场景里 `Doors/` 下这两扇门的位置找墙上的开口，找不到时日志里会警告。这一条和去掉仏壇，用户 2026-12-03 看图后定稿。
   - **名字挂点**：`landmarks` / `landmarkLabels`，3 个出口加金庫（2026-12-03 起没有仏壇）。写法和房间名一样，由玩法用 OnGUI 写。
   - **容器**：探索者视图一打开，全部刷成 `HouseMapProxy.ExplorerUnopened`（黄）。玩法再按每个人自己的记录，把开过的刷成 `ExplorerOpened`（绿）。绿色比黄色暗一截，分不清红绿的玩家靠亮度也能分开。
-  - **后院的两条蓝线不画**（風呂↔土蔵、台所↔土蔵）：它们表示藏起来的女孩一次转移够得着，不是能走的路。土蔵留在原地，用 `Explode(gap, 0)`。
+  - **后院的两条蓝线不画**（玄関↔土蔵、台所↔土蔵；2026-12-03 以前是風呂↔土蔵）：它们表示藏起来的女孩一次转移够得着，不是能走的路。土蔵留在原地，用 `Explode(gap, 0)`。
 - **场景里只多了地图**：
   - 全是内置立方体，没有碰撞体，不投影。
   - 细节网格文件按网格内容和 HEAD 比对过，没有变。容器 45 个：0 变动。
@@ -427,6 +428,22 @@
 - **检查工具**：`Hako → Art → 9f 阴影检查`（`Editor/ArtSnapshot.Shadows.cs`）。照探索者在游戏里看到的样子拍（手电在眼睛左下前方，不在镜头上），每个机位拍开 / 关手电两张；可以临时改参数各拍一遍、给每组计时、拍藏起来的女孩突脸特写和藏起来的女孩视角，用法在文件开头的注释里。
 - **手电的发光点放低（已做）**：单纯放到眼睛左下约 50 cm 时，物体在地上和墙上有真正的影子，但面前有齐腰的矮柜、屏风时光会被整个挡住（对比 1 最后两行）。用户要求参考别的游戏：改成起源引擎的做法（正下方、近处和被挡时自动收回），对比图是对比 7、对比 8，2026-11-26 用户看过图后让美术直接改进了 `NetworkPlayer.Inspection.cs`，细节在下面“给程序（GPT）的接口 → 手电：发光点放低”。
 - **【待定】烘焙**：现在没有烘焙，全是实时阴影（场景每轮重新生成，烘焙跟不上）。美术圣经 2.2 原写“固定光源全部烘焙”，2026-11-26 用户同意后改成“目前用实时阴影，烘焙待定”。
+
+## 郁子转移：楼梯、土蔵的固定容器（2026-12-03，「郁子方游玩方式优化」会话，没提交）
+
+- **用户定的**（2026-12-03）：跨楼层只能走楼梯口那一对容器（“楼梯容器听你的”）；土蔵也要有地方能过去，“大堂的容器挺符合的”；两条建议都照办（“都按建议”）。
+- **`HouseGraph.crossings`**：4 对固定容器。楼梯、后院（`Stairs` / `Yard`）两头的房间之间，只有这一对能互相转移；同层隔壁（`Wall`）照旧是任意容器。
+  | 连接 | 这一头 | 那一头 |
+  |---|---|---|
+  | 奥の間↔子供部屋（楼梯） | `Oku_YofukuTansu_02` | `Kodomo_Oshiire_01` |
+  | 台所↔物置（后楼梯） | `Daidokoro_Tsuzura_02` | `Monooki_Nagamochi_01` |
+  | 玄関↔土蔵（后院） | `Genkan_GetaBako_02` | `Kura_YofukuTansu_03` |
+  | 台所↔土蔵（后院） | `Daidokoro_Tsuzura_02` | `Kura_YofukuTansu_03` |
+  - 台所的葛籠离勝手口 2.5 m，所以它既通二楼、也通土蔵；土蔵只有西式衣柜通主屋。
+- **風呂↔土蔵 换成 玄関↔土蔵**：还是 27 条相邻，后院这条的另一头从風呂改成玄関（用户说的“大堂”是玄関，10.9 × 10 m 的那间）。台所↔土蔵不变（2026-11-22 定的勝手口通土蔵）。
+- **生成器**：`HouseBlockoutGenerator.HouseGraph.cs` 的 `SpecialLinks` 和新表 `CrossingPairs`。生成时逐对核对：名字找得到、两头的房间有楼梯或后院的连接、每条楼梯和后院的连接都有一对；不对就报错，`crossings` 留空。`crossings` 是空的时候退回原来的规则（相邻房间的任意容器），旧场景照样能玩。
+- **只改场景里这一处的补丁**：`Hako → Art → 9i 楼梯、土蔵的固定通道（场景里别的不动）`（`HouseBlockoutGenerator.CrossingsPatch.cs`，批处理用 `PatchCrossingsBatch`）。它把 `HouseGraph` 里 風呂↔土蔵 那条原地换成 玄関↔土蔵（下标不变，地图的连线还对得上），填上 `crossings`，把地图上那条线改名 `Link_<a>_<b>`；跑第二遍什么都不变。
+- **地图上的线**：郁子的地图里，楼梯和后院的蓝线从房间中心改成连那一对容器的小方块（两个方块都显示时才画）。探索者的地图照旧：线连房间中心，后院的线不画，看不出哪个箱子是通道。
 
 ## 游戏图标（2026-12-03，外观已定稿，已设进 Player Settings，不用程序接）
 
@@ -710,8 +727,13 @@ drag.End();                        // 结束：模型的位置、朝向、缩放
 var graph = FindFirstObjectByType<HouseGraph>();
 int box   = Array.IndexOf(graph.containers, container.GetComponentInChildren<ContainerVisual>()); // 容器下标
 int room  = graph.RoomOf(box);                       // 容器在哪个房间（rooms 的下标）
-bool ok   = graph.CanTransfer(fromBox, toBox);       // 一次转移能不能到：同房间，或两个房间相邻
-graph.Neighbours(room, list);                        // 通道栏：相邻的房间
+bool ok   = graph.CanTransfer(fromBox, toBox);       // 一次转移能不能到：同房间；同层隔壁（Wall）的任意容器；
+                                                     // 楼梯、后院只在固定的那一对之间（crossings，2026-12-03）
+graph.IsCrossing(boxA, boxB);                        // 这两个容器是不是固定的一对（不分先后）
+graph.TryGetCrossing(roomA, roomB, out int a, out int b); // 两个房间之间那一对容器（只有楼梯、后院有）
+graph.AreaOf(box);                                   // HouseGraph.GroundFloor 0 / UpperFloor 1 / Storehouse 2
+graph.Transfers(fromBox, steps);                     // steps[i] = 到容器 i 最少转移几次，到不了 = -1
+graph.Neighbours(room, list);                        // 相邻的房间（不管有没有能转移的容器）
 graph.TryGetLink(room, other, out var kind);         // Wall = 同层隔壁；Stairs = 楼梯；Yard = 后院
 graph.LeadsToward(room, other, r => 条件);           // 方向徽标：往 other 走是不是离“满足条件的房间”更近
 graph.Hops(roomA, roomB);                            // 最少换几次房间
@@ -721,6 +743,7 @@ graph.RoomAt(worldPosition);                         // 一个点在哪个房间
 - `containers` 的顺序就是 `House_Blockout/Containers` 下 `GetComponentsInChildren<ContainerVisual>()` 的顺序。
 - 通道栏的图标：`kind == Stairs` 时比较两个房间的 `floor`（去更高的是 ↑，更低的是 ↓）；`kind == Yard` 时看 `building`（去土蔵是 ⌂，回主屋是 ↩）。
 - 相邻关系现在是 27 条：`HiderRoutes` 手写的 26 条 + 台所↔土蔵（用户 2026-11-22 定）。所以 `HiderRoutes` 可以改成读这张图：转移规则换成 `CanTransfer`（“每对相邻房间只连最近的一对容器”那一条按 V1.3 取消），服务器校验也用它。
+- 2026-12-03：楼梯、后院又改回只走一对容器，但这一对是用户定的固定容器（`crossings`），不是“最近的一对”；同层隔壁照旧任意容器。風呂↔土蔵换成了玄関↔土蔵。游戏里的通道栏、准星下的说明、地图都按 `CanTransfer` 和 `crossings` 走（`HiderRoutes.cs` 里的 `ReachableRooms`、`AreasAcross`、`NearestGate`、`GateLeads`）。
 - 没有容器的房间（廊下、楼梯间等 8 个）也在 `rooms` 里，但不参与相邻：隔着走廊正对的两个房间已经直接连上了。
 
 **2. 房间机位**（视角转移）

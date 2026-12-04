@@ -54,7 +54,7 @@ namespace HakoOnna.Multiplayer
         private Vector3 localStart;
         private bool recordedStart;
         private bool reported;
-        private bool hiderCheck, blockedTransfer, cooldownHeld;
+        private bool hiderCheck, blockedTransfer, cooldownHeld, hiderPlaced;
         private int hiderStep, initialBox, expectedSector = -1;
         private int[] nearby;
         private bool groundCheck, keptFull, swapped, contested;
@@ -562,6 +562,16 @@ namespace HakoOnna.Multiplayer
             {
                 var session = FindFirstObjectByType<LocalSession>();
                 var explorer = players[0];
+                // The explorers start out at the car since the gate intro (2026-12-01), past the 12 m a roll carries from
+                // the entrance hall: the server stands this one by her first box, and every peer waits a second for that
+                // to arrive before choosing the boxes by their distance from the explorer.
+                if (manager.IsServer && !hiderPlaced)
+                {
+                    hiderPlaced = true;
+                    var stand = session.Containers[hider.Current].transform.parent.Find("InteractPoint");
+                    explorer.TestStandAt(stand ? stand.position : session.Containers[hider.Current].transform.position, 0f);
+                }
+                if (elapsed < 1) return;
                 if (nearby == null)
                 {
                     initialBox = hider.Current;
@@ -587,7 +597,8 @@ namespace HakoOnna.Multiplayer
                         hider.Transfer(nearby[2]);
                         hiderStep++;
                     }
-                    else if (hiderStep == 2 && elapsed > 8)
+                    // After the cooldown the transfer from step 1 started (20 s since 2026-12-03, GameConfig).
+                    else if (hiderStep == 2 && elapsed > 5 + Cooldown(session))
                     {
                         cooldownHeld = hider.Current == nearby[1];
                         hider.Transfer(nearby[2]);
@@ -600,8 +611,12 @@ namespace HakoOnna.Multiplayer
                     expectedSector = (Mathf.RoundToInt(Mathf.Atan2(delta.x, delta.z) * Mathf.Rad2Deg / 45) + 8) % 8;
                 }
             }
-            if (elapsed > 12) WriteReport(manager, players);
+            // Every peer waits out the cooldown: the explorer's client has no hider object (privacy) and must still be
+            // there for the second roll.
+            if (elapsed > 9 + Cooldown(FindFirstObjectByType<LocalSession>())) WriteReport(manager, players);
         }
+
+        private static float Cooldown(LocalSession session) => (float)session.Config.ToRulesSettings().TransferCooldownSeconds;
 
         // -hakoSpectateSmoke (host, or a dedicated server and two clients): a ghost that exists only in the rules sits in
         // the Genkan shoe cabinet. The explorer with the higher client id opens it and is taken. Once that pawn is gone,

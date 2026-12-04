@@ -88,10 +88,10 @@ namespace HakoOnna.Multiplayer
         }
 
         // A reachable box behind the camera still has a directional edge marker.
-        private bool EdgeMarker(int id, out Vector2 pixel)
+        private bool EdgeMarker(int id, out Vector2 pixel, out Vector2 dir)
         {
             Vector3 projected = camera.WorldToViewportPoint(boxes[id].center);
-            var dir = new Vector2(projected.x - .5f, projected.y - .5f);
+            dir = new Vector2(projected.x - .5f, projected.y - .5f);
             if (projected.z > 0 && Mathf.Abs(dir.x) < .46f && Mathf.Abs(dir.y) < .43f)
             {
                 pixel = default;
@@ -111,21 +111,52 @@ namespace HakoOnna.Multiplayer
             return session.Routes.TransferKind(current, id) switch { 0 => reachable, 1 => otherRoom, _ => exit };
         }
 
+        private readonly System.Collections.Generic.List<Rect> placed = new();
+
+        private bool Covers(Rect rect)
+        {
+            foreach (var other in placed) if (other.Overlaps(rect)) return true;
+            return false;
+        }
+
         internal void DrawMarkers(int current, int choice)
         {
+            // Kept clear of her bar along the bottom, and of each other: a marker that would cover one already drawn
+            // moves up a row (down when there is no room above).
+            placed.Clear();
+            float floor = Screen.height - HudSkin.Px(270);
             for (int i = 0; i < boxes.Length; i++)
             {
-                if (!highlighted[i] || !EdgeMarker(i, out var pixel)) continue;
+                if (!highlighted[i] || !EdgeMarker(i, out var pixel, out var dir)) continue;
                 var tint = TargetMaterial(current, i, choice).GetColor("_Tint");
-                tint.a = Mathf.Max(tint.a, .85f);
-                var metres = Mathf.RoundToInt(Vector3.Distance(boxes[current].center, boxes[i].center));
+                float distance = Vector3.Distance(boxes[current].center, boxes[i].center);
+                var metres = Mathf.RoundToInt(distance);
                 var text = GameText.Get("hider.marker", UiText.Room(session.Routes, session.Routes.RoomOf(i)), metres);
-                // As wide as its text (the English room names run long), on a dark strip with a line in the box's colour.
-                float width = HudSkin.Size(text, 18f).x + HudSkin.Px(28), height = HudSkin.Px(32);
-                var rect = new Rect(Mathf.Clamp(pixel.x - width / 2, 0, Screen.width - width), Screen.height - pixel.y - height / 2, width, height);
-                HudSkin.Bar(rect, HudSkin.Faded(HudSkin.Ink, .6f));
-                HudSkin.Text(rect, text, 18f, tint);
+                // The user, 2026-12-03: a plate with an arrow, sized by distance. A box 4 m away or nearer is drawn at
+                // 1.25, one 24 m away or farther at .8 and a little fainter. The plate is as wide as its text (the
+                // English room names run long), with the arrow at the end the box lies towards.
+                float far = Mathf.InverseLerp(4f, 24f, distance), size = Mathf.Lerp(1.25f, .8f, far);
+                tint.a = Mathf.Lerp(1f, .8f, far);
+                float font = 19f * size, height = HudSkin.Px(36 * size), pad = HudSkin.Px(10 * size), head = HudSkin.Px(20 * size);
+                float width = HudSkin.Size(text, font).x + head + pad * 3;
+                var rect = new Rect(Mathf.Clamp(pixel.x - width / 2, 0, Screen.width - width),
+                    Mathf.Clamp(Screen.height - pixel.y - height / 2, 0, floor - height), width, height);
+                float step = height + HudSkin.Px(4), from = rect.y;
+                for (int tries = 0; tries < 24 && Covers(rect); tries++) rect.y -= step;
+                if (rect.y < 0 || Covers(rect))
+                {
+                    rect.y = from;
+                    for (int tries = 0; tries < 24 && Covers(rect) && rect.y + step <= floor - height; tries++) rect.y += step;
+                }
+                placed.Add(rect);
+                bool left = dir.x < 0;
+                HudSkin.Bar(rect, HudSkin.Faded(HudSkin.Ink, .84f));
+                HudSkin.Frame(rect, HudSkin.Faded(tint, .45f));
                 HudSkin.Bar(new Rect(rect.x, rect.yMax - HudSkin.Px(2), rect.width, HudSkin.Px(2)), tint);
+                HudSkin.Pointer(new Vector2(left ? rect.x + pad + head / 2 : rect.xMax - pad - head / 2, rect.center.y),
+                    head, Mathf.Atan2(-dir.y, dir.x) * Mathf.Rad2Deg, tint);
+                HudSkin.Text(new Rect(left ? rect.x + head + pad : rect.x, rect.y, rect.width - head - pad, rect.height),
+                    text, font, tint);
             }
         }
 
@@ -163,19 +194,34 @@ namespace HakoOnna.Multiplayer
             }
         }
 
-        internal int Pick(Vector2 pointer)
+        // The highlighted box under the crosshair; failing that, the one whose centre is nearest it on screen, within `snap`
+        // pixels (the user, 2026-12-03: transfers without exact aiming). -1 with none that near.
+        internal int Pick(Vector2 pointer, float snap)
         {
             var ray = camera.ScreenPointToRay(pointer);
-            float closest = float.PositiveInfinity;
-            int target = -1;
+            float closest = float.PositiveInfinity, nearest = snap * snap;
+            int target = -1, near = -1;
             for (int i = 0; i < boxes.Length; i++)
             {
-                if (!highlighted[i] || !boxes[i].IntersectRay(ray, out float depth) || depth >= closest) continue;
-                closest = depth;
-                target = i;
+                if (!highlighted[i]) continue;
+                if (boxes[i].IntersectRay(ray, out float depth) && depth < closest)
+                {
+                    closest = depth;
+                    target = i;
+                }
+                var screen = camera.WorldToScreenPoint(boxes[i].center);
+                if (screen.z <= 0) continue;
+                float distance = ((Vector2)screen - pointer).sqrMagnitude;
+                if (distance < nearest)
+                {
+                    nearest = distance;
+                    near = i;
+                }
             }
-            return target;
+            return target >= 0 ? target : near;
         }
+
+        internal Vector3 Centre(int box) => boxes[box].center;
 
         private readonly List<(MeshRenderer renderer, int box)> overlayTargets = new();
 

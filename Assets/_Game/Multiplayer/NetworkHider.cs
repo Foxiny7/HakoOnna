@@ -39,7 +39,7 @@ namespace HakoOnna.Multiplayer
                             session.Routes.CanTransfer(System.Array.IndexOf(session.Containers, c), System.Array.IndexOf(session.Containers, t))));
                 }
                 string captureBox = LocalSession.Argument("-hakoVisionBox");
-                if (captureBox.Length > 0 && LocalSession.Argument("-hakoVisionShot") != "")
+                if (captureBox.Length > 0 && (LocalSession.Argument("-hakoVisionShot") != "" || LocalSession.Argument("-hakoHiderShot") != ""))
                 {
                     int box = System.Array.FindIndex(session.Containers, c => c.transform.parent.name == captureBox);
                     if (box >= 0) start = box;

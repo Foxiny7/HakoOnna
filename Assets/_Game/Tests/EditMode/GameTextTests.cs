@@ -69,6 +69,8 @@ namespace HakoOnna.Tests
             foreach (ItemKind kind in System.Enum.GetValues(typeof(ItemKind))) Need("item." + kind);
             foreach (var name in ExplorerVisual.Names) Need("explorer." + name);
             Need("ghost.name");
+            // Her screen names a container by the middle of its scene name (UiText.Box, 2026-12-03).
+            foreach (var kind in HakoOnnaGhost.Kinds) Need("box." + kind);
             var house = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene(LocalSession.HouseScene);
             try
             {
@@ -95,7 +97,7 @@ namespace HakoOnna.Tests
             var table = Table();
             // The prefixes the table uses (Docs/HakoOnna_Localization.md §7); menu. to dialog. are the menus the UI session
             // is building. A new prefix goes in here too, or a key misspelt under it goes unnoticed.
-            var literal = new Regex("\"((?:ghost|explorer|item|room|landmark|session|hud|safe|map|hider|spectator" +
+            var literal = new Regex("\"((?:ghost|explorer|item|room|box|landmark|session|hud|safe|map|hider|spectator" +
                 "|menu|lobby|settings|pause|credits|dialog|intro)\\.[^\"\\s]*[^.\"\\s])\"");
             var missing = new List<string>();
             int named = 0;
