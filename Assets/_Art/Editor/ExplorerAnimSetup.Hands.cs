@@ -38,8 +38,9 @@ namespace HakoOnna.Art.EditorTools
             (HandsClip.Push, "UAL1", "Spell_Simple_Shoot", true),
             (HandsClip.NataChop, "UAL2", "Sword_Regular_A", false),
             (HandsClip.NataRecover, "UAL2", "Sword_Regular_A_Rec", false),
-            (HandsClip.KamaHook, "UAL2", "Melee_Hook", false),
-            (HandsClip.KamaRecover, "UAL2", "Melee_Hook_Rec", false),
+            // 镰刀：自己做的横挥（Tools~/explorer_kama.py，2026-12-03）。包里的 Melee_Hook 是空手的勾拳，刀身侧面扫过去、胳膊几乎伸直
+            (HandsClip.KamaHook, "Kama", "Kama_Strike", false),
+            (HandsClip.KamaRecover, "Kama", "Kama_Strike_Rec", false),
             (HandsClip.BokkenSwing, "UAL1", "Sword_Attack", false),
             (HandsClip.GunReady, "UAL1", "Pistol_Idle_Loop", false),
             (HandsClip.GunAim, "UAL1", "Pistol_Aim_Neutral", false),

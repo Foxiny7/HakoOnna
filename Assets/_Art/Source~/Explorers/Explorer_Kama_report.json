@@ -1,0 +1,882 @@
+{
+ "summary": {
+  "sweep_lead_max": 15.7,
+  "sweep_lead_mean": 11.783333333333333,
+  "hit_frame": {
+   "take": "Kama_Strike",
+   "frame": 12,
+   "t": 0.4,
+   "elbow": 83.6,
+   "pron": 50.3,
+   "roll": -9.7,
+   "flex": 47.7,
+   "dev": 13.0,
+   "arm_up": 66.5,
+   "torso": -19.1,
+   "reach_short_cm": 0.0,
+   "fist": [
+    -0.105,
+    -0.449,
+    1.294
+   ],
+   "tip": [
+    0.073,
+    -0.394,
+    1.496
+   ],
+   "tip_speed": 5.96,
+   "blade_vs_path": 9.7
+  },
+  "out_of_range": [],
+  "strike_seconds": 0.4666666666666667,
+  "rec_seconds": 0.6
+ },
+ "rows": [
+  {
+   "take": "Kama_Strike",
+   "frame": 0,
+   "t": 0.0,
+   "elbow": 80.6,
+   "pron": 17.6,
+   "roll": -24.2,
+   "flex": 3.6,
+   "dev": -8.6,
+   "arm_up": 14.7,
+   "torso": 0.0,
+   "reach_short_cm": 0.0,
+   "fist": [
+    -0.168,
+    -0.249,
+    1.02
+   ],
+   "tip": [
+    -0.122,
+    -0.501,
+    1.117
+   ]
+  },
+  {
+   "take": "Kama_Strike",
+   "frame": 1,
+   "t": 0.033,
+   "elbow": 84.5,
+   "pron": 22.7,
+   "roll": -25.1,
+   "flex": 4.5,
+   "dev": -9.4,
+   "arm_up": 19.0,
+   "torso": 2.1,
+   "reach_short_cm": 0.0,
+   "fist": [
+    -0.184,
+    -0.244,
+    1.04
+   ],
+   "tip": [
+    -0.132,
+    -0.492,
+    1.145
+   ],
+   "tip_speed": 0.92,
+   "blade_vs_path": 138.9
+  },
+  {
+   "take": "Kama_Strike",
+   "frame": 2,
+   "t": 0.067,
+   "elbow": 93.0,
+   "pron": 33.2,
+   "roll": -24.9,
+   "flex": 7.1,
+   "dev": -9.3,
+   "arm_up": 30.0,
+   "torso": 7.5,
+   "reach_short_cm": 0.0,
+   "fist": [
+    -0.224,
+    -0.228,
+    1.091
+   ],
+   "tip": [
+    -0.163,
+    -0.463,
+    1.217
+   ],
+   "tip_speed": 2.51,
+   "blade_vs_path": 138.9
+  },
+  {
+   "take": "Kama_Strike",
+   "frame": 3,
+   "t": 0.1,
+   "elbow": 102.4,
+   "pron": 42.4,
+   "roll": -20.4,
+   "flex": 11.7,
+   "dev": -7.5,
+   "arm_up": 42.1,
+   "torso": 14.7,
+   "reach_short_cm": 0.0,
+   "fist": [
+    -0.275,
+    -0.196,
+    1.158
+   ],
+   "tip": [
+    -0.211,
+    -0.411,
+    1.315
+   ],
+   "tip_speed": 3.62,
+   "blade_vs_path": 138.0
+  },
+  {
+   "take": "Kama_Strike",
+   "frame": 4,
+   "t": 0.133,
+   "elbow": 110.6,
+   "pron": 48.7,
+   "roll": -11.9,
+   "flex": 16.6,
+   "dev": -6.0,
+   "arm_up": 51.0,
+   "torso": 22.3,
+   "reach_short_cm": 0.0,
+   "fist": [
+    -0.323,
+    -0.15,
+    1.23
+   ],
+   "tip": [
+    -0.264,
+    -0.342,
+    1.416
+   ],
+   "tip_speed": 4.0,
+   "blade_vs_path": 135.6
+  },
+  {
+   "take": "Kama_Strike",
+   "frame": 5,
+   "t": 0.167,
+   "elbow": 116.4,
+   "pron": 53.7,
+   "roll": -1.4,
+   "flex": 19.6,
+   "dev": -6.2,
+   "arm_up": 55.5,
+   "torso": 29.0,
+   "reach_short_cm": 0.0,
+   "fist": [
+    -0.358,
+    -0.101,
+    1.293
+   ],
+   "tip": [
+    -0.308,
+    -0.273,
+    1.5
+   ],
+   "tip_speed": 3.53,
+   "blade_vs_path": 132.5
+  },
+  {
+   "take": "Kama_Strike",
+   "frame": 6,
+   "t": 0.2,
+   "elbow": 119.4,
+   "pron": 57.1,
+   "roll": 6.8,
+   "flex": 20.4,
+   "dev": -7.4,
+   "arm_up": 57.1,
+   "torso": 33.2,
+   "reach_short_cm": 0.0,
+   "fist": [
+    -0.376,
+    -0.066,
+    1.333
+   ],
+   "tip": [
+    -0.334,
+    -0.225,
+    1.552
+   ],
+   "tip_speed": 2.25,
+   "blade_vs_path": 130.1
+  },
+  {
+   "take": "Kama_Strike",
+   "frame": 7,
+   "t": 0.233,
+   "elbow": 119.5,
+   "pron": 57.8,
+   "roll": 8.4,
+   "flex": 20.8,
+   "dev": -7.5,
+   "arm_up": 57.4,
+   "torso": 33.6,
+   "reach_short_cm": 0.0,
+   "fist": [
+    -0.381,
+    -0.062,
+    1.34
+   ],
+   "tip": [
+    -0.339,
+    -0.218,
+    1.561
+   ],
+   "tip_speed": 0.38,
+   "blade_vs_path": 124.0
+  },
+  {
+   "take": "Kama_Strike",
+   "frame": 8,
+   "t": 0.267,
+   "elbow": 115.3,
+   "pron": 57.5,
+   "roll": 7.9,
+   "flex": 24.3,
+   "dev": -5.4,
+   "arm_up": 58.8,
+   "torso": 29.0,
+   "reach_short_cm": 0.0,
+   "fist": [
+    -0.397,
+    -0.09,
+    1.338
+   ],
+   "tip": [
+    -0.338,
+    -0.243,
+    1.557
+   ],
+   "tip_speed": 0.75,
+   "blade_vs_path": 15.7
+  },
+  {
+   "take": "Kama_Strike",
+   "frame": 9,
+   "t": 0.3,
+   "elbow": 107.5,
+   "pron": 56.5,
+   "roll": 6.3,
+   "flex": 30.5,
+   "dev": -1.5,
+   "arm_up": 60.9,
+   "torso": 20.3,
+   "reach_short_cm": 0.0,
+   "fist": [
+    -0.41,
+    -0.156,
+    1.332
+   ],
+   "tip": [
+    -0.318,
+    -0.296,
+    1.549
+   ],
+   "tip_speed": 1.7,
+   "blade_vs_path": 11.4
+  },
+  {
+   "take": "Kama_Strike",
+   "frame": 10,
+   "t": 0.333,
+   "elbow": 97.8,
+   "pron": 54.7,
+   "roll": 3.3,
+   "flex": 37.8,
+   "dev": 3.6,
+   "arm_up": 63.3,
+   "torso": 8.6,
+   "reach_short_cm": 0.0,
+   "fist": [
+    -0.39,
+    -0.26,
+    1.324
+   ],
+   "tip": [
+    -0.254,
+    -0.366,
+    1.536
+   ],
+   "tip_speed": 2.89,
+   "blade_vs_path": 11.0
+  },
+  {
+   "take": "Kama_Strike",
+   "frame": 11,
+   "t": 0.367,
+   "elbow": 88.7,
+   "pron": 52.3,
+   "roll": -1.5,
+   "flex": 44.2,
+   "dev": 9.0,
+   "arm_up": 65.4,
+   "torso": -4.9,
+   "reach_short_cm": 0.0,
+   "fist": [
+    -0.297,
+    -0.379,
+    1.311
+   ],
+   "tip": [
+    -0.123,
+    -0.421,
+    1.519
+   ],
+   "tip_speed": 4.3,
+   "blade_vs_path": 10.8
+  },
+  {
+   "take": "Kama_Strike",
+   "frame": 12,
+   "t": 0.4,
+   "elbow": 83.6,
+   "pron": 50.3,
+   "roll": -9.7,
+   "flex": 47.7,
+   "dev": 13.0,
+   "arm_up": 66.5,
+   "torso": -19.1,
+   "reach_short_cm": 0.0,
+   "fist": [
+    -0.105,
+    -0.449,
+    1.294
+   ],
+   "tip": [
+    0.073,
+    -0.394,
+    1.496
+   ],
+   "tip_speed": 5.96,
+   "blade_vs_path": 9.7
+  },
+  {
+   "take": "Kama_Strike",
+   "frame": 13,
+   "t": 0.433,
+   "elbow": 84.7,
+   "pron": 50.4,
+   "roll": -25.6,
+   "flex": 47.4,
+   "dev": 12.6,
+   "arm_up": 66.0,
+   "torso": -29.3,
+   "reach_short_cm": 0.0,
+   "fist": [
+    0.121,
+    -0.337,
+    1.272
+   ],
+   "tip": [
+    0.235,
+    -0.184,
+    1.469
+   ],
+   "tip_speed": 7.98,
+   "blade_vs_path": 12.1
+  },
+  {
+   "take": "Kama_Strike",
+   "frame": 14,
+   "t": 0.467,
+   "elbow": 85.5,
+   "pron": 51.1,
+   "roll": -37.0,
+   "flex": 47.9,
+   "dev": 12.1,
+   "arm_up": 65.8,
+   "torso": -33.0,
+   "reach_short_cm": 0.0,
+   "fist": [
+    0.179,
+    -0.23,
+    1.26
+   ],
+   "tip": [
+    0.238,
+    -0.046,
+    1.455
+   ],
+   "tip_speed": 4.18,
+   "blade_vs_path": 26.6
+  },
+  {
+   "take": "Kama_Strike_Rec",
+   "frame": 0,
+   "t": 0.467,
+   "elbow": 85.5,
+   "pron": 51.1,
+   "roll": -37.0,
+   "flex": 47.9,
+   "dev": 12.1,
+   "arm_up": 65.8,
+   "torso": -33.0,
+   "reach_short_cm": 0.0,
+   "fist": [
+    0.179,
+    -0.23,
+    1.26
+   ],
+   "tip": [
+    0.238,
+    -0.046,
+    1.455
+   ]
+  },
+  {
+   "take": "Kama_Strike_Rec",
+   "frame": 1,
+   "t": 0.5,
+   "elbow": 85.9,
+   "pron": 51.1,
+   "roll": -36.9,
+   "flex": 46.3,
+   "dev": 11.3,
+   "arm_up": 66.1,
+   "torso": -32.1,
+   "reach_short_cm": 0.0,
+   "fist": [
+    0.173,
+    -0.234,
+    1.255
+   ],
+   "tip": [
+    0.245,
+    -0.05,
+    1.445
+   ],
+   "tip_speed": 0.4,
+   "blade_vs_path": 86.6
+  },
+  {
+   "take": "Kama_Strike_Rec",
+   "frame": 2,
+   "t": 0.534,
+   "elbow": 87.0,
+   "pron": 51.5,
+   "roll": -37.1,
+   "flex": 41.8,
+   "dev": 8.7,
+   "arm_up": 66.4,
+   "torso": -29.9,
+   "reach_short_cm": 0.0,
+   "fist": [
+    0.155,
+    -0.246,
+    1.241
+   ],
+   "tip": [
+    0.265,
+    -0.069,
+    1.418
+   ],
+   "tip_speed": 1.13,
+   "blade_vs_path": 86.2
+  },
+  {
+   "take": "Kama_Strike_Rec",
+   "frame": 3,
+   "t": 0.567,
+   "elbow": 88.4,
+   "pron": 52.6,
+   "roll": -38.2,
+   "flex": 35.0,
+   "dev": 3.9,
+   "arm_up": 65.2,
+   "torso": -26.6,
+   "reach_short_cm": 0.0,
+   "fist": [
+    0.129,
+    -0.261,
+    1.221
+   ],
+   "tip": [
+    0.291,
+    -0.111,
+    1.382
+   ],
+   "tip_speed": 1.85,
+   "blade_vs_path": 88.1
+  },
+  {
+   "take": "Kama_Strike_Rec",
+   "frame": 4,
+   "t": 0.6,
+   "elbow": 89.6,
+   "pron": 54.2,
+   "roll": -40.1,
+   "flex": 26.8,
+   "dev": -2.1,
+   "arm_up": 61.7,
+   "torso": -22.7,
+   "reach_short_cm": 0.0,
+   "fist": [
+    0.096,
+    -0.275,
+    1.197
+   ],
+   "tip": [
+    0.308,
+    -0.183,
+    1.343
+   ],
+   "tip_speed": 2.5,
+   "blade_vs_path": 91.3
+  },
+  {
+   "take": "Kama_Strike_Rec",
+   "frame": 5,
+   "t": 0.634,
+   "elbow": 90.1,
+   "pron": 54.9,
+   "roll": -41.6,
+   "flex": 18.6,
+   "dev": -7.4,
+   "arm_up": 55.7,
+   "torso": -18.7,
+   "reach_short_cm": 0.0,
+   "fist": [
+    0.06,
+    -0.286,
+    1.171
+   ],
+   "tip": [
+    0.299,
+    -0.27,
+    1.305
+   ],
+   "tip_speed": 2.88,
+   "blade_vs_path": 95.0
+  },
+  {
+   "take": "Kama_Strike_Rec",
+   "frame": 6,
+   "t": 0.667,
+   "elbow": 89.8,
+   "pron": 53.4,
+   "roll": -42.1,
+   "flex": 12.3,
+   "dev": -11.1,
+   "arm_up": 48.5,
+   "torso": -15.0,
+   "reach_short_cm": 0.0,
+   "fist": [
+    0.025,
+    -0.292,
+    1.148
+   ],
+   "tip": [
+    0.263,
+    -0.351,
+    1.271
+   ],
+   "tip_speed": 2.83,
+   "blade_vs_path": 98.6
+  },
+  {
+   "take": "Kama_Strike_Rec",
+   "frame": 7,
+   "t": 0.7,
+   "elbow": 89.0,
+   "pron": 50.2,
+   "roll": -41.5,
+   "flex": 8.4,
+   "dev": -13.1,
+   "arm_up": 41.6,
+   "torso": -12.1,
+   "reach_short_cm": 0.0,
+   "fist": [
+    -0.004,
+    -0.294,
+    1.128
+   ],
+   "tip": [
+    0.216,
+    -0.408,
+    1.245
+   ],
+   "tip_speed": 2.36,
+   "blade_vs_path": 101.7
+  },
+  {
+   "take": "Kama_Strike_Rec",
+   "frame": 8,
+   "t": 0.734,
+   "elbow": 88.4,
+   "pron": 46.7,
+   "roll": -40.5,
+   "flex": 6.3,
+   "dev": -14.1,
+   "arm_up": 36.3,
+   "torso": -10.1,
+   "reach_short_cm": 0.0,
+   "fist": [
+    -0.026,
+    -0.294,
+    1.114
+   ],
+   "tip": [
+    0.174,
+    -0.443,
+    1.227
+   ],
+   "tip_speed": 1.71,
+   "blade_vs_path": 104.1
+  },
+  {
+   "take": "Kama_Strike_Rec",
+   "frame": 9,
+   "t": 0.767,
+   "elbow": 87.8,
+   "pron": 42.6,
+   "roll": -39.0,
+   "flex": 5.0,
+   "dev": -14.6,
+   "arm_up": 31.2,
+   "torso": -8.4,
+   "reach_short_cm": 0.0,
+   "fist": [
+    -0.047,
+    -0.292,
+    1.1
+   ],
+   "tip": [
+    0.13,
+    -0.469,
+    1.21
+   ],
+   "tip_speed": 1.61,
+   "blade_vs_path": 104.8
+  },
+  {
+   "take": "Kama_Strike_Rec",
+   "frame": 10,
+   "t": 0.8,
+   "elbow": 87.0,
+   "pron": 38.1,
+   "roll": -37.1,
+   "flex": 4.2,
+   "dev": -14.6,
+   "arm_up": 26.5,
+   "torso": -6.8,
+   "reach_short_cm": 0.0,
+   "fist": [
+    -0.068,
+    -0.289,
+    1.087
+   ],
+   "tip": [
+    0.085,
+    -0.488,
+    1.194
+   ],
+   "tip_speed": 1.55,
+   "blade_vs_path": 105.0
+  },
+  {
+   "take": "Kama_Strike_Rec",
+   "frame": 11,
+   "t": 0.834,
+   "elbow": 86.1,
+   "pron": 33.5,
+   "roll": -34.9,
+   "flex": 3.9,
+   "dev": -14.2,
+   "arm_up": 22.4,
+   "torso": -5.3,
+   "reach_short_cm": 0.0,
+   "fist": [
+    -0.089,
+    -0.284,
+    1.074
+   ],
+   "tip": [
+    0.041,
+    -0.501,
+    1.179
+   ],
+   "tip_speed": 1.45,
+   "blade_vs_path": 105.0
+  },
+  {
+   "take": "Kama_Strike_Rec",
+   "frame": 12,
+   "t": 0.867,
+   "elbow": 85.0,
+   "pron": 29.3,
+   "roll": -32.6,
+   "flex": 3.8,
+   "dev": -13.3,
+   "arm_up": 19.4,
+   "torso": -4.0,
+   "reach_short_cm": 0.0,
+   "fist": [
+    -0.107,
+    -0.278,
+    1.061
+   ],
+   "tip": [
+    0.0,
+    -0.508,
+    1.165
+   ],
+   "tip_speed": 1.31,
+   "blade_vs_path": 104.6
+  },
+  {
+   "take": "Kama_Strike_Rec",
+   "frame": 13,
+   "t": 0.9,
+   "elbow": 84.0,
+   "pron": 25.7,
+   "roll": -30.3,
+   "flex": 3.8,
+   "dev": -12.2,
+   "arm_up": 17.2,
+   "torso": -2.8,
+   "reach_short_cm": 0.0,
+   "fist": [
+    -0.124,
+    -0.272,
+    1.05
+   ],
+   "tip": [
+    -0.036,
+    -0.51,
+    1.153
+   ],
+   "tip_speed": 1.15,
+   "blade_vs_path": 104.0
+  },
+  {
+   "take": "Kama_Strike_Rec",
+   "frame": 14,
+   "t": 0.934,
+   "elbow": 82.9,
+   "pron": 22.8,
+   "roll": -28.3,
+   "flex": 3.8,
+   "dev": -11.1,
+   "arm_up": 15.9,
+   "torso": -1.8,
+   "reach_short_cm": 0.0,
+   "fist": [
+    -0.139,
+    -0.265,
+    1.04
+   ],
+   "tip": [
+    -0.066,
+    -0.509,
+    1.141
+   ],
+   "tip_speed": 0.97,
+   "blade_vs_path": 103.3
+  },
+  {
+   "take": "Kama_Strike_Rec",
+   "frame": 15,
+   "t": 0.967,
+   "elbow": 82.0,
+   "pron": 20.5,
+   "roll": -26.5,
+   "flex": 3.7,
+   "dev": -10.1,
+   "arm_up": 15.2,
+   "torso": -1.1,
+   "reach_short_cm": 0.0,
+   "fist": [
+    -0.151,
+    -0.259,
+    1.032
+   ],
+   "tip": [
+    -0.09,
+    -0.507,
+    1.131
+   ],
+   "tip_speed": 0.77,
+   "blade_vs_path": 102.6
+  },
+  {
+   "take": "Kama_Strike_Rec",
+   "frame": 16,
+   "t": 1.0,
+   "elbow": 81.3,
+   "pron": 18.9,
+   "roll": -25.3,
+   "flex": 3.7,
+   "dev": -9.3,
+   "arm_up": 14.9,
+   "torso": -0.5,
+   "reach_short_cm": 0.0,
+   "fist": [
+    -0.16,
+    -0.254,
+    1.026
+   ],
+   "tip": [
+    -0.107,
+    -0.504,
+    1.124
+   ],
+   "tip_speed": 0.57,
+   "blade_vs_path": 102.0
+  },
+  {
+   "take": "Kama_Strike_Rec",
+   "frame": 17,
+   "t": 1.034,
+   "elbow": 80.8,
+   "pron": 17.9,
+   "roll": -24.5,
+   "flex": 3.7,
+   "dev": -8.8,
+   "arm_up": 14.7,
+   "torso": -0.1,
+   "reach_short_cm": 0.0,
+   "fist": [
+    -0.166,
+    -0.25,
+    1.022
+   ],
+   "tip": [
+    -0.118,
+    -0.502,
+    1.119
+   ],
+   "tip_speed": 0.36,
+   "blade_vs_path": 101.6
+  },
+  {
+   "take": "Kama_Strike_Rec",
+   "frame": 18,
+   "t": 1.067,
+   "elbow": 80.6,
+   "pron": 17.6,
+   "roll": -24.2,
+   "flex": 3.6,
+   "dev": -8.6,
+   "arm_up": 14.7,
+   "torso": 0.0,
+   "reach_short_cm": 0.0,
+   "fist": [
+    -0.168,
+    -0.249,
+    1.02
+   ],
+   "tip": [
+    -0.122,
+    -0.501,
+    1.117
+   ],
+   "tip_speed": 0.12,
+   "blade_vs_path": 101.6
+  }
+ ]
+}

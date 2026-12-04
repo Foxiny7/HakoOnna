@@ -189,10 +189,11 @@ namespace HakoOnna.Art.EditorTools
                 Vector3.zero, meleeFrom, meleeAt, 38f, TW, TH, Cues((.2f, x => x.Use())), Through(.2f, nata, .1f, .25f, .4f, .65f, .9f));
             Add("拿法 8 柴刀（大輔）：走着（3 m/s）劈：腿照常走，上身最多拧 60°、弯 20°", "08_nata_walk", "Daisuke", "Item_Nata", walk,
                 meleeFrom, meleeAt, 38f, TW, TH, Cues((.2f, x => x.Use())), Through(.2f, nata, .1f, .25f, .4f, .65f, .9f));
-            Add("拿法 8 镰刀（美穂）：站着，0.2 秒时勾，控制器自动接“收”", "08_kama", "Miho", "Item_Kama", Vector3.zero, meleeFrom, meleeAt, 38f, TW, TH,
-                Cues((.2f, x => x.Use())), Through(.2f, kama, .15f, .35f, .55f, .8f));
-            Add("拿法 8 镰刀（美穂）：走着勾", "08_kama_walk", "Miho", "Item_Kama", walk, meleeFrom, meleeAt, 38f, TW, TH,
-                Cues((.2f, x => x.Use())), Through(.2f, kama, .15f, .35f, .55f, .8f));
+            // 镰刀（2026-12-03 重做）：0.22 s 拉开到最右、0.39 s 刀尖过正前方（打中）、0.47 s 勾到底，然后“收”
+            Add("拿法 8 镰刀（美穂）：站着，0.2 秒时横挥（刀尖在前，打中后往回一勾），控制器自动接“收”", "08_kama", "Miho", "Item_Kama", Vector3.zero,
+                meleeFrom, meleeAt, 38f, TW, TH, Cues((.2f, x => x.Use())), Through(.2f, kama, .22f, .395f, .47f, .75f));
+            Add("拿法 8 镰刀（美穂）：走着横挥", "08_kama_walk", "Miho", "Item_Kama", walk, meleeFrom, meleeAt, 38f, TW, TH,
+                Cues((.2f, x => x.Use())), Through(.2f, kama, .22f, .395f, .47f, .75f));
             Add("拿法 8 木刀（健太）：站着，0.2 秒时举过头劈", "08_bokken", "Kenta", "Item_Bokken", Vector3.zero, meleeFrom, meleeAt, 38f, TW, TH,
                 Cues((.2f, x => x.Use())), Through(.2f, bokken, .2f, .35f, .5f, .75f));
             Add("拿法 8 木刀（健太）：走着劈", "08_bokken_walk", "Kenta", "Item_Bokken", walk, meleeFrom, meleeAt, 38f, TW, TH,
@@ -248,13 +249,15 @@ namespace HakoOnna.Art.EditorTools
                 ("Miho", "Item_Tonic", .5f, "提神药：拿着", NoCues), ("Miho", "Item_Tonic", .1f + tonic * .5f, "提神药：喝", use),
                 ("Kenta", "Item_Omamori", .5f, "御守：拿着", NoCues), ("Kenta", "Item_Omamori", .1f + charm * .5f, "御守：推", use),
                 ("Yuka", "Item_Ofuda", .1f + charm * .5f, "符纸：推", use));
-            float nata = UseOf("Item_Nata"), kama = UseOf("Item_Kama"), bokken = UseOf("Item_Bokken");
+            float nata = UseOf("Item_Nata"), bokken = UseOf("Item_Bokken");
             Add("第一人称 拿法 8：柴刀（大輔）拿着、举起来、劈、劈到底", "08_nata",
                 ("Daisuke", "Item_Nata", .5f, "拿着", NoCues), ("Daisuke", "Item_Nata", .1f + nata * .12f, Sec(nata * .12f), use),
                 ("Daisuke", "Item_Nata", .1f + nata * .3f, Sec(nata * .3f), use), ("Daisuke", "Item_Nata", .1f + nata * .42f, Sec(nata * .42f), use));
-            Add("第一人称 拿法 8：镰刀（美穂）拿着、往右拉开、勾过中间、勾到左边", "08_kama",
-                ("Miho", "Item_Kama", .5f, "拿着", NoCues), ("Miho", "Item_Kama", .1f + kama * .15f, Sec(kama * .15f), use),
-                ("Miho", "Item_Kama", .1f + kama * .4f, Sec(kama * .4f), use), ("Miho", "Item_Kama", .1f + kama * .55f, Sec(kama * .55f), use));
+            // 镰刀（2026-12-03 重做）：关键姿势在 0.24 / 0.33 / 0.39（打中）/ 0.45 / 0.55 / 0.75 s（ItemArtSetup.Holds.cs）
+            Add("第一人称 拿法 8：镰刀（美穂）拿着、往右拉开、横扫、刀尖过正前方（打中）、勾到底", "08_kama",
+                ("Miho", "Item_Kama", .5f, "拿着", NoCues), ("Miho", "Item_Kama", .1f + .24f, Sec(.24f), use),
+                ("Miho", "Item_Kama", .1f + .33f, Sec(.33f), use), ("Miho", "Item_Kama", .1f + .39f, Sec(.39f), use),
+                ("Miho", "Item_Kama", .1f + .55f, Sec(.55f), use));
             Add("第一人称 拿法 8：木刀（健太）拿着、举过头、劈、劈到底", "08_bokken",
                 ("Kenta", "Item_Bokken", .5f, "拿着", NoCues), ("Kenta", "Item_Bokken", .1f + bokken * .25f, Sec(bokken * .25f), use),
                 ("Kenta", "Item_Bokken", .1f + bokken * .38f, Sec(bokken * .38f), use), ("Kenta", "Item_Bokken", .1f + bokken * .5f, Sec(bokken * .5f), use));

@@ -1262,7 +1262,7 @@ Sprite icon = entry.icon;                                   // 物品栏
   | `Drink` | `Consume`，镜像 | 拿法 5：提神药 |
   | `Push` | `Spell_Simple_Shoot`，镜像 | 拿法 6：御守、符纸 |
   | `NataChop` → `NataRecover` | `Sword_Regular_A` → `_Rec` | 柴刀，控制器里自动接上 |
-  | `KamaHook` → `KamaRecover` | `Melee_Hook` → `_Rec` | 镰刀，同上 |
+  | `KamaHook` → `KamaRecover` | `Kama_Strike` → `Kama_Strike_Rec`（2026-12-03 自己做的，见下） | 镰刀，同上 |
   | `BokkenSwing` | `Sword_Attack` | 木刀 |
   | `GunReady`、`GunAim`、`GunShoot`、`GunReload` | `Pistol_Idle_Loop`、`Pistol_Aim_Neutral`、`Pistol_Shoot`、`Pistol_Reload`，只取上半身 | 猎枪 |
 
@@ -1295,6 +1295,12 @@ Sprite icon = entry.icon;                                   // 物品栏
 ```csharp
 using HakoOnna.Art;
 
+- 镰刀的挥法 2026-12-03 重做（用户：横着用刀尖攻击，动作要符合人体）。包里的 `Melee_Hook` 是空手的勾拳，刀身侧面扫过去、胳膊几乎伸直，换掉了：
+  - 片段 `Kama_Strike`（0.47 秒）→ `Kama_Strike_Rec`（0.6 秒），`Tools~/explorer_kama.py` 在 UAL1 的骨架上做，出 `Source~/Explorers/Explorer_Kama.fbx`，`ExplorerAnimSetup` 照常导入。
+  - 站姿是放松站姿（C2），脚不动；胯、脊柱分三节转，头一直朝前；拳沿着身体周围的弧线走，右手两节骨头用 IK 摆，刀身顺着刀尖走的方向。
+  - 0.22 秒往右后拉到底，0.39 秒刀尖过正前方（打中，和 `KamaChop` 声音同一刻），0.47 秒手腕往里一勾，再收回来。
+  - 脚本每帧量关节角度，超出人体范围就报错（肘 15–140°，前臂旋转 ±80°，手腕屈 60° / 伸 50°、往小指那边 30° / 往拇指那边 20°，躯干转 ±40°）。数值写在 `Explorer_Kama_report.json`。
+  - 第一人称的 `viewMotion` 也重排了，见下面“自己看到的”。
 var hands = ExplorerHands.For(visual);   // 没有就加上；每个模型一个
 hands.View = firstPersonView;            // 自己那份手臂（跟着镜头的节点）；别人的、自己的影子那份不设（null）
 hands.Hold("Item_Nata");                 // 拿出来（目录里的 id）；null 收起来
@@ -1326,7 +1332,7 @@ hands.Holding; hands.Style; hands.Raised; hands.Busy;
 - 装弹：枪摆到画面中间偏下，左手一发一发塞。
 
 用一次多长：
-- 提神药 1.33 秒；御守、符纸 0.50 秒；柴刀 1.32 秒（劈接着收）；镰刀 0.99 秒（勾接着收）；木刀 1.53 秒。
+- 提神药 1.33 秒；御守、符纸 0.50 秒；柴刀 1.32 秒（劈接着收）；镰刀 0.99 秒（横挥接着收，0.39 秒刀尖过正前方）；木刀 1.53 秒。
 - 猎枪开枪 0.63 秒。
 - 装弹：0.4 + 0.55 × 发数 + 0.3 秒（1 发 1.25 秒，2 发 1.80 秒）。
 - 效果什么时候算（喝下去、砍中、打中）由玩法定，动作只是表现。
@@ -1351,6 +1357,12 @@ hands.Holding; hands.Style; hands.Raised; hands.Busy;
    - 拿法 4（血银镜、伏角计、郁子的相框）：看的时候 `SetRaised(true)`，看完 `false`。镜子上的血、伏角计的针照上一节第 4、5 步，相框的照片照“第五批”一节第 4 步，都拿 `hands.Item` 上的脚本设。
    - 猎枪：按住瞄准时 `SetRaised(true)`。
 5. 用：喝提神药、推御守或符纸、挥刀、开枪时调 `Use()`。
+  - 关键姿势默认在那里停一下（缓入缓出）；勾了 `through` 的不停，顺着前后两个姿势定的弧线过去（2026-12-03，镰刀横挥用）。
+  - 姿势里可以写 `elbow`（右肘往哪边弯，镜头坐标），不写是默认的右下后方。
+  - 镰刀（2026-12-03）：0.24 秒往右拉开停住，横扫过去不停，0.39 秒刀尖过画面正中，0.55 秒往左下勾回来停住，再收。第一人称的肩膀不动，`PlaceHand` 也不管手腕，随手写的姿势很容易把手腕掰过头（原来那三个姿势手腕弯过 100°、胳膊够不着）。这六个姿势是拿模拟挑的（插值 + IK + 量手腕和前臂）：挥的那段手腕屈 ≤ 42°、往两边偏 ≤ 9°、前臂旋转 ≤ 45°、肘 29–117°。以后改第一人称的 `viewMotion` 也要这样量一遍。
+- 拿着东西时右手跟着身体晃（2026-12-03，用户：右手也要有晃动感，参考左手的手电）：
+  - `ExplorerHands.ViewSway`：拳心挪多少（镜头坐标，米），物品绕拳心再偏一点。由 `NetworkPlayer` 每帧给：和左手手电一样的步子晃（慢半拍）加呼吸起伏（4 秒一次）。
+  - 用、装弹、两只手的动作时淡掉（0.15 秒），近战和猎枪晃得多一点，猎枪抵肩、举到眼前时少晃。幅度是【占位】。
    - 返回 false（正在用、装弹）时不要算效果。
    - 猎枪不抵肩也能开（只往上跳，身体不播开枪）。要不要允许由玩法定【待定】。
 6. 伸手开门、开容器（`PlaceVisualHands` 里右手 `PlaceHand`）期间设 `Reaching = true`，物品跟着右手走；伸完设回 false。

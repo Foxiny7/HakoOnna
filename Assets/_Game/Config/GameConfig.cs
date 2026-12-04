@@ -46,11 +46,15 @@ namespace HakoOnna
         public float WalkSpeed => walkSpeed;
         public float RunSpeed => runSpeed;
         [SerializeField, Min(.1f)] private float jumpHeight = .65f;
+        // 【占位】 Gravity times this while falling (the user, 2026-12-03: land sooner, more like real life). The rise is
+        // untouched, so the jump is still jumpHeight high: 0.36 s up, 0.26 s down (0.36 at 1), 0.62 s in the air (0.73).
+        [SerializeField, Min(1f)] private float fallGravityScale = 2f;
         [SerializeField, Min(.1f)] private float sprintSeconds = 6;
         [SerializeField, Min(.1f)] private float recoverySeconds = 8;
         [SerializeField, Min(0)] private float recoveryDelay = 1;
         [SerializeField, Range(.01f, 1)] private float resumeStamina = .3f;
         public float JumpHeight => jumpHeight;
+        public float FallGravityScale => fallGravityScale;
         public float SprintSeconds => sprintSeconds;
         public float RecoverySeconds => recoverySeconds;
         public float RecoveryDelay => recoveryDelay;

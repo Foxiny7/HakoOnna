@@ -180,6 +180,13 @@
   - 修了相框的照片浮在手上的 BUG（用户截图）：自己身上那份只投影子的模型把不投影子的部分（照片）也画出来了，现在这部分在第一人称里不画。
   - 代码：`NetworkPlayer.ItemWaits.cs`（冷却、电量）、`HudSkin.cs`（转圈、电池格）、`NetworkPlayer.Inspection.cs`（`F`、`TwoHanded`、`LampFree`）、`NetworkPlayer.Explorer.cs`（`HoldLamp`）、`ExplorerHands.cs`（`AfterPlace`、影子那份）。
   - 检查：开发版跑 `-hakoItemShot` 55/55、`-hakoHandsShot` 114/114（12-03；前两次失败是跑的时候游戏窗口抢了焦点、收到了别的键鼠输入，不是代码）。审核图 `Docs/screenshots/items/items_flashlight_hotbar_2026-12-03.jpg`、`items_hotbar_waits_2026-12-03.jpg`。第三人称看不到自己的手电（拍图工具藏了第一人称的部件），左手和手电握点的距离在两份模型上都量过是 0。
+- **镰刀重做、右手晃动、下落加快**（12-03，用户：“镰刀的挥击动作重做，横着用刀尖攻击，注意模型的动作要正常符合人体”“右手持握物品也要有微微的晃动感……参考左手”“跳跃下坠的速度加快一点”；方案的三问答“要吧”“呼吸起伏”“按你推荐”）。没提交。镰刀的样子用户 12-03 看图定了（“可以定”）；晃动和下落的幅度还没试：
+  - 镰刀，别人看到的：自己做的片段 `Kama_Strike` → `Kama_Strike_Rec`（`Tools~/explorer_kama.py`），换掉了动作包里空手的勾拳。0.22 秒往右后拉开，0.39 秒刀尖横着过正前方（打中，和 `KamaChop` 声音同一刻），0.47 秒手腕往里一勾，再收回来。脚本每帧量关节，超出人体范围就报错。
+  - 镰刀，自己看到的：6 个关键姿势（`ItemArtSetup.Holds.cs`），拿模拟量过：挥的那段手腕屈 ≤ 42°、往两边偏 ≤ 9°、前臂旋转 ≤ 45°、肘 29–117°（原来的三个姿势手腕弯过 100°、胳膊够不着）。为此 `ExplorerHands` 的关键姿势加了“不停顺过去”（`through`）和肘往哪边弯（`elbow`）。
+  - 右手拿着东西时跟着走路晃：和左手手电一样的步子，晚十分之一步；两只手都有呼吸起伏（4 秒一次，约 2.5 mm）。用东西、装弹时淡掉。幅度【占位】。
+  - 跳起来往下落时重力 ×2（`GameConfig.fallGravityScale`，【占位】）：起跳高度不变，上升 0.36 秒，下落 0.26 秒，空中一共 0.62 秒（原来 0.73 秒）。
+  - 伤害仍在点左键那一刻算，刀尖 0.39 秒才到（见下面 `Hunt_Hit` 那条【建议】）。
+  - 检查（12-03）：Unity `HandsBuildAndCheck` 通过（26 行、101 张）；开发版 `-hakoHandsShot` 114/114；EditMode 225/227，没过的 2 条是藏者会话正在改的 `HiderPresentationTests`，和这里无关。审核图 `Docs/screenshots/items/kama_swing_review_2026-12-03.jpg`、`kama_swing_thirdperson_blender_2026-12-03.jpg`。晃动和下落没截图，要进游戏走一走、跳一跳才看得出来。
 
 还没做的：
 - 物品拿在手上：拿法 7（倒汽油、拉桶）、狐狗狸的纸和相机拿在手上的样子、御守推出去的动作（见上）。

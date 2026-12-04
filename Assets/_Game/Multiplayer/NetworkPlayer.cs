@@ -252,7 +252,9 @@ namespace HakoOnna.Multiplayer
             var direction = transform.right * input.x + transform.forward * input.y;
             bool running = !IsCrouched && serverGait == Gait.Run && input.sqrMagnitude > .01f && !exhausted.Value;
             var speed = (IsCrouched ? config.crouchSpeed : running ? config.RunSpeed : config.WalkSpeed) * ItemSpeed;
-            verticalSpeed = controller.isGrounded ? -2f : verticalSpeed + Physics.gravity.y * Time.fixedDeltaTime;
+            // Falling (also off a step) pulls harder than rising (GameConfig.fallGravityScale); the jump keeps its height.
+            verticalSpeed = controller.isGrounded ? -2f : verticalSpeed + Physics.gravity.y * Time.fixedDeltaTime *
+                (verticalSpeed > 0f ? 1f : config.FallGravityScale);
             if (serverJump && !IsCrouched && searching < 0 && controller.isGrounded)
                 verticalSpeed = Mathf.Sqrt(-2 * Physics.gravity.y * config.JumpHeight);
             serverJump = false;

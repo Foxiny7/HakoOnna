@@ -44,9 +44,9 @@ namespace HakoOnna.Art
         NataChop,
         /// <summary>柴刀收回来（Sword_Regular_A_Rec）</summary>
         NataRecover,
-        /// <summary>镰刀横着勾（Melee_Hook），控制器里自动接 KamaRecover</summary>
+        /// <summary>镰刀横挥、刀尖在前，打中后往回一勾（Kama_Strike，Tools~/explorer_kama.py，2026-12-03），控制器里自动接 KamaRecover</summary>
         KamaHook,
-        /// <summary>镰刀收回来（Melee_Hook_Rec）</summary>
+        /// <summary>镰刀收回来（Kama_Strike_Rec）</summary>
         KamaRecover,
         /// <summary>木刀举过头劈（Sword_Attack）</summary>
         BokkenSwing,
@@ -97,12 +97,16 @@ namespace HakoOnna.Art
         [Tooltip("握点（拳心）在哪")] public Vector3 at;
         [Tooltip("握柄朝哪（朝拇指那头）")] public Vector3 axis;
         [Tooltip("指节朝哪")] public Vector3 face;
+        [Tooltip("右肘往哪边弯（镜头坐标）；0 = 默认的右下后方。镰刀横挥时肘抬到接近肩高（2026-12-03）")] public Vector3 elbow;
 
-        public ViewPose(Vector3 at, Vector3 axis, Vector3 face)
+        public ViewPose(Vector3 at, Vector3 axis, Vector3 face) : this(at, axis, face, Vector3.zero) { }
+
+        public ViewPose(Vector3 at, Vector3 axis, Vector3 face, Vector3 elbow)
         {
             this.at = at;
             this.axis = axis.normalized;
             this.face = face.normalized;
+            this.elbow = elbow;
         }
 
         public bool IsSet => axis.sqrMagnitude > .5f;
@@ -117,11 +121,13 @@ namespace HakoOnna.Art
     {
         [Tooltip("在整个动作里的时刻（0–1）")] [Range(0f, 1f)] public float time;
         public ViewPose pose;
+        [Tooltip("不停，顺着弧线过去（前后两个姿势定方向）；不勾 = 在这里停一下（缓入缓出），和以前一样")] public bool through;
 
-        public ViewKey(float time, ViewPose pose)
+        public ViewKey(float time, ViewPose pose, bool through = false)
         {
             this.time = time;
             this.pose = pose;
+            this.through = through;
         }
     }
 
@@ -206,6 +212,8 @@ namespace HakoOnna.Art
         // 第一人称肘往哪边弯（镜头坐标）
         static readonly Vector3 ViewElbowRight = new Vector3(1f, -1f, -.5f), ViewElbowLeft = new Vector3(-.4f, -1f, 0f),
             ViewElbowLoad = new Vector3(-.5f, -1f, -.3f);
+        // 第一人称跟着身体晃（ViewSway）：换成用、装弹时多久淡掉 / 回来；每米偏移物品绕拳心偏多少度；重的（近战、猎枪）多晃多少
+        const float SwayFade = .15f, SwayTilt = 150f, SwayHeavy = 1.2f;
 
         // ------------------------------------------------------------------ 状态
 
@@ -248,6 +256,7 @@ namespace HakoOnna.Art
         Vector3 leftAt;
         Quaternion leftRot;
         bool leftKnown;
+        float swayWeight = 1f;                      // ViewSway 现在用多少（0–1.2，平滑过的）
 
         static readonly Dictionary<string, float> Lengths = new Dictionary<string, float>();
         static readonly int SpeedId = Animator.StringToHash(ExplorerVisual.ParamSpeed), CrouchId = Animator.StringToHash(ExplorerVisual.ParamCrouch),
@@ -282,6 +291,13 @@ namespace HakoOnna.Art
         /// 伸完设回 false。
         /// </summary>
         public bool Reaching { get; set; }
+
+        /// <summary>
+        /// 第一人称：右手这一帧跟着身体晃多少（镜头坐标，米），程序每帧设：走路的步子（和左手的手电同一个步子，稍晚一点）加呼吸
+        /// （用户 2026-12-03：右手拿的东西不要一直僵着一个姿势，参考左手）。物品绕拳心跟着偏一点点。
+        /// 用（挥、喝、推、开枪）和装弹时不加（淡出 0.15 秒）；猎枪抵肩不加；举到眼前看加一半；近战和猎枪多 20%。别人看到的不用。
+        /// </summary>
+        public Vector3 ViewSway { get; set; }
 
         /// <summary>手上拿的物品（目录里的 id）；没拿是 null。第一人称换东西的那 0.4 秒里已经是新的了。</summary>
         public string Holding => Held?.id;
@@ -449,6 +465,7 @@ namespace HakoOnna.Art
             }
             bool up = item != null && raised && act != Act.Reload && (entry.hold == HoldStyle.HoldUp || entry.hold == HoldStyle.Gun);
             raise01 = Mathf.MoveTowards(raise01, up ? 1f : 0f, dt / RaiseSeconds);
+            swayWeight = Mathf.MoveTowards(swayWeight, SwayTarget(), dt / SwayFade);
             if (gun != null) GunTick();
             TickTwo(dt);
             Layer(dt);
@@ -961,9 +978,11 @@ namespace HakoOnna.Art
             var e = entry;
             var at = e.view.at;
             var frame = e.view.Frame;
-            if (raise01 > 0f && e.viewRaised.IsSet) Blend(ref at, ref frame, e.viewRaised, Smooth01(raise01));
-            if (act == Act.Use && e.viewMotion != null && e.viewMotion.Length > 0) Motion(e.viewMotion, actClock / actSeconds, ref at, ref frame);
-            if (act == Act.Reload && e.viewReload.IsSet) Blend(ref at, ref frame, e.viewReload, ReloadBlend());
+            var elbow = ElbowOf(e.view);
+            if (raise01 > 0f && e.viewRaised.IsSet) Blend(ref at, ref frame, ref elbow, e.viewRaised, Smooth01(raise01));
+            if (act == Act.Use && e.viewMotion != null && e.viewMotion.Length > 0)
+                Motion(e.viewMotion, actClock / actSeconds, ref at, ref frame, ref elbow);
+            if (act == Act.Reload && e.viewReload.IsSet) Blend(ref at, ref frame, ref elbow, e.viewReload, ReloadBlend());
             if (e.hold == HoldStyle.Carry) frame = Quaternion.AngleAxis(SweepDegreesView * Sweep(), Vector3.up) * frame;   // 探头左右扫，绕握点
             if (e.hold == HoldStyle.Gun && act == Act.Use)
             {
@@ -972,12 +991,19 @@ namespace HakoOnna.Art
                 at -= Vector3.forward * (kick * RecoilPerDegree);
             }
             if (equip < 1f) at.y -= EquipDrop * (1f - Smooth01(equip));
+            // 跟着身体晃（步子、呼吸）：拳心挪一点，物品绕拳心偏一点
+            var sway = ViewSway * swayWeight;
+            if (sway.sqrMagnitude > 1e-12f)
+            {
+                at += sway;
+                frame = Quaternion.Euler(sway.y * SwayTilt, 0f, -sway.x * SwayTilt) * frame;
+            }
             var vr = view.rotation;
             var hand = vr * frame;
             var rot = hand * Quaternion.Inverse(Frame(g.axis, g.face, false));
             var grip = view.position + vr * at;
             item.SetPositionAndRotation(grip - rot * g.point, rot);
-            visual.PlaceHand(false, grip - hand * Fist(g.radius), hand, vr * ViewElbowRight);
+            visual.PlaceHand(false, grip - hand * Fist(g.radius), hand, vr * elbow);
             visual.GripHand(false, g.curl, 1f);
             if (gun != null) LeftOnGun(vr * ViewElbowLeft, vr * ViewElbowLoad);
         }
@@ -987,43 +1013,61 @@ namespace HakoOnna.Art
         {
             float s = Smooth01(leaveClock / EquipSeconds);
             var vr = view.rotation;
-            leaving.SetPositionAndRotation(view.position + vr * (leavingAt - Vector3.up * (EquipDrop * s)), vr * leavingRot);
+            leaving.SetPositionAndRotation(view.position + vr * (leavingAt - Vector3.up * (EquipDrop * s) + ViewSway * swayWeight), vr * leavingRot);
             var g = leavingGrip;
             var hand = leaving.rotation * Frame(g.axis, g.face, false);
             visual.PlaceHand(false, leaving.TransformPoint(g.point) - hand * Fist(g.radius), hand, vr * ViewElbowRight);
             visual.GripHand(false, g.curl, 1f);
         }
 
-        static void Blend(ref Vector3 at, ref Quaternion frame, ViewPose to, float t)
+        // 第一人称右肘往哪边弯：姿势里没填（0）就是默认的
+        static Vector3 ElbowOf(ViewPose p) => p.elbow.sqrMagnitude > 1e-4f ? p.elbow.normalized : ViewElbowRight.normalized;
+
+        static void Blend(ref Vector3 at, ref Quaternion frame, ref Vector3 elbow, ViewPose to, float t)
         {
             at = Vector3.Lerp(at, to.at, t);
             frame = Quaternion.Slerp(frame, to.Frame, t);
+            elbow = Vector3.Slerp(elbow, ElbowOf(to), t);
         }
 
-        // 按时刻在 keys 之间走（缓入缓出），开头和结尾是传进来的姿势
-        static void Motion(ViewKey[] keys, float t, ref Vector3 at, ref Quaternion frame)
+        // 按时刻在 keys 之间走，开头和结尾是传进来的姿势。在姿势上停一下（缓入缓出）；勾了 through 的不停，
+        // 握点顺着前后两个姿势定的方向过去（Hermite，Catmull-Rom 的速度），转动和肘也不在那里减速。都不勾时和以前一模一样
+        static void Motion(ViewKey[] keys, float t, ref Vector3 at, ref Quaternion frame, ref Vector3 elbow)
         {
             t = Mathf.Clamp01(t);
-            Vector3 baseAt = at, a0 = at;
-            Quaternion baseFrame = frame, f0 = frame;
-            float t0 = 0f;
-            for (int i = 0; i <= keys.Length; i++)
-            {
-                bool end = i == keys.Length;
-                float t1 = end ? 1f : keys[i].time;
-                var a1 = end ? baseAt : keys[i].pose.at;
-                var f1 = end ? baseFrame : keys[i].pose.Frame;
-                if (t <= t1 || end)
-                {
-                    float u = t1 > t0 ? Smooth01((t - t0) / (t1 - t0)) : 1f;
-                    at = Vector3.Lerp(a0, a1, u);
-                    frame = Quaternion.Slerp(f0, f1, u);
-                    return;
-                }
-                t0 = t1;
-                a0 = a1;
-                f0 = f1;
-            }
+            int n = keys.Length;
+            Vector3 baseAt = at, baseElbow = elbow;
+            Quaternion baseFrame = frame;
+            // 0 = 传进来的姿势（时刻 0），1..n = keys，n + 1 = 又回到传进来的姿势（时刻 1）
+            float T(int i) => i <= 0 ? 0f : i > n ? 1f : keys[i - 1].time;
+            Vector3 A(int i) => i <= 0 || i > n ? baseAt : keys[i - 1].pose.at;
+            bool Through(int i) => i >= 1 && i <= n && keys[i - 1].through;
+            Vector3 V(int i) => Through(i) ? (A(i + 1) - A(i - 1)) / Mathf.Max(1e-4f, T(i + 1) - T(i - 1)) : Vector3.zero;
+            int s = 0;
+            while (s < n && t > T(s + 1)) s++;
+            float span = T(s + 1) - T(s);
+            float u = span > 1e-5f ? Mathf.Clamp01((t - T(s)) / span) : 1f;
+            float u2 = u * u, u3 = u2 * u;
+            float h10 = u3 - 2f * u2 + u, h01 = 3f * u2 - 2f * u3, h11 = u3 - u2;
+            at = Vector3.Lerp(A(s), A(s + 1), h01) + span * (h10 * V(s) + h11 * V(s + 1));
+            float k = h01 + (Through(s) ? h10 : 0f) + (Through(s + 1) ? h11 : 0f);
+            var f0 = s == 0 ? baseFrame : keys[s - 1].pose.Frame;
+            var f1 = s + 1 > n ? baseFrame : keys[s].pose.Frame;
+            var e0 = s == 0 ? baseElbow : ElbowOf(keys[s - 1].pose);
+            var e1 = s + 1 > n ? baseElbow : ElbowOf(keys[s].pose);
+            frame = Quaternion.Slerp(f0, f1, k);
+            elbow = Vector3.Slerp(e0, e1, k);
+        }
+
+        // 第一人称跟着身体晃多少（ViewSway）
+        float SwayTarget()
+        {
+            var e = Held;
+            if (e == null || act != Act.None || two != Two.None) return 0f;
+            float k = e.hold == HoldStyle.Melee || e.hold == HoldStyle.Gun ? SwayHeavy : 1f;
+            if (e.hold == HoldStyle.Gun) k *= 1f - raise01;
+            else if (e.hold == HoldStyle.HoldUp) k *= 1f - .5f * raise01;
+            return k;
         }
 
         // ------------------------------------------------------------------ 两种都用

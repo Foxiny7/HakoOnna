@@ -69,8 +69,18 @@ namespace HakoOnna.Multiplayer
         // Owner only: the stride, shown on the flashlight model (the beam is placed apart and does not shake): a dip
         // on each step and a little side to side, in the view's frame. lampSway fades it in with the pace.
         private float lampStride, lampSway;
-        private Vector3 LampBob =>
-            new Vector3(Mathf.Sin(lampStride) * .004f, -Mathf.Abs(Mathf.Sin(lampStride)) * .007f, 0f) * lampSway;
+        private Vector3 LampBob => StepBob(lampStride) + Breath(0f);
+        private Vector3 StepBob(float stride) =>
+            new Vector3(Mathf.Sin(stride) * .004f, -Mathf.Abs(Mathf.Sin(stride)) * .007f, 0f) * lampSway;
+        // The user, 2026-12-03: the thing in the right hand must not hold one pose stiffly, like the flashlight. It takes
+        // the same step a tenth of a step later (ExplorerHands.ViewSway), and both hands breathe: a rise and fall of
+        // 2.5 mm every 4 s (the standing idle's breath), with a slow drift. 【占位】 amounts.
+        private const float BreathSeconds = 4f, RightHandLag = .1f * Mathf.PI, RightHandBreath = .35f;
+        private static Vector3 Breath(float phase)
+        {
+            float a = Time.time * (2f * Mathf.PI / BreathSeconds) + phase;
+            return new Vector3(Mathf.Sin(a * .5f) * .0008f, Mathf.Sin(a) * .0025f, Mathf.Sin(a + .6f) * .001f);
+        }
         // Others: the forearm swings with the view pitch about the left elbow, which stays at the ribs (below the eye,
         // in the body's level frame), so the lamp is carried in front of the belly, the forearm across it, and rises to the chest, not over
         // the head, when its holder looks up.
@@ -231,6 +241,7 @@ namespace HakoOnna.Multiplayer
             float pace = grounded ? new Vector2(velocity.x, velocity.z).magnitude : 0f;
             lampSway = Mathf.MoveTowards(lampSway, Mathf.Clamp01(pace / config.WalkSpeed), dt * 4f);
             lampStride = Mathf.Repeat(lampStride + (1.6f + .25f * pace) * Mathf.PI * dt, Mathf.PI * 2f);
+            if (hands) hands.ViewSway = StepBob(lampStride - RightHandLag) + Breath(RightHandBreath);
         }
 
         // Others see the explorer work at a container for as long as the search runs: kneeling at low drawers and

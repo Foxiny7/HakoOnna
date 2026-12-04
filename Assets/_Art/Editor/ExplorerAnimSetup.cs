@@ -43,6 +43,8 @@ namespace HakoOnna.Art.EditorTools
             ("UAL2", "ual2/x/Universal Animation Library 2[Standard]/Unity/UAL2_Standard.fbx"),
             ("UAL2_RM", "ual2/x/Universal Animation Library 2[Standard]/Unity/UAL2_Standard_RM.fbx"),
             ("Relaxed", "Assets/_Art/Source~/Explorers/Explorer_IdleRelaxed.fbx"),
+            // 镰刀横挥（2026-12-03，用户：横着用刀尖攻击、动作要符合人体）：Tools~/explorer_kama.py 用 UAL1 的骨架做的
+            ("Kama", "Assets/_Art/Source~/Explorers/Explorer_Kama.fbx"),
         };
 
         /// <summary>工程里的名字（Explorer_&lt;名字&gt;.anim）← 哪个包的哪个动作。</summary>

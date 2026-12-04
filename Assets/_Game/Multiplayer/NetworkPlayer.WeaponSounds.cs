@@ -30,7 +30,7 @@ namespace HakoOnna.Multiplayer
         private const float StrikeAfterChop = .03f;
         private const float WeaponNear = 1.5f, WeaponFar = 12f, ShotNear = 5f, ShotFar = 45f;
         // The blades' chop, seconds after the swing starts (the art's first-person keys: Item_Nata .30 of 1.32 s,
-        // Item_Kama .40 of 0.99 s, Item_Bokken .38 of 1.53 s, ItemArtSetup.Holds.cs): the swish peaks there.
+        // Item_Kama .39 of 0.99 s (the tip crossing the front, 2026-12-03 redo), Item_Bokken .38 of 1.53 s, ItemArtSetup.Holds.cs): the swish peaks there.
         private const float NataChop = .40f, KamaChop = .39f, BokkenChop = .58f;
         // The reload (ExplorerHands.GunTick): the lever at 0.10 s and the barrels down at 0.32 s (one file), each shell
         // home 0.41 s into its 0.55 s, the barrels shut 0.22 s into the 0.3 s at the end.

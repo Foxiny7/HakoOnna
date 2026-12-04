@@ -78,12 +78,9 @@ namespace HakoOnna.Art.EditorTools
 
         static ViewKey K(float time, ViewPose pose) => new ViewKey(time, pose);
 
-        /// <summary>同一个握法在镜头坐标里转一下（Quaternion.Euler：俯仰、左右、滚，度），握点挪到 at。</summary>
-        static ViewPose Turned(ViewPose p, Vector3 at, float pitch, float yaw, float roll)
-        {
-            var q = Quaternion.Euler(pitch, yaw, roll);
-            return new ViewPose(at, q * p.axis, q * p.face);
-        }
+        /// <summary>带肘方向的关键姿势；through = 不停，顺着弧线过去（镰刀横挥用，2026-12-03）。</summary>
+        static ViewKey K(float time, bool through, Vector3 at, Vector3 axis, Vector3 face, Vector3 elbow) =>
+            new ViewKey(time, new ViewPose(at, axis, face, elbow), through);
 
         // 第一人称的姿势（镜头坐标：x 右、y 上、z 前，米）。拿着的样子和审核图 f04–f08 一样
         static readonly Vector3 Fwd = Vector3.forward;
@@ -94,6 +91,8 @@ namespace HakoOnna.Art.EditorTools
         static readonly ViewPose TonicDrink = V(.02f, -.085f, .20f, new Vector3(-.1f, -.5f, -.86f), new Vector3(-.7f, .7f, .2f));
         static readonly ViewPose NataCarry = V(.22f, -.24f, .40f, new Vector3(-.15f, .55f, .82f), Fwd);
         static readonly ViewPose KamaCarry = V(.22f, -.25f, .40f, new Vector3(-.1f, .8f, .6f), Fwd);
+        // 镰刀用一次的秒数：Kama_Strike 0.467 + Kama_Strike_Rec 0.6 − 两段交叉 0.08（ExplorerHands.UseSecondsFor）；下面的关键姿势按秒写，除以它变成比例
+        const float KamaUse = .9867f;
         static readonly ViewPose BokkenCarry = V(.22f, -.26f, .38f, new Vector3(-.25f, .62f, .74f), Fwd);
         // 郁子的相框（2026-12-01）：按照片中心摆，长边水平，照片正对着眼睛（上边往外仰的角度 = 眼睛往下看它的角度）。
         // 拿着：画面右下，露出上面一半（照片是糊的）；举起来看：镜头正前方略低、离眼睛 30 cm，整个相框都在画面里
@@ -135,10 +134,17 @@ namespace HakoOnna.Art.EditorTools
                 K(.12f, V(.24f, -.02f, .30f, new Vector3(-.1f, .85f, -.5f), new Vector3(0f, .5f, .85f))),
                 K(.30f, V(.12f, -.14f, .40f, new Vector3(-.1f, .15f, .98f), Vector3.down)),
                 K(.42f, V(.04f, -.36f, .36f, new Vector3(-.15f, -.6f, .78f), new Vector3(0f, -.78f, -.6f)))),
+            // 镰刀 2026-12-03 重做（用户：横着用刀尖攻击，动作要符合人体）：0.24 s 往右拉开停住 → 横扫过去不停 → 0.39 s 刀尖过画面正中
+            // （打中，和 KamaChop 声音同一刻）→ 0.55 s 往左下勾回来停住 → 收回拿着的样子。第一人称的肩膀不动（没有片段、身子不转），
+            // 姿势是拿模拟（Motion 的插值 + PlaceHand 的 IK + 量手腕和前臂）挑的：挥的那段手腕屈 ≤ 42°、往两边偏 ≤ 9°、前臂旋转 ≤ 45°、
+            // 肘 29–117°，刀尖一路在前。拿着的样子（KamaCarry）没动。用户 2026-12-03 看图定了（“可以定”）。
             ["Item_Kama"] = new HoldSpec(HoldStyle.Melee, HandsClip.KamaHook, KamaCarry, default,
-                K(.15f, Turned(KamaCarry, new Vector3(.34f, -.14f, .30f), 20f, 50f, 0f)),
-                K(.40f, Turned(KamaCarry, new Vector3(.02f, -.16f, .42f), 35f, -40f, 0f)),
-                K(.55f, Turned(KamaCarry, new Vector3(-.14f, -.26f, .34f), 30f, -75f, 0f))),
+                K(.24f / KamaUse, false, new Vector3(.338f, -.204f, .225f), new Vector3(-.854f, .394f, -.341f), new Vector3(-.082f, .544f, .835f), new Vector3(.445f, -.653f, -.613f)),
+                K(.33f / KamaUse, true, new Vector3(.305f, -.236f, .261f), new Vector3(-.234f, .895f, -.381f), new Vector3(-.691f, .123f, .712f), new Vector3(.594f, -.55f, -.587f)),
+                K(.39f / KamaUse, true, new Vector3(.127f, -.241f, .37f), new Vector3(.055f, .962f, -.266f), new Vector3(-.876f, .175f, .45f), new Vector3(.699f, -.683f, -.215f)),
+                K(.45f / KamaUse, true, new Vector3(-.136f, -.208f, .463f), new Vector3(-.16f, .96f, -.23f), new Vector3(-.592f, .093f, .801f), new Vector3(.309f, -.949f, .072f)),
+                K(.55f / KamaUse, false, new Vector3(-.146f, -.218f, .232f), new Vector3(.404f, .885f, -.23f), new Vector3(-.914f, .397f, -.08f), new Vector3(.526f, -.833f, .17f)),
+                K(.75f / KamaUse, true, new Vector3(.106f, -.362f, .237f), new Vector3(-.467f, .774f, -.427f), new Vector3(-.304f, .313f, .9f), new Vector3(.47f, -.668f, -.577f))),
             ["Item_Bokken"] = new HoldSpec(HoldStyle.Melee, HandsClip.BokkenSwing, BokkenCarry, default,
                 K(.25f, V(.14f, .10f, .22f, new Vector3(-.1f, .5f, -.86f), new Vector3(0f, .86f, .5f))),
                 K(.38f, V(.06f, -.10f, .46f, new Vector3(-.05f, .05f, 1f), Vector3.down)),
@@ -563,8 +569,8 @@ namespace HakoOnna.Art.EditorTools
             // 拿法 8：近战（这几个片段本来就是右手）
             ClipRow(cam, key, rows, "t08_nata", "拿法 8 近战：柴刀（大輔）— Sword_Regular_A 接 Sword_Regular_A_Rec", "Daisuke", "Item_Nata",
                 Pair(Take("UAL2", "Sword_Regular_A"), Take("UAL2", "Sword_Regular_A_Rec")), meleeFrom, meleeAt, 38f, false);
-            ClipRow(cam, key, rows, "t08_kama", "拿法 8 近战：镰刀（美穂）— Melee_Hook 接 Melee_Hook_Rec", "Miho", "Item_Kama",
-                Pair(Take("UAL2", "Melee_Hook"), Take("UAL2", "Melee_Hook_Rec")), meleeFrom, meleeAt, 38f, false);
+            ClipRow(cam, key, rows, "t08_kama", "拿法 8 近战：镰刀（美穂）— Kama_Strike 接 Kama_Strike_Rec（横挥，刀尖在前，打中后往回一勾）", "Miho", "Item_Kama",
+                Pair(Take("Kama", "Kama_Strike"), Take("Kama", "Kama_Strike_Rec")), meleeFrom, meleeAt, 38f, false);
             ClipRow(cam, key, rows, "t08_bokken", "拿法 8 近战：木刀（健太）— Sword_Attack", "Kenta", "Item_Bokken",
                 Once(Take("UAL1", "Sword_Attack"), 5), meleeFrom, meleeAt, 38f, false);
 
