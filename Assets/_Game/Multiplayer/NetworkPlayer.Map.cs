@@ -239,8 +239,10 @@ namespace HakoOnna.Multiplayer
             return first && first.GetComponentInParent<ContainerVisual>() == visual;
         }
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // The minimap draws from this too (NetworkPlayer.Minimap.cs), so it has to exist in release players.
         internal bool MapShowsOpened(int box) => box >= 0 && box < openedOnMap.Length && openedOnMap[box];
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         internal bool MapHeardOpened(int box) => box >= 0 && box < teammateOpened.Length && teammateOpened[box];
 #endif
     }
