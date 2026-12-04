@@ -122,17 +122,19 @@ session.quit	退出游戏	Quit Game
 # ---- 探索者的 HUD（NetworkPlayer）----
 hud.stamina	体力	Stamina
 hud.exhausted	体力耗尽	Exhausted
-hud.emptyContainer	空  |  G：放入	Empty container  |  G: Store
-hud.takeOrClick	F：取走  /  点击物品	F: Take  /  Click item
-hud.close	关闭 [E]	Close [E]
+hud.emptyContainer	空  |  G：放入  /  E：关闭	Empty container  |  G: Store  /  E: Close
+hud.takeOrClick	E：取走  /  点击物品	E: Take  /  Click item	F 是手电，开箱拿东西改按 E（用户 2026-12-03）
+hud.close	关闭 [Esc]	Close [Esc]
 hud.inventoryFull	物品栏已满	Inventory full
 hud.take	E  |  拾取{0}	E  |  Take {0}	{0} = 物品名
 hud.tryDoor	E  |  尝试开门	E  |  Try door
 hud.closeDoor	E  |  关门	E  |  Close door
 hud.openDoor	E  |  开门	E  |  Open door
 hud.searchHint	E  |  按住搜索	E  |  Hold to search
-corpse.notesTitle	山伏的手记	The Yamabushi's Notes	搜开玄関的山伏尸体时在左边显示（返工 2.5）
-corpse.notes	她藏在哪个箱子里，符就贴在那个箱子上。\n贴中了，她会被封住一阵。\n封住的时候再贴一张，就能了结她。\n贴错了箱子，符当场烧掉。\n她出来的时候，把符贴在她身上能逼退她。\n被她抓住的人，身上带着符也能挣脱。\n我的符用完了。	Paste a talisman on the box she hides in.\nOn the right box she is bound for a while.\nPaste a second one while she is bound, and it ends.\nOn the wrong box the talisman burns away.\nWhen she is out, a talisman pressed on her drives her back.\nThe taken can break free with one in their bag.\nI have no talismans left.	他的笔记，只是情报（返工 2.1 的符纸规则）；用户 2026-12-03 定稿
+corpse.search	E  |  搜查遗体	E  |  Search the body	玄関的山伏，按 E 东西直接掉到地上（用户 2026-12-03）
+corpse.notesTitle	山伏的手记	The Yamabushi's Notes	山伏被搜过以后，看着他时在屏幕中间显示（返工 2.5；12-03 用户要求从左上挪到中间，不挡任务栏和队友栏）
+corpse.notes	有缘人见此字条，速离此地。这宅子里有个极凶的女鬼。贫僧带了符来镇她，却败了，怕是要命绝于此。\n贫僧还把三张符散在了宅中各处的箱柜里，望施主能找出来。她藏在哪只箱里，就把符贴在哪只箱上，能镇住她 {0} 秒。趁这时在同一只箱上再贴一张，便能将她彻底封住。不可随意贴符，否则符烧没了，女鬼也被惊动了。\n她出来拿人时，把符贴在她身上，能逼退她，救下被擒之人。施主若被她擒住，身上带着御守，尚有机会挣脱。	To whoever is meant to find this: leave this place at once. A ghost lives in this house, and she is vicious. I came with talismans to bind her and I failed. I think I will die here.\nI left three talismans hidden in boxes around the house. I pray you find them. Put one on the box she is hiding in and she is held for {0} seconds. While she is held, put a second on the same box and she is sealed for good. Do not stick talismans at random, or the talisman burns away and the ghost is roused.\nWhen she comes out to take someone, press a talisman on her. It drives her back and frees whoever she holds. If she seizes you and you carry an omamori, you may yet break free.	他临死前匆匆写给后来人的一段话，只是情报（返工 2.1、第 3 节的符纸规则）；\n 分段；{0} = sealSeconds。2026-12-03 用户自己写的底稿，润色后用户定稿（“按这版定”），换掉了之前的 8 条规则
+corpse.notesCry	危险！危险！危险！速速离去！	Danger! Danger! Danger! Get out!	手记最后一句，单独一行，字大一点，压在干了的暗红血渍上（用户 2026-12-03 定稿）
 hud.moving	正在靠近…	Moving into position...
 hud.searching	搜索中 {0}%	Searching {0}%	{0} = 0 到 100
 hud.unavailable	暂时无法搜索，松开后重试。	Unavailable. Release and try again.
@@ -460,3 +462,5 @@ hud.routeUnknown	？？？	???	任务框里还没开启的路线，和一条路�
 hud.stepsDone	已完成 {0} 步	{0} steps done	任务框太长时，一条路线做完的步骤收成这一行；{0} = 步数
 hud.stepsLater	还有 {0} 步	{0} more steps	任务框太长时，后面的步骤收成这一行；{0} = 步数
 hud.personalTitle	个人路线	Personal route	任务框最下面，自己的个人路线（返工 7.14）
+hud.mateEscaped	已逃出	Escaped	右边队友栏，逃出大门的队友头像上贴的纸条（返工 7.11）【建议】
+hud.mateLeft	已离线	Offline	右边队友栏，退出游戏的队友【建议】

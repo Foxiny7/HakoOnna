@@ -1,6 +1,7 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System.Collections;
 using System.IO;
+using System.Linq;
 using HakoOnna.Art;
 using HakoOnna.Localization;
 using HakoOnna.Rules;
@@ -234,7 +235,8 @@ namespace HakoOnna.Multiplayer
                          "Item_Needle", "Item_Mirror", "Item_Photo", "Item_Kokkuri" })
                 Check(ItemFoley.Played.Contains(file), file + " heard");
 
-            // ---- the yamabushi (rework 2.5): searched like a container, what lies on him taken, his notes on screen
+            // ---- the yamabushi (rework 2.5; the user 2026-12-03): E throws what lies on him onto the floor clear of him,
+            //      then his notes are read while he is looked at
             var corpse = session.Corpse;
             Check(corpse != null, "the yamabushi's body is in the Genkan");
             if (corpse != null)
@@ -249,29 +251,43 @@ namespace HakoOnna.Multiplayer
                     onHim = "(none placed; Omamori and Tonic put there)";
                 }
                 Debug.Log("[ItemShots] on the yamabushi: " + onHim);
+                int onHimCount = rules.ContainerItems(MatchRules.CorpseId).Count(item => item.HasValue);
                 if (!pawn.TestLampOn) pawn.TestToggleLamp();   // off since the battery swap
                 StandAndLook(pawn, corpse.Stand.position, corpse.Collider.bounds.center);
                 yield return Wait(.8f);
                 Debug.Log("[ItemShots] aim ring on the body (needs the window focused): " + pawn.TestAimedCorpse);
                 yield return Capture("060_corpse_aimed");
-                // The flashlight stays in hand: what is taken goes to the first free place (Player.PickupSlot).
-                Check(pawn.TestBeginCorpseSearch(), "the search on the body begins");
-                until = Time.realtimeSinceStartup + 10f;
-                while (!pawn.TestObserving && Time.realtimeSinceStartup < until) yield return null;
-                Check(pawn.TestObserving, "the body is open after the search time");
-                yield return Wait(1.2f);
-                yield return Capture("061_corpse_open");
-                var first = pawn.TestBoxItem(0);
-                int had = first < 0 ? 0 : pawn.TestCarried((ItemKind)first);
-                pawn.TestTakeFromSearched(0);
-                yield return Wait(.6f);
-                Check(first >= 0 && pawn.TestBoxItem(0) < 0 && pawn.TestCarried((ItemKind)first) == had + 1,
-                    "took " + (first < 0 ? "nothing" : ((ItemKind)first).ToString()) + " off him");
-                yield return Capture("062_corpse_taken");
+                var lying = new System.Collections.Generic.HashSet<GroundItem>(FindObjectsByType<GroundItem>(FindObjectsSortMode.None));
+                Check(pawn.TestSpillCorpse(), "E on the body");
+                yield return Wait(.15f);
+                yield return Capture("061_corpse_spilling");
+                yield return Wait(1f);
+                var spilled = FindObjectsByType<GroundItem>(FindObjectsSortMode.None).Where(item => !lying.Contains(item)).ToList();
+                Check(rules.CorpseSpilled && session.CorpseEmptied, "he is emptied, for everyone");
+                Check(spilled.Count == onHimCount, onHimCount + " things on the floor");
+                // Clear of him and his staff: no thing's middle under any drawn part of him or within 10 cm of it; and
+                // round him, not out by the searcher's feet.
+                var middle = corpse.Collider.bounds.center;
+                var landed = Vector3.zero;
+                foreach (var item in spilled)
+                {
+                    var at = item.transform.position;
+                    float away = Vector2.Distance(new Vector2(at.x, at.z), new Vector2(middle.x, middle.z));
+                    Debug.Log("[ItemShots] off him: " + item.Kind.Value + " at " + at.ToString("F2") + ", " +
+                        away.ToString("F2") + " m from his middle");
+                    Check(!session.OnCorpse(at, .1f), item.Kind.Value + " lies clear of him and his staff");
+                    Check(session.OnCorpse(at, .8f), item.Kind.Value + " lies round him (within 80 cm of him or his staff)");
+                    landed += at / Mathf.Max(1, spilled.Count);
+                }
+                Check(rules.ContainerItems(MatchRules.CorpseId).All(item => !item.HasValue), "nothing is left on him");
                 Check(!rules.CanHideIn(MatchRules.CorpseId), "she can never hide in him");
-                pawn.TestEndInspection();
-                yield return Wait(.5f);
-                Check(!pawn.TestObserving, "the search on the body ends");
+                // From a step back, to see where they landed: between his lap and the things.
+                var focus = corpse.Collider.bounds.center + Vector3.down * .35f;
+                StandAndLook(pawn, corpse.Stand.position + (corpse.Stand.position - corpse.Collider.bounds.center).normalized * .6f,
+                    spilled.Count > 0 ? Vector3.Lerp(focus, landed, .5f) : focus);
+                yield return Wait(.6f);
+                Check(pawn.TestReadingCorpse, "his notes are read while he is looked at");
+                yield return Capture("062_corpse_spilled");
             }
 
             // ---- a thing dropped, the doors, the padlocks (the user, 2026-12-03: "做"; whether they sound right is for the

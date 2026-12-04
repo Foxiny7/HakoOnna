@@ -16,6 +16,8 @@ namespace HakoOnna.Multiplayer
 
         // For everyone: talking into the radio right now.
         private readonly NetworkVariable<bool> onRadio = new(false);
+        // For everyone: carries a walkie-talkie with charge left (the teammate column lights cool over it).
+        private readonly NetworkVariable<bool> radioReady = new(false);
         private float radioHeardUntil;
         private bool radioShown;
         private Vector3 radioLastPosition;
@@ -29,6 +31,9 @@ namespace HakoOnna.Multiplayer
         // Owner: a walkie-talkie in the bag, and its charge (0–1).
         internal bool CarriesRadio => Carried(ItemKind.Radio) > 0;
         internal float RadioLeft => RadioPercent / 100f;
+
+        // Anyone's copy: a charged walkie-talkie in the bag.
+        internal bool RadioReady => radioReady.Value;
 
         // Server: alive in the house, so what this explorer says is passed on.
         internal bool VoiceAliveOnServer => IsServer && IsSpawned && explorer != null && explorer.Role == Role.Explorer && !taken && !leaving;
@@ -46,6 +51,8 @@ namespace HakoOnna.Multiplayer
         internal void TickRadioServer()
         {
             if (onRadio.Value && Time.unscaledTime > radioHeardUntil) onRadio.Value = false;
+            bool ready = VoiceAliveOnServer && CarriesRadio && RadioLeft > 0f;
+            if (radioReady.Value != ready) radioReady.Value = ready;
         }
 
         // Others' copies, VoiceChat's Update: the hand goes to the ear while the call lasts, standing and not busy at a

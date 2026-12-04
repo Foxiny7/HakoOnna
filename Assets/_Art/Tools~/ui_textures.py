@@ -142,8 +142,68 @@ def wash():
     return save("ui_wash", rgb, amount * 0.96)
 
 
+def bloodmark():
+    """Dried blood on the yamabushi's notes (rework 2.5, the user 2026-12-03: "山伏的暗红色的血迹"): a blot where his
+    hand lay, wiped off down to the right in streaks, a few drops thrown past it. Dark red gone brown and darker at its
+    dried edge, so it is not her crimson. Its own random numbers, so the other backings stay as they are."""
+    global RNG
+    RNG = np.random.default_rng(1203)
+    w = h = 512
+    u, v = grid(w, h)
+    grain = paper_grain(w, h, (220, 140))
+    blot = fbm(w, h, 7, 7, 4)
+    ragged = fbm(w, h, 40, 40, 3)
+    thin = fbm(w, h, 12, 12, 3)
+    # Everything runs down to the right, the way the hand slid off the page.
+    cx, cy, dx, dy = 0.3, 0.3, 0.8, 0.6
+    along = (u - cx) * dx + (v - cy) * dy
+    across = -(u - cx) * dy + (v - cy) * dx
+    # The palm, pressed and dragged a little: longer along the slide than across it, its edge eaten by the paper.
+    shape = 1.0 - (along / 0.19) ** 2 - (across / 0.13) ** 2 + (blot - 0.5) * 1.1 + (ragged - 0.5) * 0.35
+    palm = smooth(0.0, 0.07, shape)
+    # Four fingers wiped on from the palm's far side, streaked with their ridges and thinning out to nothing.
+    fingers = np.zeros((h, w), np.float32)
+    for side, start, length, wide in ((-0.085, 0.1, 0.34, 0.03), (-0.03, 0.14, 0.42, 0.034),
+                                       (0.025, 0.13, 0.4, 0.033), (0.078, 0.09, 0.3, 0.027)):
+        x = along - start
+        off = across - side - x * RNG.uniform(-0.06, 0.06)
+        width = wide * 1.15 * (1.0 - smooth(0.0, length, x) * 0.6) * (0.85 + (ragged - 0.5) * 0.5)
+        stroke = smooth(-0.03, 0.02, x) * smooth(length, length * 0.55, x) * smooth(width, width * 0.6, np.abs(off))
+        ridges = np.interp(off * 700.0, np.arange(-40, 41), RNG.random(81)).astype(np.float32)
+        fingers = np.maximum(fingers, stroke * (0.62 + 0.38 * smooth(0.3, 0.7, ridges)) * smooth(0.2, 0.55, thin + 0.25) * 0.85)
+    # A few drops thrown on past the hand, each drawn out a little the way it flew.
+    drops = np.zeros((h, w), np.float32)
+    for _ in range(6):
+        a = RNG.uniform(-0.2, 1.3)
+        d = RNG.uniform(0.32, 0.6)
+        px, py = cx + np.cos(a) * d, cy + np.sin(a) * d
+        r = RNG.uniform(0.007, 0.02)
+        ca, sa = np.cos(a), np.sin(a)
+        da = ((u - px) * ca + (v - py) * sa) / (r * 1.9)
+        db = (-(u - px) * sa + (v - py) * ca) / r
+        drops = np.maximum(drops, smooth(1.0, 0.7, np.sqrt(da * da + db * db) + (ragged - 0.5) * 0.7))
+    amount = np.clip(np.maximum(np.maximum(palm * (0.78 + 0.22 * smooth(0.3, 0.7, thin)), fingers), drops * 0.9), 0, 1)
+    # Darker along the palm's dried rim and where it lay thick; lighter where the hand left it thin.
+    rim = smooth(0.0, 0.05, shape) * smooth(0.16, 0.05, shape)
+    tone = (0.9 + grain * 0.18) * (1.0 - rim * 0.5) * (0.8 + 0.3 * smooth(0.2, 0.8, thin))
+    rgb = np.dstack([0.32 * tone, 0.075 * tone, 0.05 * tone])
+    return save("ui_bloodmark", rgb, amount * 0.96)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    if "--bloodmark" in sys.argv:
+        # Only the notes' blood (the others are not baked again, so they keep their bytes).
+        data = bloodmark()
+        print("ui_bloodmark", data.shape[1], "x", data.shape[0])
+        if len(sys.argv) > 2:
+            panel_rgba = np.asarray(Image.open(os.path.join(OUT, "ui_panel.png")).convert("RGBA"), np.float32) / 255
+            back = np.zeros((512, 512, 3), np.float32) + np.array([0.02, 0.02, 0.025])
+            p = panel_rgba[256:768, 256:768]
+            back = back * (1 - p[..., 3:4]) + p[..., :3] * p[..., 3:4]
+            a = data[..., 3:4]
+            Image.fromarray(((back * (1 - a) + data[..., :3] * a) * 255).astype(np.uint8)).save(sys.argv[2])
+        return
     made = {
         "ui_panel": panel(),
         "ui_heading": heading(),

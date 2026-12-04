@@ -103,8 +103,8 @@ namespace HakoOnna.Multiplayer
             aimedSafe = focused && requested < 0 && !aimedGround && aimedDoor < 0 && aimed < 0 && AimsAtSafe(direction);
             aimedGate = focused && requested < 0 && !aimedGround && aimedDoor < 0 && aimed < 0 && !aimedSafe && AimsAtGate(direction);
             AimRemains(focused && requested < 0 && !aimedGround && aimedDoor < 0 && aimed < 0 && !aimedSafe && !aimedGate, direction);
-            aimedCorpse = focused && requested < 0 && !aimedGround && aimedDoor < 0 && aimed < 0 && !aimedSafe && !aimedGate &&
-                AimsAtCorpse(direction);   // the yamabushi (NetworkPlayer.Corpse.cs)
+            AimCorpse(focused && requested < 0 && !aimedGround && aimedDoor < 0 && aimed < 0 && !aimedSafe && !aimedGate,
+                direction);   // the yamabushi (NetworkPlayer.Corpse.cs)
             // A lock is being worked (NetworkPlayer.Locks.cs): nothing else until E comes up.
             UpdateHold(keyboard, focused);
             if (hold != Hold.None) return;
@@ -128,12 +128,14 @@ namespace HakoOnna.Multiplayer
             }
             if (requested >= 0)
             {
-                if (!focused || keyboard.escapeKey.wasPressedThisFrame ||
-                    (Observing ? keyboard.eKey.wasPressedThisFrame : !keyboard.eKey.isPressed))
+                // Open, E takes the thing pointed at (the user, 2026-12-03: not F, which is the flashlight), and an
+                // empty one is closed with E; Esc or the word under it close it any time.
+                if (!focused || keyboard.escapeKey.wasPressedThisFrame || (!Observing && !keyboard.eKey.isPressed) ||
+                    (Observing && boxItems.Value == 0 && keyboard.eKey.wasPressedThisFrame))
                 {
                     CloseInspection();
                 }
-                else if (Observing && keyboard.fKey.wasPressedThisFrame)
+                else if (Observing && keyboard.eKey.wasPressedThisFrame)
                     ExchangeRpc(requested, true, PointedPlace());
                 else if (Observing && keyboard.gKey.wasPressedThisFrame)
                     ExchangeRpc(requested, false, -1);
@@ -160,9 +162,9 @@ namespace HakoOnna.Multiplayer
                 feedback = "";
                 BeginSearchRpc(requested, direction);
             }
-            // The yamabushi is searched the same way (NetworkPlayer.Corpse.cs).
+            // E on the yamabushi throws what lies on him onto the floor (NetworkPlayer.Corpse.cs).
             else if (aimedCorpse && keyboard.eKey.wasPressedThisFrame)
-                BeginCorpseSearch(direction);
+                SpillCorpseRpc(direction);
         }
 
         private void CloseInspection()
@@ -427,7 +429,7 @@ namespace HakoOnna.Multiplayer
             return screen.z > 0;
         }
 
-        // F takes the thing the mouse points at: the nearest one within 80 px (V1.4 3.5); -1 = the first there is.
+        // E takes the thing the mouse points at: the nearest one within 80 px (V1.4 3.5); -1 = the first there is.
         private int PointedPlace()
         {
             if (!Observing || Mouse.current == null) return -1;
@@ -530,6 +532,7 @@ namespace HakoOnna.Multiplayer
             DrawHotbar();
             DrawStamina();
             DrawMinimap();   // NetworkPlayer.Minimap.cs
+            DrawTeammates();   // NetworkPlayer.Teammates.cs
             if (Observing)
             {
                 // A name over each thing, a little above it so the thing itself shows; a click on the name takes it.
@@ -543,7 +546,6 @@ namespace HakoOnna.Multiplayer
                         Mathf.Clamp(point.y - height - HudSkin.Px(26), 0, Screen.height - HudSkin.Px(260)), width, height), item))
                         ExchangeRpc(requested, true, place);
                 }
-                if (IsCorpse(requested)) DrawCorpseNotes();   // his notes (NetworkPlayer.Corpse.cs)
                 float top = Screen.height - HudSkin.Px(214);
                 HudSkin.Note(top, GameText.Get(boxItems.Value == 0 ? "hud.emptyContainer" : "hud.takeOrClick"));
                 if (HudSkin.Word(new Rect(Screen.width / 2f - HudSkin.Px(110), top + HudSkin.Px(54), HudSkin.Px(220), HudSkin.Px(40)),
@@ -572,7 +574,8 @@ namespace HakoOnna.Multiplayer
                 HudSkin.Prompt(GameText.Get(door.Locked ? "hud.tryDoor" : door.IsOpen ? "hud.closeDoor" : "hud.openDoor"));
                 return;
             }
-            if (aimed < 0 && !aimedCorpse && requested < 0)
+            if (requested < 0 && DrawCorpsePrompt()) return;   // the yamabushi (NetworkPlayer.Corpse.cs)
+            if (aimed < 0 && requested < 0)
                 return;
             string prompt = GameText.Get("hud.searchHint");
             float progress = -1f;

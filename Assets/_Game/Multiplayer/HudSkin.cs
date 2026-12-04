@@ -135,6 +135,21 @@ namespace HakoOnna.Multiplayer
             Text(rect, words, size, color, anchor, face);
         }
 
+        // Words printed on paper, dark on light: no shadow (under dark strokes on a pale ground it only doubles them),
+        // set smaller until they fit like TextFit.
+        internal static void Printed(Rect rect, string words, float size, Color color,
+            TextAnchor anchor = TextAnchor.MiddleCenter, Face face = Face.Serif)
+        {
+            if (string.IsNullOrEmpty(words) || color.a <= .004f) return;
+            float width = Size(words, size, face).x;
+            if (width > rect.width && width > 0) size = Mathf.Max(11f, size * rect.width / width);
+            Use(size, face, anchor);
+            var before = GUI.color;
+            GUI.color = color;
+            GUI.Label(rect, words, text);
+            GUI.color = before;
+        }
+
         internal static void Bar(Rect rect, Color color)
         {
             if (Event.current.type != EventType.Repaint || color.a <= .004f) return;

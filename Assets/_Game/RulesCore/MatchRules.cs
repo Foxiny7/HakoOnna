@@ -114,7 +114,8 @@ namespace HakoOnna.Rules
         {
             if (!players.TryGetValue(playerId, out var player) || player.Role != Role.Explorer ||
                 player.SearchContainerId.HasValue || !containers.TryGetValue(containerId, out var container) ||
-                container.SearcherId.HasValue || container.Locked || containerId == sealBox)   // a sealed one stays shut (MatchRules.Items.cs)
+                container.SearcherId.HasValue || container.Locked || containerId == sealBox ||   // a sealed one stays shut (MatchRules.Items.cs)
+                IsCorpse(containerId))   // the yamabushi is not searched, his things fall out (MatchRules.Corpse.cs)
                 return false;
 
             player.SearchContainerId = containerId;

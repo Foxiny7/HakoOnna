@@ -4,8 +4,8 @@ using NUnit.Framework;
 
 namespace HakoOnna.Tests
 {
-    // Rework 2.5: the yamabushi's body is searched like a container, but she never hides in it and it holds 1–3 of
-    // tonic, omamori and batteries.
+    // Rework 2.5: the yamabushi's body holds 1–3 of tonic, omamori and batteries, which fall onto the floor the first
+    // time an explorer goes through him (2026-12-03); she never hides in him.
     public sealed class CorpseRulesTests
     {
         private const int Ghost = 1, Explorer = 2, Other = 3, Box = 10;
@@ -28,12 +28,6 @@ namespace HakoOnna.Tests
             rules.AdvanceTo(now);
         }
 
-        private void Wait(double seconds)
-        {
-            now += seconds;
-            rules.AdvanceTo(now);
-        }
-
         [Test]
         public void SheNeverHidesInTheBody()
         {
@@ -44,21 +38,21 @@ namespace HakoOnna.Tests
             Assert.Throws<System.InvalidOperationException>(() => fresh.PlaceHakoOnna(Ghost, Corpse));
         }
 
+        // The user 2026-12-03: no search view on him; E throws what lies on him onto the floor, once.
         [Test]
-        public void TheBodyIsSearchedLikeAContainer()
+        public void TheBodyIsNotSearchedButEmptiedOntoTheFloorOnce()
         {
-            Assert.IsTrue(rules.BeginSearch(Explorer, Corpse));
-            Assert.IsFalse(rules.BeginSearch(Other, Corpse), "one explorer at a time");
-            Wait(2);
-            Assert.AreEqual(1, rules.SearchProgress(Corpse));
+            Assert.IsFalse(rules.BeginSearch(Explorer, Corpse), "he is no container to search");
+            Assert.IsFalse(rules.CorpseSpilled);
+            CollectionAssert.IsEmpty(rules.SpillCorpse(Ghost), "only a living explorer goes through him");
+            Assert.IsFalse(rules.CorpseSpilled);
+            CollectionAssert.AreEqual(new[] { ItemKind.Tonic, ItemKind.Batteries }, rules.SpillCorpse(Explorer));
+            Assert.IsTrue(rules.CorpseSpilled);
+            Assert.That(rules.ContainerItems(Corpse).All(item => !item.HasValue), "nothing is left on him");
+            CollectionAssert.IsEmpty(rules.SpillCorpse(Other), "the second one finds nothing");
             Assert.AreEqual(Role.Explorer, explorer.Role, "nobody is taken at the body");
-            int place = rules.ExchangeWithContainer(Explorer, Corpse, 1, true, -1);
-            Assert.AreEqual(0, place);
-            Assert.AreEqual(ItemKind.Tonic, explorer.Inventory[1]);
-            Assert.AreEqual(ItemKind.Batteries, rules.ContainerItems(Corpse)[1]);
-            Assert.AreEqual(0, rules.ExchangeWithContainer(Explorer, Corpse, 1, false, -1), "things go back onto him");
-            Assert.IsTrue(rules.EndSearch(Explorer, Corpse));
-            Assert.IsTrue(rules.BeginSearch(Other, Corpse));
+            Assert.AreEqual(0, explorer.CountOf(ItemKind.Tonic) + explorer.CountOf(ItemKind.Batteries),
+                "the things go to the floor, not the bag");
         }
 
         [Test]

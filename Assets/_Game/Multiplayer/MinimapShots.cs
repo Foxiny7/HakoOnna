@@ -21,6 +21,7 @@ namespace HakoOnna.Multiplayer
         internal static void TryBegin(LocalSession session)
         {
             if (TaskPanelShots.TryBegin(session)) return;   // -hakoTaskShot (the task panel, rework 7.11)
+            if (TeamShots.TryBegin(session)) return;   // -hakoTeamShot (the teammate column, rework 7.11)
             string folder = LocalSession.Argument("-hakoMapShot");
             if (folder.Length == 0 || Application.isBatchMode) return;
             var shots = new GameObject("MinimapShots").AddComponent<MinimapShots>();

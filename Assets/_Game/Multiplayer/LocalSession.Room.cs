@@ -93,6 +93,8 @@ namespace HakoOnna.Multiplayer
         {
             if (!ready || roomMode || manager.IsListening || manager.ShutdownInProgress)
                 return false;
+            // The shot tools (-hako…Shot) with -hakoPort: beside a copy of the game someone is playing on 7777.
+            if (ushort.TryParse(Argument("-hakoPort"), out var other) && other > 0) port = other;
             OpenRoom(port);
             GetComponent<UnityTransport>().SetConnectionData("127.0.0.1", port, "127.0.0.1");
             RoomAddress = "127.0.0.1";

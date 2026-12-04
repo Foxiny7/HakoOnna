@@ -1,10 +1,13 @@
 using System;
+using System.Collections.Generic;
 
 namespace HakoOnna.Rules
 {
-    // Rework 2.5: the yamabushi's body in the Genkan. It is searched like a container (the same time and energy, one
-    // explorer at a time, things put back up to three), but she never hides in it and it never takes a lock. What lies
-    // on him is made apart from the containers' loot and counts against nothing: 1–3 things, evenly, from the pool.
+    // Rework 2.5: the yamabushi's body in the Genkan. Since 2026-12-03 he is no container to search (the user:
+    // “山伏就不用触发探索界面了，直接爆东西出来在地上”): E on him throws what lies on him onto the floor at once, the
+    // first time only, and the things are picked up from there like any dropped one. She never hides in him and he
+    // never takes a lock. What lies on him is made apart from the containers' loot and counts against nothing: 1–3
+    // things, evenly, from the pool.
     public sealed partial class MatchRules
     {
         // Far past any container number of the house (HouseGraph.containers), so the two never meet.
@@ -14,10 +17,33 @@ namespace HakoOnna.Rules
         // User 2026-11-29 (rework 7.6) and 2026-12-01 (7.9): tonic, omamori and batteries only.
         public static readonly ItemKind[] CorpsePool = { ItemKind.Tonic, ItemKind.Omamori, ItemKind.Batteries };
 
+        private bool corpseSpilled;
+
         public static bool IsCorpse(int containerId) => containerId == CorpseId;
 
         // Match start: the body and what lies on it.
         public Container AddCorpse(params ItemKind[] items) => AddContainer(CorpseId, items);
+
+        // Someone has already gone through him: nothing is left on him.
+        public bool CorpseSpilled => corpseSpilled;
+
+        // A living explorer at the body: everything on him, in place order, now off him. Empty when he was gone
+        // through before, when there is no body, or for anyone but a living explorer.
+        public ItemKind[] SpillCorpse(int playerId)
+        {
+            if (corpseSpilled || !players.TryGetValue(playerId, out var player) || player.Role != Role.Explorer ||
+                !containers.TryGetValue(CorpseId, out var body))
+                return Array.Empty<ItemKind>();
+            corpseSpilled = true;
+            var items = new List<ItemKind>();
+            for (int place = 0; place < body.Slots.Length; place++)
+            {
+                if (!body.Slots[place].HasValue) continue;
+                items.Add(body.Slots[place].Value);
+                body.Slots[place] = null;
+            }
+            return items.ToArray();
+        }
 
         // 1–3 things, each drawn from the pool by itself (two of a kind may lie on him). 【建议】
         public static ItemKind[] RollCorpse(Random random)

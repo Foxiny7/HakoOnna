@@ -23,15 +23,19 @@ namespace HakoOnna.Multiplayer
             var messages = manager.CustomMessagingManager;
             messages.RegisterNamedMessageHandler(VoiceChat.UpMessage, Voice.ReceiveUp);
             messages.RegisterNamedMessageHandler(VoiceChat.DownMessage, Voice.ReceiveDown);
+            ListenToTeam();   // the teammate column (LocalSession.Team.cs, rework 7.11)
         }
 
         // Server: where a client's ears are, and how far a voice may be from them and still be sent. Her ears are in
         // the container she hides in, or on her while she is out, when they reach further (V1.3 10.1). The dead hear
-        // what the teammate they watch hears (Spectator design 4.3). False: this client hears nobody now.
+        // what the teammate they watch hears (Spectator design 4.3). Those who got out of the gate are out of the voice
+        // altogether: they neither talk nor hear (the user, 2026-12-03: “逃出去的人不能继续通话”), though they still
+        // watch. False: this client hears nobody now.
         internal bool VoiceEar(ulong client, out Vector3 ear, out float range)
         {
             ear = default;
             range = Config.voiceRange;
+            if (Rules != null && Rules.FateOf(checked((int)client)) == Fate.Escaped) return false;
             if (hiderClient == client)
             {
                 if (Rules == null) return false;

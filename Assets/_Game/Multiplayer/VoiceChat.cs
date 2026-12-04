@@ -454,6 +454,21 @@ namespace HakoOnna.Multiplayer
             return config.floorFactor;
         }
 
+        // The teammate column: how loud this explorer is heard right now (0 when not), and whether over the radio.
+        internal float Hearing(ulong speaker, out bool radio)
+        {
+            radio = false;
+            float loudest = 0f;
+            foreach (var stream in streams.Values)
+            {
+                if (!stream || stream.Speaker != speaker || Time.unscaledTime - stream.HeardAt > .2f) continue;
+                if (stream.Level <= loudest) continue;
+                loudest = stream.Level;
+                radio = stream.Radio;
+            }
+            return loudest;
+        }
+
         private void ClearStreams()
         {
             foreach (var stream in streams.Values)

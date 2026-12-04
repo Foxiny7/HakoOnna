@@ -123,9 +123,9 @@ namespace HakoOnna.Multiplayer
             var scroll = Mouse.current?.scroll.ReadValue().y ?? 0;
             if (!Mapping && scroll != 0)
                 SelectSlotRpc(scroll > 0 ? -1 : 1, true);
-            // The flashlight is on F (the user, 2026-12-03; it was the right mouse button, and T before that). Not while
-            // a container is open: there F takes the thing pointed at (NetworkPlayer.Search.cs).
-            if (requested < 0 && keyboard.fKey.wasPressedThisFrame)
+            // The flashlight is on F (the user, 2026-12-03; it was the right mouse button, and T before that), also with
+            // a container open: taking out of one is E now (NetworkPlayer.Search.cs).
+            if (keyboard.fKey.wasPressedThisFrame)
                 ToggleLampRpc();
         }
 
@@ -219,9 +219,7 @@ namespace HakoOnna.Multiplayer
             if (Observing) openTime += Time.deltaTime;
             var grip = gripPart.TransformPoint(gripLocal);
             var focus = Vector3.Lerp(grip, itemAnchor.position + Vector3.up * .08f, Mathf.Clamp01(openTime * 2));
-            // Over the yamabushi the view stays at standing height (NetworkPlayer.Corpse.cs): leaning in, the
-            // flashlight burns the floor white.
-            camera.position = IsCorpse(requested) ? eye : Vector3.Lerp(eye, InspectionPosition(eye, focus, itemAnchor, gripPart,
+            camera.position = Vector3.Lerp(eye, InspectionPosition(eye, focus, itemAnchor, gripPart,
                 Mathf.Clamp01(openTime * 2), gameObject.scene.GetPhysicsScene()), weight);
             var look = Quaternion.LookRotation(focus - camera.position);
             if (Observing && Mouse.current != null)

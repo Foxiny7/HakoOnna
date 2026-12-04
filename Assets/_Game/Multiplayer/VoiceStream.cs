@@ -34,6 +34,9 @@ namespace HakoOnna.Multiplayer
         // Time.unscaledTime of the last frame that came, and whether a call is going on (radio: for the squelch).
         internal float HeardAt { get; private set; } = -10f;
         internal bool InCall { get; set; }
+        // The teammate column (NetworkPlayer.Teammates.cs): who was heard last on it, and how loud (VoiceCodec.Level).
+        internal ulong Speaker => lastSpeaker;
+        internal float Level { get; private set; }
 
         internal static VoiceStream Create(NetworkPlayer pawn, bool radio, AudioClip squelchClip)
         {
@@ -110,6 +113,7 @@ namespace HakoOnna.Multiplayer
             lastSequence = sequence;
             HeardAt = Time.unscaledTime;
             InCall = true;
+            Level = VoiceCodec.Level(frame, 0, frame.Length);
             lock (gate)
             {
                 // Too far behind: drop the oldest, keep the start-up margin.
