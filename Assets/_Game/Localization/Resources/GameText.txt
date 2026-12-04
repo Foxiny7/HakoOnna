@@ -156,10 +156,10 @@ safe.close	关闭	Close
 map.help	{0} / Esc：关闭   右键：旋转视角   滚轮：缩放   Z / X / C：楼层	{0} / Esc: close   RMB: orbit   Wheel: zoom   Z / X / C: floors	{0} = 地图键
 map.incinerator	焚烧炉	Incinerator	小地图和 Tab 地图上的任务点（返工 7.10）；井用 hud.wellMark，保险箱和大门用 landmark.*
 map.shed	柴棚	Woodshed	火化路线要放柴时，路线通到这里
-map.locked	门锁着	Locked	路线被锁着的门挡住时，画到门口，门口写这个
+map.locked	门已上锁	Locked	路线被锁着的门挡住时，画到门口，门口写这个
 map.floor0	一楼	1F	小地图角上：现在这一层
 map.floor1	二楼	2F
-map.soundWalk	走、跑 {0} 米	Walk, run {0}m	Tab 地图上自己的声音范围（返工 7.10）；{0} = 米数
+map.soundWalk	行走、奔跑 {0} 米	Walk, run {0}m	Tab 地图上自己的声音范围（返工 7.10）；{0} = 米数
 map.soundCrouch	蹲行 {0} 米	Crouch {0}m	{0} = 米数
 map.north	北	N	小地图边上指北的字（返工 7.10）
 map.metres	{0} 米	{0}m	小地图上到目的地的路程和比例尺、Tab 地图上到目的地的路程；{0} = 米数
@@ -240,12 +240,12 @@ lobby.card.Kenta	小野健太（19）	Kenta Ono (19)
 lobby.card.Yuka	藤井由香（20）	Yuka Fujii (20)
 lobby.card.Naoki	石川直树（22）	Naoki Ishikawa (22)
 lobby.card.ghost	郁子	Ikuko
-lobby.bio.Daisuke	研究会会长，这次探险的发起人。喜欢发号施令，嘴上逞强，心里其实也害怕。	The club president, who organised this trip. Bossy and stubborn, but scared too.
-lobby.bio.Miho	研究会里最认真的成员，一心想拍到真正的心灵照片。寡言，好奇心强。	The club's most serious member, set on getting a real spirit photo. Quiet and very curious.
-lobby.bio.Kenta	被大辅硬拉来的新成员。胆子最小，一路上都想回去。	The new member Daisuke dragged along. The most easily scared, and wanting to go home the whole way.
-lobby.bio.Yuka	爱讲怪谈，也爱起哄。这栋房子的传闻就是她带来的。	Loves ghost stories and stirring things up. The rumour about this house came from her.
-lobby.bio.Naoki	四年级的学长，开家里的车送大家过来。不信鬼神，为人冷静，最会照顾人。	A fourth-year who drove everyone here in his family's car. Calm, no believer in ghosts, and the one who looks after the others.
-lobby.bio.ghost	藏身于这栋房子的箱子里，在箱子之间转移。谁打开她藏身的箱子，谁就会被拖进去。	She hides in the boxes of this house and moves between them. Whoever opens her box is dragged in.	【建议】这句
+lobby.bio.Daisuke	研究会会长，本次探险的发起人。爱发号施令，表面逞强，内心同样害怕。	The club president, who organised this trip. Bossy and stubborn, but scared too.
+lobby.bio.Miho	研究会中最认真的成员，一心想拍下真正的灵异照片。寡言，好奇心强。	The club's most serious member, set on getting a real spirit photo. Quiet and very curious.
+lobby.bio.Kenta	被大辅强行拉来的新成员。胆量最小，一路上都想返回。	The new member Daisuke dragged along. The most easily scared, and wanting to go home the whole way.
+lobby.bio.Yuka	热衷讲述怪谈，喜欢起哄。这栋宅子的传闻正是由她带来。	Loves ghost stories and stirring things up. The rumour about this house came from her.
+lobby.bio.Naoki	四年级学长，开家中的车载大家前来。不信鬼神，为人冷静，善于照顾他人。	A fourth-year who drove everyone here in his family's car. Calm, no believer in ghosts, and the one who looks after the others.
+lobby.bio.ghost	藏身于宅中的容器，可在容器之间转移，能量足够时可现身猎杀。打开她藏身容器的人会被拖入其中。	She hides in the house's containers and moves between them, and comes out to hunt when she has the energy. Whoever opens the one she is in is dragged inside.	【建议】这句
 
 # ---- 设置（GameMenu.Settings，界面方案 5.4、8.5）----
 settings.title	设置	Settings
@@ -332,11 +332,11 @@ result.title.Seal	封印	Sealed	符纸路线
 result.title.Burn	火化	Cremated	尸骨路线
 result.title.Kill	讨伐	Slain	击杀路线
 result.title.Taken	无人生还	No One Came Back	所有人都被带走
-result.line.Escape	大门打开过，走出去的人回到了村道上。	The gate stood open, and those who walked out reached the road.
-result.line.Seal	两张符纸封住了郁子。	Two talismans sealed Ikuko.
-result.line.Burn	尸骨在焚烧炉里烧尽。	The remains burned to ash in the incinerator.
-result.line.Kill	郁子在猎杀中被打倒。	Ikuko was struck down in her hunt.
-result.line.Taken	宅子里再也没有声音。	The house is silent again.
+result.line.Escape	至少一人从大门离开，宅内已无人留下。	At least one explorer got out through the gate, and no one is left inside.
+result.line.Seal	郁子被两张符纸彻底封印。	Two talismans sealed Ikuko for good.
+result.line.Burn	郁子的尸骨在焚烧炉中燃尽。	Ikuko's remains burned to ash in the incinerator.
+result.line.Kill	郁子在猎杀中被武器击倒。	Ikuko was struck down with weapons during a hunt.
+result.line.Taken	宅内无人生还，也无人从大门离开。	No one in the house survived, and no one got out through the gate.
 result.fate.Alive	生还	Survived
 result.fate.Escaped	离开	Got out
 result.fate.Taken	被带走	Taken
@@ -350,21 +350,21 @@ result.skip	空格  |  跳过	Space  |  Skip	结局动画里
 # ---- 日记和尸骨火化路线（返工第 3 节第 4 条、2.2；NetworkPlayer.Remains.cs）----
 item.Firewood	柴	Firewood	返工 2.2，从薪棚拿
 hud.readHint	R  |  阅读	R  |  Read	手上拿着日记或井的线索时
-hud.ruledOut	密码里没有的数字：{0}	Digits not in the code: {0}	{0} = 读过的日记排除掉的数字，空格隔开
+hud.ruledOut	已排除的数字：{0}	Digits ruled out: {0}	{0} = 读过的日记排除掉的数字，空格隔开
 hud.wellMark	井	Well	读了井的线索以后，井的位置上显示几秒
-hud.fitPart	E  |  装上{0}	E  |  Fit {0}	{0} = 滑轮、绳子或木桶
-hud.wellNeedsParts	还缺打捞的部件	Salvage parts missing	井上三件没装齐
-hud.wellNeedsClue	还不知道井里有什么	Nothing known about this well	三件装齐了，但没有人读过井的线索
+hud.fitPart	E  |  安装{0}	E  |  Fit {0}	{0} = 滑轮、绳子或木桶
+hud.wellNeedsParts	缺少打捞部件	Salvage parts missing	井上三件没装齐
+hud.wellNeedsClue	需要先阅读井的线索	Read the well clue first	三件装齐了，但没有人读过井的线索
 hud.salvage	E  |  按住打捞	E  |  Hold to salvage
 hud.salvaging	打捞中 {0}%	Salvaging {0}%	{0} = 0 到 100
-hud.wellEmpty	井里已经空了	The well is empty	尸骨捞上来以后
-hud.takeWood	E  |  抱一捆柴	E  |  Take firewood
-hud.woodCarried	已经抱着柴	Already carrying firewood
+hud.wellEmpty	尸骨已打捞	The remains have been salvaged	尸骨捞上来以后
+hud.takeWood	E  |  拿取柴	E  |  Take firewood
+hud.woodCarried	已持有柴	Already carrying firewood
 hud.firePut	E  |  放入{0}	E  |  Put in {0}	{0} = 尸骨、柴、汽油或火柴
 hud.fireNeeds	需要{0}	Needs {0}	{0} = 焚烧炉下一步要的东西
-hud.fireBurning	火正烧着	The fire is burning
+hud.fireBurning	焚烧中	Burning
 item.CalendarPage	撕下的日历页	Torn calendar page	返工 7.16，第七本日记
-hud.largestPlace	最大的数字在第 {0} 位	The largest digit is in place {0}	{0} = 1 到 4，从左数
+hud.largestPlace	最大的数字位于第 {0} 位	The largest digit is in place {0}	{0} = 1 到 4，从左数
 hider.energy	能量	Energy	她自己屏幕上的能量条（返工 7.17）
 hider.huntReady	按住 {0} 发动猎杀	Hold {0} to hunt	{0} = 按键
 hider.huntCooling	{0:F0} 秒后可再次猎杀	Hunt again in {0:F0}s	{0} = 还要等几秒
@@ -380,24 +380,24 @@ hud.reloading	装弹中 {0}%	Reloading {0}%	猎枪，返工 2.6
 hud.swapping	更换电池中 {0}%	Changing battery {0}%	返工 7.9
 hud.settingTrap	布置中 {0}%	Setting {0}%	捕兽夹，返工 7.12
 hud.loadingFilm	装胶卷中 {0}%	Loading film {0}%	返工 7.13
-hud.gunEmpty	枪膛是空的	The barrels are empty
-hud.noShells	没有散弹	No shells
-hud.noFilm	相机里没有胶卷	No film in the camera
-hud.filmLeft	胶卷还没有拍完	The roll is not used up
-hud.photoCaught	拍到了她	She is in the picture
-hud.photoNothing	照片里什么也没有	Nothing in the picture
+hud.gunEmpty	膛内无弹	The barrels are empty
+hud.noShells	没有可装填的散弹	No shells to load
+hud.noFilm	相机内没有胶卷	No film in the camera
+hud.filmLeft	当前胶卷尚未用完	The current roll is not used up
+hud.photoCaught	已拍到郁子	Ikuko is in the picture
+hud.photoNothing	照片中没有郁子	Ikuko is not in the picture
 hud.personalDone	个人路线完成	Personal route complete	返工 7.14
 hud.snared	被捕兽夹夹住	Caught in a trap
-hud.freed	挣脱了	Broke free	自救按键成功，返工第 3 节
+hud.freed	已挣脱	Broke free	自救按键成功，返工第 3 节
 hud.thermoLow	寒暖计：低	Thermometer: low	返工 7.6：能量三档，只有带着的人看得到
 hud.thermoMid	寒暖计：中	Thermometer: middle
 hud.thermoHigh	寒暖计：高	Thermometer: high
-hud.needleDown	伏角计的指针垂向下方：她在楼下	The needle dips: she is downstairs	返工 7.6
-hud.needleLevel	伏角计的指针持平：她在这一层	The needle lies level: she is on this floor
-hud.needleUp	伏角计的指针翘向上方：她在楼上	The needle rises: she is upstairs
-hud.mirrorFar	镜面边缘渗着血：她离得很远	Blood at the mirror's rim: she is far away	返工 7.6
-hud.mirrorMid	半面镜子是血：她在不远处	Half the mirror is blood: she is not far
-hud.mirrorNear	整面镜子都是血：她就在附近	The whole mirror is blood: she is close
+hud.needleDown	伏角计：指针下倾，郁子在楼下	Dip needle: the needle dips. Ikuko is downstairs	返工 7.6
+hud.needleLevel	伏角计：指针水平，郁子在同一楼层	Dip needle: the needle is level. Ikuko is on this floor
+hud.needleUp	伏角计：指针上扬，郁子在楼上	Dip needle: the needle rises. Ikuko is upstairs
+hud.mirrorFar	血银镜：仅镜面边缘有血，郁子距离远	Blood mirror: blood at the rim only. Ikuko is far away	返工 7.6
+hud.mirrorMid	血银镜：半面镜子有血，郁子距离中等	Blood mirror: blood over half the glass. Ikuko is at middle distance
+hud.mirrorNear	血银镜：整面镜子有血，郁子距离近	Blood mirror: blood over the whole glass. Ikuko is close
 hud.kindOshiire	壁橱	a closet	相框里的容器种类，名字【建议】；返工 7.8
 hud.kindYofukuTansu	西式衣柜	a wardrobe
 hud.kindChaTansu	茶柜	a tea cabinet
@@ -406,56 +406,56 @@ hud.kindTansu	抽屉柜	a chest of drawers
 hud.kindNagamochi	长木箱	a long chest
 hud.kindTsuzura	藤箱	a wicker trunk
 hud.kindKomebitsu	米柜	a rice bin
-hud.photoShows	照片里的墙角放着{0}	The corner in the photo holds {0}	{0} = 容器种类
-hud.photoEmpty	照片里的墙角是空的：她出来了	The corner in the photo is empty: she is out
-hud.kokkuriPoints	铜钱滑到了{0}的名字上	The coin slid onto {0}'s name	{0} = 离她最近的探索者；返工 7.15
+hud.photoShows	相框照片显示郁子所在的容器：{0}	The photo shows the container Ikuko is in: {0}	{0} = 容器种类
+hud.photoEmpty	相框照片中没有容器：郁子不在容器内	The photo shows no container: Ikuko is out
+hud.kokkuriPoints	狐狗狸的纸：离郁子最近的探索者是{0}	Kokkuri sheet: the explorer nearest to Ikuko is {0}	{0} = 离她最近的探索者；返工 7.15
 hud.intelNothing	没有任何反应	Nothing happens	这一局没有郁子时
 hud.rescueKeys	按顺序按下	Press in order	被抓住时的自救按键，返工第 3 节
 hud.lightLamp	E  |  点灯	E  |  Light the lamp	返工 7.7
 hud.lampNeedsMatches	需要火柴	Needs matches
-hud.sealHolds	封印还剩 {0} 秒	The seal holds for {0}s	{0} = 秒；返工 2.1
+hud.sealHolds	封印剩余 {0} 秒	Seal: {0}s left	{0} = 秒；返工 2.1
 hud.tonicWorks	药效中：奔跑不耗体力	Tonic: running costs no stamina
-hud.swapBattery	R  |  按住换电池	R  |  Hold to change the battery	手电筒、对讲机，返工 7.9；电量只在背包那一格用图标和数字显示（用户 2026-12-03）
-hud.useRadio	{0}  |  按住对讲机说话（放在背包里也能用）	{0}  |  Hold to talk on the walkie-talkie (works from the bag)	返工 7.4，T 键用户 2026-12-03 定
+hud.swapBattery	R  |  按住更换电池	R  |  Hold to change the battery	手电筒、对讲机，返工 7.9；电量只在背包那一格用图标和数字显示（用户 2026-12-03）
+hud.useRadio	{0}  |  按住使用对讲机通话（放在背包中亦可）	{0}  |  Hold to talk on the walkie-talkie (works from the bag)	返工 7.4，T 键用户 2026-12-03 定
 hud.voiceTalking	● 说话中	● Talking	语音，屏幕左下
 hud.voiceRadio	● 对讲机	● Walkie-talkie	语音，返工 7.4
-hud.useOfuda	左键  |  按住贴在容器上，靠近她时贴向她	LMB  |  Hold to stick on a container; close to her, on her	键位【占位】
+hud.useOfuda	左键  |  按住：贴在容器上   单击：贴在近处的郁子身上	LMB  |  Hold: on a container   Click: on Ikuko, up close	键位【占位】
 hud.useTonic	左键  |  按住服下	LMB  |  Hold to drink
-hud.useTrap	左键  |  按住布置在地上	LMB  |  Hold to set on the floor
+hud.useTrap	左键  |  按住放置在地面上	LMB  |  Hold to set on the floor
 hud.useBlade	左键  |  挥击	LMB  |  Swing
 hud.useGun	左键  |  开火   R  |  装弹   膛内 {0}   备弹 {1}	LMB  |  Fire   R  |  Reload   Loaded {0}   Spare {1}	{0} = 枪里几发，{1} = 还能装几发
 hud.useIntel	左键  |  使用	LMB  |  Use
 hud.useCamera	左键  |  拍照   R  |  按住装胶卷   剩余 {0} 张	LMB  |  Shoot   R  |  Hold to load film   {0} left	{0} = 这卷还能拍几张
-hud.detectorOn	探测仪有反应	The detector has a signal	返工 7.6
-hud.detectorNone	探测仪没有反应	The detector is silent
+hud.detectorOn	金属探测仪：已标出一把普通钥匙	Metal detector: a box key is marked	返工 7.6
+hud.detectorNone	金属探测仪：未探测到钥匙	Metal detector: no key found
 hud.keyMark	钥匙	Key	金属探测仪标出的那把普通钥匙
 hud.routeEscape	逃出大门	Out of the Gate	任务栏的路线名，返工 7.11
 hud.routeSeal	符纸封印	The Seal
 hud.routeBurn	尸骨火化	The Cremation
 hud.routeKill	讨伐	The Slaying
 hud.taskSearch	搜索宅子	Search the house	一条路线都没有开启时
-hud.taskGateSafe	读日记排除数字，打开保险箱	Read the diaries to rule digits out, and open the safe	子任务的文字都是【建议】
+hud.taskGateSafe	阅读日记排除数字，打开保险箱	Read the diaries to rule digits out, and open the safe	子任务的文字都是【建议】
 hud.taskGateKey	取出大门钥匙	Take the gate key
-hud.taskGateUnlock	用钥匙打开大门	Unlock the gate
+hud.taskGateUnlock	用大门钥匙打开大门	Unlock the gate with the gate key
 hud.taskGateLeave	从大门离开	Leave by the gate
-hud.taskSealFirst	集齐符纸，找到她藏身的容器，贴上第一张	Gather the talismans, find her container and stick the first one on it
-hud.taskSealSecond	封印消散前贴上第二张（{0} 秒）	Stick the second one on before the seal fades ({0}s)	{0} = 秒
-hud.taskBurnParts	给井装上滑轮、绳子和木桶	Fit the pulley, the rope and the bucket to the well
+hud.taskSealFirst	找到郁子藏身的容器，贴上第一张符纸	Find the container Ikuko hides in and stick the first talisman on it
+hud.taskSealSecond	封印结束前，在同一容器上贴第二张符纸（{0} 秒）	Stick the second talisman on the same container before the seal ends ({0}s)	{0} = 秒
+hud.taskBurnParts	为井安装滑轮、绳子和木桶	Fit the pulley, the rope and the bucket to the well
 hud.taskBurnClue	找到并阅读井的线索	Find and read the clue about the well
 hud.taskBurnSalvage	在井边打捞尸骨	Salvage the remains from the well
-hud.taskBurnRemains	把尸骨放进焚烧炉	Put the remains in the incinerator
-hud.taskBurnWood	从柴棚抱柴，放进焚烧炉	Bring firewood from the shed to the incinerator
-hud.taskBurnGasoline	把汽油倒进焚烧炉	Pour the gasoline into the incinerator
-hud.taskBurnLight	用火柴点火	Light it with matches
-hud.taskBurnWait	守到尸骨烧尽	Hold out until the remains have burned
-hud.taskKill	她猎杀时可以用武器打倒她；寻找武器和散弹	She can be struck down with weapons while she hunts; find weapons and shells	返工 7.11：直接告诉玩家可以打死她
-hud.personalDaisuke	会长的责任：队友被抓住时，用符纸救下队友	The President's Duty: free a seized teammate with a talisman	个人路线，返工 7.14；路线名【建议】
-hud.personalMiho	灵异照片：用相机拍到郁子	Proof on Film: photograph Ikuko with the camera
-hud.personalKenta	逃过一劫：被郁子在近处看见，并活过那次猎杀	A Narrow Escape: be seen up close by Ikuko and outlive that hunt
-hud.personalYuka	传闻的全貌：打开所有上锁的门，走遍宅子的每个房间	The Whole Story: every locked door opened, every room walked into
-hud.personalNaoki	返程：带着车钥匙从大门离开	The Drive Home: leave by the gate with the car key
+hud.taskBurnRemains	将尸骨放入焚烧炉	Put the remains in the incinerator
+hud.taskBurnWood	从柴棚取柴，放入焚烧炉	Take firewood from the shed and put it in the incinerator
+hud.taskBurnGasoline	将汽油倒入焚烧炉	Pour the gasoline into the incinerator
+hud.taskBurnLight	用火柴点燃焚烧炉	Light the incinerator with matches
+hud.taskBurnWait	存活至尸骨燃尽	Survive until the remains have burned
+hud.taskKill	在猎杀期间用武器击倒郁子，伤害可跨猎杀累积	Strike Ikuko down with weapons during a hunt; damage carries over between hunts	返工 7.11：直接告诉玩家可以打死她；2.6：只有猎杀中打得到，血跨猎杀累积
+hud.personalDaisuke	会长的责任：队友被郁子抓住时，用符纸将其救出	The President's Duty: free a seized teammate with a talisman	个人路线，返工 7.14；路线名【建议】
+hud.personalMiho	灵异照片：用相机拍下郁子	Proof on Film: photograph Ikuko with the camera
+hud.personalKenta	逃过一劫：在猎杀中被郁子近距离发现，并存活至该次猎杀结束	A Narrow Escape: survive a hunt in which Ikuko sees you up close
+hud.personalYuka	传闻的全貌：亲自进入宅内每个房间，且所有上锁的门均已打开	The Whole Story: walk into every room, with every locked door opened
+hud.personalNaoki	返程：携带车钥匙从大门离开	The Drive Home: leave by the gate with the car key
 hud.personalFinished	{0}（已完成）	{0} (done)	{0} = 个人路线那一行
-hider.sealed	被符纸封住，还剩 {0} 秒	Sealed by a talisman for {0}s	她自己屏幕上；返工 2.1
+hider.sealed	已被符纸封印，剩余 {0} 秒	Sealed by a talisman: {0}s left	她自己屏幕上；返工 2.1
 hud.taskVoid	已作废	No longer possible	这条路线需要的东西已经没有了（返工 2.1、2.2、2.6）
 hud.tasksTitle	任务	Tasks	任务框的标题（返工 7.11 任务框，2026-12-03）
 hud.routeUnknown	？？？	???	任务框里还没开启的路线，和一条路线后面还没显示的步骤
