@@ -626,3 +626,21 @@ HakoOnna.exe -batchmode -nographics -hakoMode dedicated -hakoPort 7777
   - 主菜单（`-hakoMenuShot`）：菜单出现后随机放了第 2 段；在声音页把音乐音量调到一半，播放音量从 0.500 降到 0.250；开局后菜单音乐已经停了。截图：`Docs/screenshots/ui_restyle/settings_sound_page.png`（声音页）、`settings_with_sound_row.png`（设置页）。
   - 猎杀（`-hakoHuntShot <文件夹> -hakoHunt hold`，单人测试，郁子由测试脚本控制）：第一次猎杀，她出容器时探索者在 3.6 米外看见她，音乐开始；她被护符打退、回到容器后淡出（这时放到 6.9 秒）；第二次猎杀再看见她，又从头放；探索者被处决时淡出（放到 8.0 秒）。
   - 还没验证：她的声音响起时音乐实际被压低多少（日志里没有记），“8 秒没看见她就淡出”这一条（这次的流程里探索者一直看着她），以及两个音量倍数听起来合不合适。
+
+### 11.13 游戏图标（2026-12-03）
+
+用户：“制作游戏 的icon”“用郁子的脸”。中间改过几次：3D 高清渲染的四个姿势里选了第一个（“改成2d的吧 第一个就挺好”，`Docs/screenshots/ui_restyle/icon_r2_poses.jpg`）；用代码重画的平面矢量版没有采用；最后定为“还是之前的2D赛璐璐吧 最好是伸出双手要抓你的样子”“配色要和原来的图片一样”。看过各尺寸后：“可以，设成图标”。
+
+- 画面：游戏里郁子的模型做成的 2D 赛璐璐。头微仰、向她的右侧歪，眼睑半垂，上身前倾，双手成爪伸向镜头，她的右手更近、更高。
+- 配色照第一张渲染图（`Assets/_Art/Source~/Icon/face_plain.png`，对照图 `icon_r3_2d.jpg` 的左半）：深灰平底 #323232，苍白的皮肤，眼周的红，黑发带一点冷灰的高光，暗红的和服，阴影是灰的。不用有色的背景、有色的阴影和发光。
+- 各尺寸分别裁：1024、512、256、128 是脸和双手；64、48 收到脸和最近的手指；32、16 只留脸，并加一点对比和锐化。方块四角是圆的，角外透明。
+- 做法（`Assets/_Art/Tools~/`）：
+  1. `icon_face.py`（Blender）：用摆姿势的那套脚本搭出郁子，摆好姿势，细分两级，渲染六张通道图（贴图本色、主光、背光、法线、深度、部位）。
+  2. `icon_cel.py`：把通道图合成一张画。每个部位用自己贴图的颜色并抹平，明暗只分两层，边上一条细的背光，墨线从轮廓、深度、法线转折和部位交界找出来。写出 `Assets/_Art/Source~/Icon/ikuko_cel.png`（2048）和 `ikuko_cel.json`（脸在画里的位置）。
+  3. `ui_icon.py`：按上面的裁法写出 `Assets/_Art/UI/Icon/GameIcon_<尺寸>.png` 八张；加 `--sheet <文件>` 出各尺寸的对照图。
+- 设置：`Assets/_Art/Editor/GameIconSetup.cs`（菜单 `Hako/Art/游戏图标`，命令行 `-executeMethod HakoOnna.Art.EditorTools.GameIconSetup.Apply`）。八张图不压缩、不生成多级渐远、不缩放到 2 的幂、透明底；Player Settings 的默认图标用 1024 那张，电脑平台的八个尺寸各用对应的一张。`ProjectSettings.asset` 里只改了 `m_BuildTargetIcons`。
+- 定稿的图：`Docs/screenshots/ui_restyle/icon_r6_cel_picture.jpg`（整幅）、`icon_r6_cel.png`（各尺寸，深色底和浅色底）。
+- 检查（2026-12-03）：打了开发版 `Builds/TeamCheck`（`TeamArt.BuildCheck`），从 `HakoOnna.exe` 里把图标资源取出来看，九个尺寸（256、192、128、96、64、48、32、24、16）都是这张画，圆角外是透明的；192、96、24 是 Unity 从相邻的尺寸缩出来的。取出来的图：`Docs/screenshots/ui_restyle/icon_r6_exe.png`（上面一行深色底，下面一行浅色底）。没有运行游戏去看任务栏和窗口左上角的样子。
+- 顺带修的（用户 2026-12-03：“修掉并确认”）：不勾“开发版”的正式打包原来编译不过，因为小地图（`NetworkPlayer.Minimap.cs` 第 342 行）用到的 `MapShowsOpened` 只在 `UNITY_EDITOR || DEVELOPMENT_BUILD` 下定义。现在把这个函数移到了条件编译外面（`NetworkPlayer.Map.cs`），只给测试用的 `MapHeardOpened` 仍留在里面。确认：命令行 `-buildWindows64Player` 打出了正式版 `Builds/ReleaseCheck`（`boot.config` 里没有开发版的连接项），exe 的图标和开发版的逐像素相同；不开窗口启动 25 秒，日志里没有异常或错误。没有进对局试玩。这个包按 Build Settings 的场景表打，比平时多带一个 `SampleScene`。
+- 已知的不足：和服上的明暗块比脸和手碎；画面底部袖口破边的线比较乱（小尺寸裁不到）；两只手和脸差不多高；脸保留了贴图的柔和过渡，比手的平涂软。
+- 没动的：产品名仍是 `HakoOnna`（exe 名和窗口标题），和游戏的名字不一致，这次没有改。

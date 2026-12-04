@@ -428,6 +428,18 @@
 - **手电的发光点放低（已做）**：单纯放到眼睛左下约 50 cm 时，物体在地上和墙上有真正的影子，但面前有齐腰的矮柜、屏风时光会被整个挡住（对比 1 最后两行）。用户要求参考别的游戏：改成起源引擎的做法（正下方、近处和被挡时自动收回），对比图是对比 7、对比 8，2026-11-26 用户看过图后让美术直接改进了 `NetworkPlayer.Inspection.cs`，细节在下面“给程序（GPT）的接口 → 手电：发光点放低”。
 - **【待定】烘焙**：现在没有烘焙，全是实时阴影（场景每轮重新生成，烘焙跟不上）。美术圣经 2.2 原写“固定光源全部烘焙”，2026-11-26 用户同意后改成“目前用实时阴影，烘焙待定”。
 
+## 游戏图标（2026-12-03，外观已定稿，已设进 Player Settings，不用程序接）
+
+郁子的 2D 赛璐璐画：双手成爪伸向镜头，配色照第一张渲染图（深灰平底 #323232、苍白皮肤、眼周的红、黑发、暗红和服）。来历和用户的原话见 UI 提案 11.13。
+
+- **文件**：`UI/Icon/GameIcon_1024.png` 到 `GameIcon_16.png` 八张（每个尺寸各裁一张，四角是圆的，角外透明）；原画 `Source~/Icon/ikuko_cel.png`（2048）和 `ikuko_cel.json`（脸的位置）；`Source~/Icon/face_plain.png` 是配色的对照图。
+- **重做的步骤**（要 Blender 5.3，Python 要有 numpy 和 opencv；在 `Assets/_Art` 下）：
+  1. `blender -b --factory-startup --python-exit-code 1 --python Tools~/icon_face.py -- <通道图目录的绝对路径> [--size 3072] [--quick]`：出六张通道图 `reach_<名字>.png`。通道图不放进工程；只改颜色、线条或裁法时不用重跑这一步，但要留着这六张图。
+  2. `python Tools~/icon_cel.py <通道图目录> Source~/Icon/ikuko_cel.png --size 2048`：合成原画，约 50 秒。颜色、明暗分界、线的粗细都是这个脚本开头的常数。
+  3. `python Tools~/ui_icon.py`：裁出八张图标。裁法在 `CUTS`；`--sheet <文件>` 出各尺寸的对照图。
+  4. Unity：菜单 `Hako/Art/游戏图标`，或命令行 `-executeMethod HakoOnna.Art.EditorTools.GameIconSetup.Apply`。设导入设置（不压缩、不生成多级渐远、不缩放到 2 的幂、透明底），再填 Player Settings 的默认图标和电脑平台的八个尺寸。只重画了图、文件名没变时，Unity 重新导入就行，不用再跑。
+- 别把这八张图改成 Sprite，也别开压缩：48 不是 2 的幂，默认设置会把它缩成 64。
+
 ## 给程序（GPT）的接口
 
 场景中所有对象按名称查找，层级如下：
