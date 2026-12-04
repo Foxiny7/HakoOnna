@@ -489,6 +489,59 @@ HakoOnna.exe -batchmode -nographics -hakoMode dedicated -hakoPort 7777
 - 改到的地方：`LocalSession.Room.cs`（开局先放开场）、`NetworkHider.cs`（开局容器）、`NetworkPlayer.Inspection.cs`（手电开着出生）、`GameMenu.cs`（开局时接上开场）、`MenuStage.cs`（把车灯和雾交给开场）。
 - 文字在 `GameText.txt` 的 `intro.` 一段。
 
+### 10.9 游戏自己的服务器（2026-12-04）
+
+用户 2026-12-03 买了阿里云 ECS（中国香港 C，Windows Server 2025，2 vCPU / 8 GiB，公网 IP 8.217.189.171，带宽峰值 10 Mbit/s，按流量计费），要求“让房主可以直接开房间看到了就可以直接进，不用输入IP之类的”。用户在美国，服务器留在香港（“我在美国 服务器在香港 没问题的”；本机到服务器约 225 ms）。三个问题用户 2026-12-04 都选 A：正式版去掉本机建房和按地址加入，开发版保留；房间不设密码；服务器由用户远程桌面登录后用脚本更新。10.1 里“开始游戏”“加入房间”和 10.3 里“填服务器的地址”，正式版改成下面这样。
+
+- **服务器上**：3 个房间【建议】，每个是一个专用服务器（10.3 的 `-hakoMode dedicated`），游戏端口 7777、7778、7779。每个房间在“游戏端口 + 10”（7787–7789）回答房间列表的询问：几个人、房主的名字、开没开局、游戏版本。对局里的事一概不发，连谁坐哪个位子也不发。
+- **开始游戏**：填名字，点“创建房间”。游戏先听一遍服务器上各房间的回答（0.8 秒），挑编号最小的空房间，先占住它（只给这个人留 15 秒），再进去；进去的第一个人就是房主。两个人同时开房，慢的那个占不到，自动换下一个空房间。
+  - 服务器连不上、房间都有人、服务器上没有和自己同版本的房间：回到这一页，弹出原因（`dialog.serverDown`、`serverFull`、`serverVersion`）。
+  - “正在创建房间…”时按取消，直接回到这一页。还没进房间，不用重新载入。
+  - 占到的房间进不去（比如它刚好关了）：回主菜单，提示“无法进入该房间，房间可能已经关闭。”
+- **加入房间**：上面是名字框，下面是房间表（房间、房主、人数 x/6、状态、延迟），每秒问两次，只列有人的房间。满员、对局中、版本不同的灰着，点不了；点一行（或用方向键选中再按回车）就进。没有房间时写“暂无房间。可在主菜单选择“开始游戏”创建房间。”，连不上服务器时写“无法连接到游戏服务器。”
+- **大厅**：左上写“游戏服务器 N 号房间”。房主走了，由进来最早的人接手（10.1）。一局的人都走光后，房间自己重新载入，又是空房间。
+- **开发版**：主菜单多两项“本机建房”“按地址加入”，就是原来的两页，测试用。
+- **版本**：正式版打包时版本号后面加上打包时间（例如 `0.1.0-261204.0230`）。服务器和每个玩家必须用同一次打出来的包；版本不同的进不了房间，列表里显示“版本不同”。
+- **流量**：一个正在玩的房间约 0.5–1 Mbit/s，3 个房间同时玩峰值约 2.5 Mbit/s，10 Mbit/s 够用；一局 40 分钟约 0.15–0.3 GB。香港地域每月有 200 GB 免费流量（CDT），超出按 0.7 元/GB。
+- **别的**：
+  - 询问必须是 128 字节，回答不会比询问长，这个端口没法被人拿去放大流量。
+  - 房间没人时服务器每秒只跑 10 帧，有人进来回到 60 帧，省 CPU。
+  - 移动的客户端预测【待定】：225 ms 下自己的走动会慢半拍，这次没做。
+
+**打包和上传服务器**：
+
+- `Hako/Server/Build release and server package`（批处理：`-executeMethod HakoOnna.EditorTools.RoomServerBuild.BuildRelease`）打到 `Builds/Release/<版本>/`：`HakoOnna_<版本>.zip` 发给玩家，`HakoServer_<版本>.zip` 传到服务器（同一份游戏，加上 `Assets/_Game/Server~` 里的脚本和说明）。数据用 LZ4HC 压缩，包小一些。
+- 服务器包里的 `说明.txt` 写了步骤：第一次先在阿里云安全组放行 UDP 7777/7799；远程桌面把 zip 拷过去，解压，双击“安装或更新.cmd”。脚本会停掉旧房间，把游戏复制到 `C:\HakoServer\Game`，在 Windows 防火墙放行 UDP 7777–7799，建计划任务“HakoOnna Rooms”（开机以 SYSTEM 身份运行 `Run-HakoRooms.ps1`，哪个房间退出了几秒后重开），然后启动房间，并逐个询问它们是否已在应答。日志在 `C:\HakoServer\Logs`。
+- 不要用阿里云的“节省停机模式”：公网 IP 可能会变，而游戏里写的是 8.217.189.171。
+
+**开发用**：
+
+- `-hakoServer <地址>`、`-hakoServerPort <1 号房间的端口>`：让游戏去问别处的房间，本机测试用 `-hakoServer 127.0.0.1 -hakoServerPort 7781`。
+- `-hakoListen 127.0.0.1`：房间只在本机地址上监听，本机测试时 Windows 防火墙不弹窗。
+- `-hakoRoomShot <文件夹> -hakoRoomShotRole <角色>`（开发版）：按角色跑一段，截图后退出。各角色做什么写在 `GameMenu.RoomShots.cs` 开头。
+- `Hako/Server/Build room check (development)`：开发版打到 `Builds/RoomCheck`，有人在玩 `Builds/PhaseOne` 时也能打。
+
+**文件**：
+
+- `RulesCore/RoomStatus.cs`：询问、回答、占房，测试 `RoomStatusTests`。
+- `Multiplayer/RoomServer.cs`（服务器地址和端口）、`RoomBeacon.cs`（房间回答询问，在自己的线程上）、`RoomBrowser.cs`（菜单去问）。
+- `Multiplayer/Menu/GameMenu.Rooms.cs`（开始游戏、房间表）、`GameMenu.RoomShots.cs`（开发版截图）。
+- 改到的：`LocalSession.Room.cs`（`JoinServerRoom`、专用服务器开查询端口、`-hakoListen`、空闲时的帧数、“房间可能已经关闭”）、`LocalSession.cs`（关查询端口）、`GameMenu.cs`、`GameMenu.Main.cs`、`GameMenu.Lobby.cs`、`HakoMenu.uss`、`GameText.txt`（`menu.`、`lobby.`、`dialog.` 三段新加 23 行）。
+- `Editor/RoomServerBuild.cs`（两种打包）；`Assets/_Game/Server~/`（服务器上的脚本和说明，Unity 不导入这个文件夹）。
+
+**检查（2026-12-04）**：
+
+- EditMode：`RoomStatusTests` 5、`LobbyRulesTests` 10、`GameTextTests` 9，共 24/24 通过。
+- 本机实测（开发版 `Builds/RoomCheck`，两个房间在 7781、7782，只听本机地址）：
+  - 两个玩家相隔 3 毫秒同时按“创建房间”，各自当上了 1 号、2 号房间的房主。
+  - 第三个玩家在列表里看到两个房间，进了 1 号（2 人）。
+  - 第四个玩家开房时两个房间都有人，提示“房间已全部占用”，列表里是 2/6 和 1/6。
+  - 大家退出后，两个房间又回到 0 人、等待中。
+- 列表的各种状态：用假房间（`-hakoRoomShotRole states`）拍了中文和英文，有等待中、已满、对局中、版本不同、未命名玩家，空房间不列出。开始游戏占到的是没有游戏在跑的空房间，约 10 秒后回到主菜单，提示“房间可能已经关闭”（开发版左下会弹出 Unity 的开发者控制台，显示连接失败的报错，正式版没有这个控制台）。服务器连不上、版本都不同，提示也都对。截图：`Docs/screenshots/room_server/`（`room_flow_2026-12-04.jpg`、`room_states_2026-12-04.jpg`、`room_list_zh.png`、`room_states_en.png`）。
+- 正式版 `0.1.0-261204.0025`：游戏文件夹 681 MB，两个 zip 各 547 MB。用 `Run-HakoRooms.ps1` 的本机副本（只改了房间数、端口和只听本机地址）开两个房间：都回答了带打包时间的版本号，每个约 340 MB 内存。故意结束一个，10 秒内重新开起来，`rooms.log` 记下了退出和重开。
+- 没在真的服务器上试过：要等用户在安全组放行端口，并把服务器包装上去。
+
+
 ## 11. 界面和 HUD 的样子改一遍（2026-12-01）
 
 用户 2026-12-01：“参考一下零濡鸦之巫女和寂静岭等游戏，把所有 UI HUD 画面都小重做一遍。”只改样子；流程、按键、规则、文字表都没动。第 6 节定的“电影感为底 + 笔记点缀”留着（衬线字、米白、红笔、橙色摄像机日期），在它上面改。
@@ -606,6 +659,19 @@ HakoOnna.exe -batchmode -nographics -hakoMode dedicated -hakoPort 7777
 - 规则里也删了（用户同一天：“彻底删掉”）：`MatchRules` 没有 `SearchKind` 了，`BeginSearch` / `ReserveSearch` 只剩 `(playerId, containerId)`，搜索用时只有 `SearchSeconds` 一种；`LocalNetworkSmokeCheck` 的一处调用跟着改。测试：原来的 `DeepSearchUsesTwiceTheDuration…` 改成 `SearchTakesTheFullTimeAndThenTakesExplorerInAnOccupiedContainer`（保留“满时间才完成、搜完她藏着的容器会被带走”，去掉翻倍）；`ApproachReservesTheBoxWithoutAdvancingTheSearch` 改用普通搜索，时间点从 14 改成 13；其余只是去掉参数。没有少任何一条检查。删完后 EditMode 125/125（比上一轮多的 12 条是别的会话加的），开发版能打出来。
 - 检查：开发版能打出来，EditMode 113/113；`Docs/screenshots/ui_restyle/hud_explorer_prompt.png` 是实拍，`hud_icons_new.png` 是三个新图标。实拍里只有手电筒一件物品，其他图标在物品栏里的样子没拍到。
 
+### 11.11 读条都改成圆环（2026-12-03 用户定）
+
+用户先说“开锁读条改成圆圈型”，看了开锁的实拍后，其余的读条也定了：“都改成圆环”。
+
+- 按住一个键等它走完的读条，都画成准星外面的一个圆环，从 12 点钟方向顺时针填满。按 1080 高算，外径约 56 像素，线宽 3 像素。没走到的部分是一圈淡米白，走过的部分是全亮的米白；底下垫一圈柔和的暗影，照在亮墙上也看得清。
+- 包括：开锁（带锁的容器、上锁的房门、院子的玻璃门、大门）、搜索、打捞遗骨、使用物品（贴符、服药、装弹、换电池、布置捕兽夹、装胶卷），郁子的处决、郁子“按住 H 发动猎杀”。
+- 圆环出现时，准星外原来的小细圈让位，只留中间的小点（处决时郁子本来就没有准星，只有圆环）。
+- 字照旧：准星下面还写“开锁中 37%”“搜索中 52%”这类，下面那条细线不再填满。郁子的“按住 H 发动猎杀”还写在左下能量条旁边，能量条下面原来那道细线换成了准星外的圆环。
+- 做法：`HudSkin.Prompt(字, 进度)` 带进度时画圆环（`HudSkin.Hold`），所以所有带进度的提示一起改了，调用的地方不用动；没有字的读条直接调 `HudSkin.Hold(进度)`（`NetworkHider.Hunt.cs` 里猎杀那一条）。小细圈让位靠的是上一帧有没有画圆环，开始和结束时各差一帧，看不出来。
+- 圆环按当前屏幕大小现画，一个贴图像素对一个屏幕像素，所以 1080、1440、4K 下都不发虚；进度每变一点就重填一次（1080 下约 4600 个像素）。
+- 没改的：倒计时类的条不是读条，没动，包括救人 QTE 的红色倒计时条、郁子转移的冷却线、体力、郁子的能量条。
+- 检查：`-hakoHudShot` 多拍两张开锁到 35% 和 80% 的图（`e4_unlock_35.png`、`e4_unlock_80.png`），只在本机画面上当作按着 E，服务器那边没有真的开锁。实拍：`Docs/screenshots/ui_restyle/hud_unlock_ring.png`（2560 × 1440 缩到 1600 × 900，只改开锁的第一版，手电照着地，圆环和现在一样）、`hud_unlock_ring_closeup.png`（现在这版，35% 和 80% 放大，小细圈已经让位）。现在这版用 `PhaseOneSetup.Build` 打出了开发版，没有编译错误。EditMode 没跑：只改了画面，没碰规则。
+
 ### 11.12 背景音乐：主菜单和猎杀（2026-12-03）
 
 用户：“游戏主菜单制作背景音乐同时同步相应的设置”；看到 4 个候选后：“不能4个都用吗？每次随机播放一个”；之后又要“30s的猎杀音效，参考L4D2里面被特感抓住后播放的背景音乐 只有探索者看见箱女才播放，不要盖过箱女本身的声音”。
@@ -643,4 +709,4 @@ HakoOnna.exe -batchmode -nographics -hakoMode dedicated -hakoPort 7777
 - 检查（2026-12-03）：打了开发版 `Builds/TeamCheck`（`TeamArt.BuildCheck`），从 `HakoOnna.exe` 里把图标资源取出来看，九个尺寸（256、192、128、96、64、48、32、24、16）都是这张画，圆角外是透明的；192、96、24 是 Unity 从相邻的尺寸缩出来的。取出来的图：`Docs/screenshots/ui_restyle/icon_r6_exe.png`（上面一行深色底，下面一行浅色底）。没有运行游戏去看任务栏和窗口左上角的样子。
 - 顺带修的（用户 2026-12-03：“修掉并确认”）：不勾“开发版”的正式打包原来编译不过，因为小地图（`NetworkPlayer.Minimap.cs` 第 342 行）用到的 `MapShowsOpened` 只在 `UNITY_EDITOR || DEVELOPMENT_BUILD` 下定义。现在把这个函数移到了条件编译外面（`NetworkPlayer.Map.cs`），只给测试用的 `MapHeardOpened` 仍留在里面。确认：命令行 `-buildWindows64Player` 打出了正式版 `Builds/ReleaseCheck`（`boot.config` 里没有开发版的连接项），exe 的图标和开发版的逐像素相同；不开窗口启动 25 秒，日志里没有异常或错误。没有进对局试玩。这个包按 Build Settings 的场景表打，比平时多带一个 `SampleScene`。
 - 已知的不足：和服上的明暗块比脸和手碎；画面底部袖口破边的线比较乱（小尺寸裁不到）；两只手和脸差不多高；脸保留了贴图的柔和过渡，比手的平涂软。
-- 没动的：产品名仍是 `HakoOnna`（exe 名和窗口标题），和游戏的名字不一致，这次没有改。
+- 名字（用户 2026-12-04：“改掉 公司名改成Foxiny7's Studio”）：产品名 `HakoOnna` 改成《怪谈研究会的最终探险》（窗口标题），公司名 `DefaultCompany` 改成 `Foxiny7's Studio`；exe 仍叫 `HakoOnna.exe`，由打包路径决定。设置（PlayerPrefs）的保存位置跟着这两个名字走，改名前保存的设置不会带过来。产品名用户没有另外指定，按游戏的名字填。
