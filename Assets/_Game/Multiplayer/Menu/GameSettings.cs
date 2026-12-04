@@ -27,7 +27,7 @@ namespace HakoOnna.Multiplayer
         internal static event Action Changed;
 
         private static bool loaded;
-        private static float lookSpeed, fieldOfView, volume, brightness;
+        private static float lookSpeed, fieldOfView, volume, music, brightness;
         private static bool invertY, vSync;
         private static int frameCap, width, height;
         private static FullScreenMode windowMode;
@@ -60,6 +60,14 @@ namespace HakoOnna.Multiplayer
                 Save("Volume", volume = Mathf.Clamp01(value));
                 AudioListener.volume = volume;
             }
+        }
+
+        // The music's own loudness (the menu's, MenuMusic; her hunt's, HuntMusic), under the master volume. The music
+        // reads it every frame, so it is heard at once.
+        internal static float MusicVolume
+        {
+            get { Load(); return music; }
+            set => Save("MusicVolume", music = Mathf.Clamp01(value));
         }
 
         internal static float Brightness
@@ -194,13 +202,26 @@ namespace HakoOnna.Multiplayer
         // Back to how the game first starts (the settings page's 恢复默认).
         internal static void ResetAll()
         {
-            foreach (var key in new[] { "LookSpeed", "InvertY", "FieldOfView", "Volume", "Brightness", "WindowMode",
-                         "Width", "Height", "VSync", "FrameCap" })
+            foreach (var key in new[] { "LookSpeed", "InvertY", "FieldOfView", "Volume", "MusicVolume", "Brightness",
+                         "WindowMode", "Width", "Height", "VSync", "FrameCap" })
                 PlayerPrefs.DeleteKey(Prefix + key);
             VoiceSettings.Reset();
             PlayerPrefs.Save();
             loaded = false;
             ApplyAll();
+            Changed?.Invoke();
+        }
+
+        // The sound page's 默认: the volumes and the voice chat only, the rest as it is.
+        internal static void ResetSound()
+        {
+            PlayerPrefs.DeleteKey(Prefix + "Volume");
+            PlayerPrefs.DeleteKey(Prefix + "MusicVolume");
+            VoiceSettings.Reset();
+            PlayerPrefs.Save();
+            loaded = false;
+            Load();
+            if (!Application.isBatchMode) AudioListener.volume = volume;
             Changed?.Invoke();
         }
 
@@ -212,6 +233,7 @@ namespace HakoOnna.Multiplayer
             invertY = PlayerPrefs.GetInt(Prefix + "InvertY", 0) != 0;
             fieldOfView = Mathf.Clamp(PlayerPrefs.GetFloat(Prefix + "FieldOfView", DefaultFieldOfView), MinFieldOfView, MaxFieldOfView);
             volume = Mathf.Clamp01(PlayerPrefs.GetFloat(Prefix + "Volume", 1f));
+            music = Mathf.Clamp01(PlayerPrefs.GetFloat(Prefix + "MusicVolume", 1f));
             brightness = Mathf.Clamp(PlayerPrefs.GetFloat(Prefix + "Brightness", 0f), MinBrightness, MaxBrightness);
             windowMode = (FullScreenMode)PlayerPrefs.GetInt(Prefix + "WindowMode", (int)FullScreenMode.FullScreenWindow);
             if (Array.IndexOf(WindowModes, windowMode) < 0) windowMode = WindowModes[0];

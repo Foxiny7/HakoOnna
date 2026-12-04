@@ -8,8 +8,9 @@ using UnityEngine.UIElements;
 namespace HakoOnna.Multiplayer
 {
     // The settings page (UI proposal 5.4, decided 2026-11-29; no key rebinding yet): mouse speed, invert Y, field of
-    // view, volume, brightness (its own page with marks to set it by), window, resolution, vertical sync, frame cap and
-    // the language. Each change applies and is kept at once (GameSettings); the file is written when the page closes.
+    // view, the sound (its own page: the volumes and the voice chat), brightness (its own page with marks to set it by),
+    // window, resolution, vertical sync, frame cap, the map (its own page) and the language. Each change applies and is
+    // kept at once (GameSettings); the file is written when the page closes.
     internal sealed partial class GameMenu
     {
         private static readonly string[] WindowKeys = { "settings.windowBorderless", "settings.windowFull", "settings.windowed" };
@@ -29,19 +30,8 @@ namespace HakoOnna.Multiplayer
             SliderRow(page, rows, "settings.fieldOfView", GameSettings.MinFieldOfView, GameSettings.MaxFieldOfView, 1f,
                 () => GameSettings.FieldOfView, value => GameSettings.FieldOfView = value,
                 value => value.ToString("0", CultureInfo.InvariantCulture) + "°");
-            SliderRow(page, rows, "settings.volume", 0f, 1f, .05f,
-                () => GameSettings.MasterVolume, value => GameSettings.MasterVolume = value,
-                value => Mathf.RoundToInt(value * 100f).ToString(CultureInfo.InvariantCulture) + "%");
-            // The voice (V1.3 10.2): push-to-talk or an open microphone, the others' loudness, which microphone.
-            ChoiceRow(page, rows, "settings.voiceMode",
-                () => VoiceSettings.OpenMic ? GameText.Get("settings.voiceOpen") : GameText.Get("settings.voicePush", VoiceChat.KeyName(session ? session.Config.voiceKey : UnityEngine.InputSystem.Key.V)),
-                _ => VoiceSettings.OpenMic = !VoiceSettings.OpenMic);
-            SliderRow(page, rows, "settings.voiceVolume", 0f, 1f, .05f,
-                () => VoiceSettings.Volume, value => VoiceSettings.Volume = value,
-                value => Mathf.RoundToInt(value * 100f).ToString(CultureInfo.InvariantCulture) + "%");
-            ChoiceRow(page, rows, "settings.microphone",
-                () => VoiceSettings.Microphone.Length == 0 ? GameText.Get("settings.microphoneDefault") : VoiceSettings.Microphone,
-                step => VoiceSettings.Microphone = Step(VoiceSettings.Microphones(), VoiceSettings.Microphone, step));
+            // The volumes and the voice chat (V1.3 10.2) have their own page (GameMenu.Sound.cs).
+            LinkRow(page, rows, "settings.sound", () => "", () => Push(PageId.Sound));
             LinkRow(page, rows, "settings.brightness", () => BrightnessText(GameSettings.Brightness), () => Push(PageId.Brightness));
             ChoiceRow(page, rows, "settings.window", () => GameText.Get(WindowKeys[Math.Max(0, Array.IndexOf(GameSettings.WindowModes, GameSettings.WindowMode))]),
                 step => GameSettings.WindowMode = Step(GameSettings.WindowModes, GameSettings.WindowMode, step));

@@ -250,11 +250,13 @@ settings.title	设置	Settings
 settings.lookSpeed	视角灵敏度	Look Sensitivity
 settings.invertY	上下视角反转	Invert Look Up/Down
 settings.fieldOfView	视野	Field of View
-settings.volume	音量	Volume
+settings.sound	声音	Sound	设置页里的一行，点进去是声音自己的设置页：总音量、音乐音量和语音（GameMenu.Sound.cs）
+settings.volume	总音量	Master Volume
+settings.musicVolume	音乐音量	Music Volume	主菜单音乐和猎杀音乐的音量（MenuMusic、HuntMusic）
 settings.voiceMode	语音	Voice	V1.3 10.2
 settings.voicePush	按键说话（{0}）	Push to talk ({0})	键位【占位】
 settings.voiceOpen	开放麦	Open microphone
-settings.voiceVolume	语音音量	Voice volume
+settings.voiceVolume	语音音量	Voice Volume
 settings.microphone	麦克风	Microphone
 settings.microphoneDefault	系统默认	System default
 settings.brightness	亮度	Brightness
@@ -302,7 +304,7 @@ credits.assetsList	Poly Haven（贴图、模型、天空）\nambientCG（贴图�
 credits.fonts	字体	Fonts
 credits.fontsList	Noto Serif SC、Noto Sans SC、Share Tech Mono（SIL Open Font License 1.1）	Noto Serif SC, Noto Sans SC, Share Tech Mono (SIL Open Font License 1.1)
 credits.tools	工具	Tools
-credits.toolsList	Unity、Netcode for GameObjects\nBlender\nTripo（模型生成）\nElevenLabs（音效生成）	Unity, Netcode for GameObjects\nBlender\nTripo (model generation)\nElevenLabs (sound generation)	【建议】要不要写生成工具，等用户定
+credits.toolsList	Unity、Netcode for GameObjects\nBlender\nTripo（模型生成）\nElevenLabs（音效和音乐生成）	Unity, Netcode for GameObjects\nBlender\nTripo (model generation)\nElevenLabs (sound and music generation)	【建议】要不要写生成工具，等用户定
 credits.thanks	感谢游玩	Thank you for playing
 
 # ---- 提示框（GameMenu，界面方案 5.4）----

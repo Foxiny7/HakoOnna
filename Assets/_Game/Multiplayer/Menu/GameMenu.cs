@@ -59,7 +59,7 @@ namespace HakoOnna.Multiplayer
             holder.SetActive(true);
         }
 
-        private enum PageId { Loading, Main, Host, Join, Connecting, Lobby, Settings, Brightness, Credits, Pause, Dialog, MapSettings }
+        private enum PageId { Loading, Main, Host, Join, Connecting, Lobby, Settings, Brightness, Credits, Pause, Dialog, MapSettings, Sound }
 
         private sealed class Item
         {
@@ -159,6 +159,7 @@ namespace HakoOnna.Multiplayer
             BuildSettings();
             BuildBrightness();
             BuildMapSettings();   // GameMenu.Map.cs
+            BuildSound();         // GameMenu.Sound.cs
             BuildPause();
             BuildDialog();
 
@@ -672,12 +673,15 @@ namespace HakoOnna.Multiplayer
                     loadingKey = "menu.leaving";
                     Reset(PageId.Loading);
                 }
+                // The house loads again in a moment and the menu with it (and a take of its own).
+                MenuMusic.End(.25f);
                 return;
             }
             if (!quick && session.QuickRunning)
             {
                 // The developers' panel started a quick session: from here on this run behaves like a quick launch.
                 quick = true;
+                MenuMusic.End(.5f);
                 EndStage();
                 Reset();
                 return;
@@ -691,6 +695,8 @@ namespace HakoOnna.Multiplayer
                     // The gate intro first, if the server runs one (GameMenu.Intro.cs); a client waits a moment for it.
                     if (WaitingForIntro()) return;
                     matchBegun = true;
+                    // Gone before the intro's car door shuts (GateIntro, at .9 s).
+                    MenuMusic.End(.8f);
                     if (!BeginIntro()) EndStage();
                     Reset();
                 }
@@ -726,6 +732,7 @@ namespace HakoOnna.Multiplayer
                 return;
             }
             stage = MenuStage.Create(session);
+            MenuMusic.Begin();
             Reset(PageId.Main);
             var notice = LocalSession.TakeNotice();
             if (!string.IsNullOrEmpty(notice)) Notice(notice);

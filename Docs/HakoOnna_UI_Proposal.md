@@ -345,7 +345,8 @@ HiderHud      SetChannels(...)、SetEnergy(value, specialThreshold)、SetHuntPro
 ### 10.2 设置
 
 - 存在本机（PlayerPrefs，`HakoOnna.Settings.*`）。
-- 视角灵敏度 0.2–3 倍（乘在 GameConfig 的鼠标灵敏度上）、上下反转、视野 60–100°（默认 75）、音量。
+- 视角灵敏度 0.2–3 倍（乘在 GameConfig 的鼠标灵敏度上）、上下反转、视野 60–100°（默认 75）。
+- 声音单独一页（2026-12-03 起，`GameMenu.Sound.cs`）：总音量、音乐音量（主菜单音乐和猎杀音乐，见 11.12）、语音方式、语音音量、麦克风；这一页的“默认”只恢复这五项。原来这几行在设置页上，加上音乐音量以后设置页在 1080 高的屏幕上放不下，所以挪进子页。
 - 亮度单独一页：画面中间三个点，由当前的相机画出来，所以和屋里的暗处一样经过调色。范围 −0.5～+0.5，作用在一层优先级最高的 Lift Gamma Gain 上。
 - 显示模式、分辨率、垂直同步、帧数上限（开着垂直同步时不能调）、语言。
 - 有“恢复默认”。启动参数里带了 `-screen-width`、`-screen-fullscreen` 这类窗口参数时，显示设置不覆盖它们。
@@ -604,3 +605,24 @@ HakoOnna.exe -batchmode -nographics -hakoMode dedicated -hakoPort 7777
 - 仔细搜索：`R` 不再开始搜索，只剩按住 `E`；`BeginSearchRpc` 去掉了 deep 参数，服务器一律按普通搜索。提示 `hud.searchHint` 改成 “E | 按住搜索”（HUD 把 E 画成键帽）。
 - 规则里也删了（用户同一天：“彻底删掉”）：`MatchRules` 没有 `SearchKind` 了，`BeginSearch` / `ReserveSearch` 只剩 `(playerId, containerId)`，搜索用时只有 `SearchSeconds` 一种；`LocalNetworkSmokeCheck` 的一处调用跟着改。测试：原来的 `DeepSearchUsesTwiceTheDuration…` 改成 `SearchTakesTheFullTimeAndThenTakesExplorerInAnOccupiedContainer`（保留“满时间才完成、搜完她藏着的容器会被带走”，去掉翻倍）；`ApproachReservesTheBoxWithoutAdvancingTheSearch` 改用普通搜索，时间点从 14 改成 13；其余只是去掉参数。没有少任何一条检查。删完后 EditMode 125/125（比上一轮多的 12 条是别的会话加的），开发版能打出来。
 - 检查：开发版能打出来，EditMode 113/113；`Docs/screenshots/ui_restyle/hud_explorer_prompt.png` 是实拍，`hud_icons_new.png` 是三个新图标。实拍里只有手电筒一件物品，其他图标在物品栏里的样子没拍到。
+
+### 11.12 背景音乐：主菜单和猎杀（2026-12-03）
+
+用户：“游戏主菜单制作背景音乐同时同步相应的设置”；看到 4 个候选后：“不能4个都用吗？每次随机播放一个”；之后又要“30s的猎杀音效，参考L4D2里面被特感抓住后播放的背景音乐 只有探索者看见箱女才播放，不要盖过箱女本身的声音”。
+
+- 生成：ElevenLabs Music v2.5，流程 <https://elevenlabs.io/app/flows/wIMhCsz11DtKExnzTupL>。节点 `MenuTheme`：4 段，每段约 150 秒，共 9,000 积分；节点 `HuntChase`：4 段 30 秒纯器乐，共 1,800 积分。挑选和处理都是按频谱和响度分析做的，没有人耳试听过。
+- 主菜单（`Menu/MenuMusic.cs`）：4 段都用。每次菜单出现时随机放一段，放完歇 3 秒再随机换一段，不会连着放同一段。房子加载完、菜单出现时开始（2.5 秒淡入）；开局时 0.8 秒淡出，赶在开场动画 0.9 秒的车门声之前；离开房间、房子重新加载时 0.25 秒淡出；开发者面板开了快速会话时 0.5 秒淡出。
+- 猎杀（`HuntMusic.cs`）：只用第 1 段。它第一拍就是重击，中间不断，结尾一声重击后余音散掉；第 2 段在 13.5 秒处断开一下，第 3 段开头重击后静了 4 秒，第 4 段开头太轻。只在探索者自己的电脑上判断和播放，不发网络消息（她出来以后每台电脑本来就知道她在哪）。
+  - 开始：活着、还在屋里的探索者看见她，就是她出了容器、在画面里、20 米以内，从眼睛到她身上三个点（趴着或刚出来时两个点）至少有一条射线没被挡住。被她抓住的人算看见。【建议】
+  - 从开头的重击放起，不循环。8 秒没再看见她：2.5 秒淡出。她回容器、被打倒、对局结束，或者这名探索者被抓走、被处决、逃出大门：1.5 秒淡出。【建议】
+  - 放过一次以后，要等她离开视线满 8 秒，或者到她下一次猎杀，再看见她才从头放，同一次追逐不会听到两次开头的重击。【建议】
+  - 郁子自己听不到，死后观战的人也听不到。
+  - 不盖过她的声音：她的叫声和尖叫有 75–90% 的能量在 1–4 kHz，这段音乐在那里只有约 6%，处理时又在 2.2 kHz 附近压低 5 dB（剩约 3%）；整体放得比她轻得多（见下一条）；她的声音（`Foley/Hunt_*`、`FinalHunt_*`、`HiderShriek`）响起时，音乐再按那个声音在听者那里的响度往下压，最多压到 40%（约 −8 dB），0.06 秒压下去，0.7 秒回来。她的脚步声不算，太密了。
+- 响度：菜单 4 段都处理到 −23 LUFS，游戏里再乘 0.5；猎杀这段处理到 −20 LUFS，游戏里再乘 0.55。她最响的叫声约 −10 到 −6 LUFS（400 毫秒窗口）。两个倍数都是【建议】，试听后再调。
+- 设置：两种音乐都跟着“音乐音量”（声音页，见 10.2），再乘总音量；拖滑杆时马上听得出来。
+- 文件：`Assets/_Game/Resources/Music/MenuTheme_1.ogg` 到 `MenuTheme_4.ogg`（流式读取）、`HuntChase.ogg`（预先载入内存，开头的重击不会晚）。仓库不用 LFS，所以存 OGG（192 kb/s）而不是 WAV（菜单一段的 WAV 就有 29 MB）。原始 MP3 和中间文件在 `Assets/_Art/Import~/music_menu/`、`Assets/_Art/Import~/music_hunt/`，不进提交。
+- 脚本（`Assets/_Art/Tools~/`）：`audio_wav.py`（用 Blender 解 MP3，本机没有 ffmpeg）、`music_menu.py`（菜单：去掉首尾静音；第 2、4 段原来是戛然而止的，加 6 秒淡出；统一响度）、`music_hunt.py`（猎杀：去掉尾部静音、压低 2.2 kHz、定响度）、`audio_ogg.py`（用 Blender 转 OGG）。`music_menu_decode.py` 是第一版的解码脚本，只认菜单的目录。
+- 检查（2026-12-03，开发版 `Builds/TeamCheck`，看日志，没有人耳试听）：
+  - 主菜单（`-hakoMenuShot`）：菜单出现后随机放了第 2 段；在声音页把音乐音量调到一半，播放音量从 0.500 降到 0.250；开局后菜单音乐已经停了。截图：`Docs/screenshots/ui_restyle/settings_sound_page.png`（声音页）、`settings_with_sound_row.png`（设置页）。
+  - 猎杀（`-hakoHuntShot <文件夹> -hakoHunt hold`，单人测试，郁子由测试脚本控制）：第一次猎杀，她出容器时探索者在 3.6 米外看见她，音乐开始；她被护符打退、回到容器后淡出（这时放到 6.9 秒）；第二次猎杀再看见她，又从头放；探索者被处决时淡出（放到 8.0 秒）。
+  - 还没验证：她的声音响起时音乐实际被压低多少（日志里没有记），“8 秒没看见她就淡出”这一条（这次的流程里探索者一直看着她），以及两个音量倍数听起来合不合适。

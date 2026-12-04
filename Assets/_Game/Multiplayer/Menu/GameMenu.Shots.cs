@@ -35,6 +35,17 @@ namespace HakoOnna.Multiplayer
             Move(TopPage, 1);
             Move(TopPage, 1);
             yield return Shot(folder, "05_settings");
+            // The sound page, and the music following its slider (MenuMusic reads the setting every frame).
+            Push(PageId.Sound);
+            yield return Shot(folder, "05b_sound");
+            Debug.Log("[GameMenu] Music: " + MenuMusic.Describe());
+            float music = GameSettings.MusicVolume;
+            GameSettings.MusicVolume = music * .5f;
+            yield return null;
+            yield return null;
+            Debug.Log("[GameMenu] Music at half its volume: " + MenuMusic.Describe());
+            GameSettings.MusicVolume = music;
+            Pop();
             Push(PageId.Brightness);
             yield return Shot(folder, "06_brightness");
             // The grading read off the dots: four more pictures, three linear values each (left, middle, right).
@@ -81,6 +92,7 @@ namespace HakoOnna.Multiplayer
             var through = Time.realtimeSinceStartup + 40f;
             while (intro && Time.realtimeSinceStartup < through) yield return null;
             yield return Wait(3f);
+            Debug.Log("[GameMenu] Music in the match: " + MenuMusic.Describe());
             Pause();
             yield return Shot(folder, "12_pause");
             Push(PageId.Settings);
