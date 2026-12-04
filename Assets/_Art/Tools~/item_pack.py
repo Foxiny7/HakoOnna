@@ -78,6 +78,8 @@ ORDER = [
     ("Item_BoxKey", "普通钥匙（开容器）"),
     ("Item_RoomKey", "房间钥匙"),
     ("Item_GardenKey", "室外钥匙（玻璃拉门）"),
+    # ninth batch, 2026-12-03
+    ("Item_Diary_NotebookOpen", "日记本翻开（按 R 读的时候拿在手上）"),
 ]
 ONLY = [a for a in sys.argv[3:] if not a.startswith("--")]          # optional: pack and tile only these models
 TAG = next((a[6:] for a in sys.argv[3:] if a.startswith("--tag=")), "")

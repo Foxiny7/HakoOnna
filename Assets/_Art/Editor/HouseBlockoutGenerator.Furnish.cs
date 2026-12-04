@@ -176,6 +176,8 @@ namespace HakoOnna.Art.EditorTools
                 RemoveReplacedProps(root);
                 ContainerFronts = ComputeContainerFronts(root);
                 ClearContainerFronts();
+                // 2026-12-03 试玩：压在容器开箱站位上的实心场景家具（床、被褥、桌子）也挪开（客用被褥挡住了奥の間的箪笥，PlaytestFix.cs）
+                ClearPropsOffContainerStands(root, SolvedKitObstacles());
                 // 第二遍：带变换真正生成
                 Kit.BeginPass(false);
                 foreach (var f in fills)

@@ -1576,6 +1576,9 @@ exec(compile(open(_R7, encoding="utf-8").read(), _R7, "exec"))
 # eighth batch (2026-12-02): the kokkuri sheet, same pattern
 _R8 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "item_build_r8.py")
 exec(compile(open(_R8, encoding="utf-8").read(), _R8, "exec"))
+# ninth batch (2026-12-03): the diary notebook opened, for the reading view, same pattern
+_R9 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "item_build_r9.py")
+exec(compile(open(_R9, encoding="utf-8").read(), _R9, "exec"))
 
 
 def reset_scene():

@@ -1099,11 +1099,66 @@ def kokkuri_sheet():
     save(Image.alpha_composite(img, rgba((22, 24, 40), ink_finish(ink, 717, blur=0.7, fade=0.3))), "kokkuri_sheet.png")
 
 
+# ---------------------------------------------------------------- diary: the notebook opened (2026-12-03, reading view)
+def notebook_spread():
+    """Both pages of the diary opened to read (2 x 15 x 21 cm, gutter in the middle). Faint printed vertical rules;
+    pen pseudo-glyph columns right to left. The right page is full; on the left page the last entry gets shakier
+    and stops partway down a column. No real words, no digits (art bible 5.1)."""
+    W, H = 1536, 1076
+    rng = random.Random(91)
+    top, bot, pitch = 74, 64, 44
+    pages = ((40, W // 2 - 56), (W // 2 + 56, W - 40))           # (x0, x1) of the ruled area, left and right page
+    rules = Image.new("L", (W, H), 0)
+    rd = ImageDraw.Draw(rules)
+    for x0, x1 in pages:
+        rd.rectangle((x0, top, x1, H - bot), outline=255, width=2)
+        x = x1 - pitch
+        while x > x0 + 8:
+            rd.line((x, top, x, H - bot), fill=190, width=1)
+            x -= pitch
+    printed = rgba((150, 98, 72), ink_finish(rules, 92, blur=0.5, fade=0.5))
+
+    a = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(a)
+
+    def column(x, n, size=34.0, jitter=0.3, width=3.0):
+        y = top + 30
+        for _ in range(n):
+            if y > H - bot - 26:
+                break
+            pseudo_glyph(d, x + rng.uniform(-2.0, 2.0), y, size * rng.uniform(.85, 1.05), rng, width, jitter=jitter)
+            y += size * rng.uniform(1.08, 1.22)
+
+    # right page: written full; an entry opens with a short heading column, then a blank one
+    x0, x1 = pages[1]
+    x, k = x1 - pitch / 2, 0
+    while x > x0 + pitch * .4:
+        if k in (0, 9):
+            column(x, rng.randint(3, 4), 30)
+            x -= pitch * 2
+        else:
+            column(x, rng.randint(12, 21))
+            x -= pitch
+        k += 1
+    # left page: one more entry, the hand going bad toward the end, then empty columns
+    x0, x1 = pages[0]
+    x = x1 - pitch / 2
+    column(x, 4, 30)
+    x -= pitch * 2
+    for i in range(8):
+        shake = i / 7.0
+        n = rng.randint(14, 21) if i < 7 else 9
+        column(x, n, 34 + 8 * shake, jitter=0.3 + 1.6 * shake, width=3.0 + 1.2 * shake)
+        x -= pitch * (1.0 + 0.15 * shake)
+    ink = rgba((22, 18, 24), ink_finish(a, 93, blur=0.6, bleed=0.08, fade=0.3))
+    save(Image.alpha_composite(printed, ink), "notebook_spread.png")
+
+
 if __name__ == "__main__":
     ALL = [tag_ink, key_tags, can_stencil, ofuda, notebook_title, envelope_front, letter_paper, calendar_page, photo_front,
            photo_back, match_label, radio_front, md_overlay, tonic_label, omamori_cloth, dip_dial, mirror_back,
            mirror_blood, thermo_scale, shell_box, bokken_brand, gun_engrave, mirror_face_maps, frame_name, map_plan,
-           kokkuri_sheet]
+           kokkuri_sheet, notebook_spread]
     want = set(sys.argv[2:])             # optional: only these functions
     for fn in ALL:
         if not want or fn.__name__ in want:

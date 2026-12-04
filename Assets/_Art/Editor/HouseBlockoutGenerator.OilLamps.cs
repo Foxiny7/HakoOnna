@@ -11,6 +11,9 @@ namespace HakoOnna.Art.EditorTools
     /// 她开始猎杀的那一刻，她所在房间里的灯灭掉（走廊、縁側、楼梯上的不灭）。表现在 <see cref="OilLampVisual"/>，规则和同步是程序的事。
     /// <para>位置（用户 2026-11-29 定）：一楼廊下 2、縁側 2、東縁側 1、两处楼梯各 1、二楼中廊下 1，
     /// 加上 4 间完全没有光的房间各 1（居間、納戸、奥の間、子供部屋）。Id 就是 <see cref="LampSpecs"/> 里的顺序，重新生成也不变。</para>
+    /// <para>2026-12-03 用户：火柴 8 → 12 盒，灯多加一些，走廊以外特殊房间也要有；亮度不变，照亮范围 5 → 8 m。
+    /// 加了 8 盏（12–19）：二楼北廊下两头各 1（两处楼梯上来的地方），玄関、仏間、座敷、土蔵、風呂、物置各 1。
+    /// 房间里的灯照旧：猎杀开始时她所在房间的灯灭。已经生成好的场景用补丁加（OilLampsPatch.cs），不用重新生成。</para>
     /// <para>挑柱子：只用 WallDetails 真的立了柱子的地方（<see cref="WallPosts"/>），离墙角至少 0.4 m，不挨着门窗；
     /// 和第三遍补家具一样避开门口、窗、门扇停靠处、容器正面（FurnishByRoom 存下来的 FillCtx），不压交互站位（按原来的大小）和已经摆好的家具；
     /// 灯前要有站人点火的地方（<see cref="StandTries"/>，正前方站不下就往两边、往外试）；最后用碰撞体再查一遍：灯的位置是空的、站的地方站得下、眼睛看得到灯芯。
@@ -30,7 +33,7 @@ namespace HakoOnna.Art.EditorTools
             public LampSpec(string room, float x, float z) { this.room = room; at = new Vector2(x, z); }
         }
 
-        /// <summary>12 盏灯；下标 = <see cref="OilLampVisual.Id"/>（同步用的编号，只能往后加，不能改顺序）。</summary>
+        /// <summary>20 盏灯；下标 = <see cref="OilLampVisual.Id"/>（同步用的编号，只能往后加，不能改顺序）。</summary>
         static readonly LampSpec[] LampSpecs =
         {
             new LampSpec("Rouka", 17.5f, 18.65f),     // 00 一楼廊下（西半）
@@ -45,6 +48,15 @@ namespace HakoOnna.Art.EditorTools
             new LampSpec("Nando"),                    // 09 納戸
             new LampSpec("Oku"),                      // 10 奥の間
             new LampSpec("Kodomo"),                   // 11 子供部屋
+            // 2026-12-03 加的 8 盏
+            new LampSpec("Rouka2FN", 9.1f, 29.1f),    // 12 二楼北廊下西头：后楼梯上来的地方，北墙
+            new LampSpec("Rouka2FN", 27.3f, 29.1f),   // 13 二楼北廊下东头：主楼梯上来的地方，北墙
+            new LampSpec("Genkan"),                   // 14 玄関（山伏）
+            new LampSpec("Butsuma"),                  // 15 仏間
+            new LampSpec("Zashiki"),                  // 16 座敷
+            new LampSpec("Kura"),                     // 17 土蔵
+            new LampSpec("Furo"),                     // 18 風呂
+            new LampSpec("Monooki"),                  // 19 物置
         };
 
         // ---------- 尺寸（世界米） ----------
@@ -65,7 +77,8 @@ namespace HakoOnna.Art.EditorTools
             new Vector2(0f, 1.1f), new Vector2(-.45f, 1.1f), new Vector2(.45f, 1.1f),
         };
         const float BoxReach = 3.2f;        // 房间灯：这个距离内的容器算“照得到”
-        const float LampRange = 5f, LampPeak = 4f;
+        // 照亮范围 2026-12-03 用户 5 → 8 m（亮度不变）
+        const float LampRange = 8f, LampPeak = 4f;
         static readonly Color LampColor = new Color(1f, .58f, .26f);
         // 游戏镜头不开 HDR（PhaseOneSetup：allowHDR = false），超过 1 的通道直接截掉、颜色发白：火苗和玻璃罩的颜色都不超过 1
         static readonly Color LampGlassGlow = new Color(.9f, .45f, .14f);
@@ -100,11 +113,32 @@ namespace HakoOnna.Art.EditorTools
             public int boxes;
         }
 
+        /// <summary>Containers、Props 下所有 BoxCollider 的包围盒：点灯站的地方不能碰（见 FindStand）。挑灯的时候才有。</summary>
+        static List<Bounds> LampStandBlockers;
+
+        static List<Bounds> StandBlockersOf(Transform root)
+        {
+            var list = new List<Bounds>();
+            foreach (var name in new[] { "Containers", "Props" })
+            {
+                var t = root.Find(name);
+                if (t != null) list.AddRange(t.GetComponentsInChildren<BoxCollider>().Select(c => c.bounds));
+            }
+            return list;
+        }
+
         static void BuildOilLamps(Transform root)
         {
             var gameplay = root.Find("Gameplay");
             if (gameplay == null) return;
             Physics.SyncTransforms();
+            LampStandBlockers = StandBlockersOf(root);
+            try { BuildOilLampsCore(root, gameplay); }
+            finally { LampStandBlockers = null; }
+        }
+
+        static void BuildOilLampsCore(Transform root, Transform gameplay)
+        {
             var parent = ArtKit.Empty(gameplay, "OilLamps", Vector3.zero);
             var flameMat = LampFlameMat();
             var smokeMat = AssetDatabase.LoadAssetAtPath<Material>(OfudaSealSetup.AshMat);
@@ -178,6 +212,33 @@ namespace HakoOnna.Art.EditorTools
             return null;
         }
 
+        /// <summary>补丁时钉子高度的候选（相对 HookAbove，按顺序试）：火苗 1.40–2.00 m。整场景生成只用 0。</summary>
+        static readonly float[] HookLifts = { 0f, -.15f, .15f, -.3f, .3f };
+        static readonly float[] NoLift = { 0f };
+
+        /// <summary>补丁时灯底下要空出来的高度（m）：不让灯贴着柜顶、像放在家具上。</summary>
+        const float UnderLampClear = .3f;
+
+        /// <summary>记录用：上一次 FindStand 没找到站的地方时，每一处的原因。</summary>
+        static string LastStandDetail;
+
+        /// <summary>挑柱子的逐根记录（补丁时打开，写进日志）；null = 不记。</summary>
+        static List<string> LampTrace;
+
+        /// <summary>记录用：灯压到的那块禁区（第几块、中心、大小）。</summary>
+        static string HardDetail(FillCtx c, Bounds lamp)
+        {
+            if (c == null) return null;
+            for (int i = 0; i < c.hard.Count; i++)
+            {
+                var z = c.hard[i];
+                if (i >= c.hardFixed) z.Expand(-.5f);
+                if (lamp.Intersects(z))
+                    return $"第 {i} 块{(i < c.hardFixed ? "" : "（站位）")}，中心 {z.center.x:0.00},{z.center.y:0.00},{z.center.z:0.00}，大小 {z.size.x:0.00}×{z.size.y:0.00}×{z.size.z:0.00}";
+            }
+            return null;
+        }
+
         /// <summary>点灯时站的地方和 FillCtx 里的家具冲突时返回原因（没有碰撞体的矮东西不算）。</summary>
         static string StandBlocked(FillCtx c, Bounds stand)
         {
@@ -193,7 +254,12 @@ namespace HakoOnna.Art.EditorTools
             bool stair = room.id == "Kaidan" || room.id == "UraKaidan";
             float fl = FloorY(room), ceil = CeilY(room), pf = T + PostDepth(room);
             var rejects = new Dictionary<string, int>();
-            void Reject(string r) => rejects[r] = rejects.TryGetValue(r, out int n) ? n + 1 : 1;
+            string at = "";
+            void Reject(string r, string detail = null)
+            {
+                rejects[r] = rejects.TryGetValue(r, out int n) ? n + 1 : 1;
+                LampTrace?.Add($"{room.id} {at}：{r}" + (detail != null ? $"（{detail}）" : ""));
+            }
             LampPost best = null;
             foreach (var e in EdgesOf(room))
             {
@@ -203,22 +269,63 @@ namespace HakoOnna.Art.EditorTools
                 var gaps = GapsOn(room, e);
                 foreach (float s in WallPosts(room, e))
                 {
+                    at = $"{SideName(e.side)}墙 {(e.alongX ? "x" : "z")} {s:0.00}";
                     if (s - lo < CornerClear || hi - s < CornerClear) { Reject("离墙角太近"); continue; }
                     if (gaps.Any(g => s + LampHalfW > g.a - .12f && s - LampHalfW < g.b + .12f)) { Reject("挨着门窗"); continue; }
                     // 灯下的地面（楼梯：柱子跟前那一级）
-                    if (!FloorAt(OnWall(e, s, 0f, T + LampFloorOut), stair ? ceil - .05f : fl + 1f, out float floorY)
+                    bool floorHit = FloorAt(OnWall(e, s, 0f, T + LampFloorOut), stair ? ceil - .05f : fl + 1f, out float floorY);
+                    if (!floorHit
                         || (!stair && Mathf.Abs(floorY - fl) > .08f)
                         || (stair && (floorY < fl - .05f || floorY > ceil - 2f)))
-                    { Reject("灯下不是地面"); continue; }
-                    float hookY = floorY + HookAbove;
-                    if (hookY + .06f > ceil - .1f || (ctx != null && hookY + .06f > ctx.top)) { Reject("钉子太高（柱子到顶、長押）"); continue; }
-                    var lamp = BoxOnWall(e, s - LampHalfW, s + LampHalfW, hookY - LampDrop, hookY + .06f, pf + .005f, T + LampDepth);
-                    string bad = LampBlocked(ctx, lamp);
-                    if (bad != null) { Reject(bad); continue; }
-                    if (Physics.CheckBox(lamp.center, lamp.extents, Quaternion.identity, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-                    { Reject("灯的位置有碰撞体"); continue; }
-                    var wick = OnWall(e, s, hookY + .0045f + WickBelowBody, pf + BodyOut);
-                    if (!FindStand(e, s, fl, ceil, floorY, stair, ctx, wick, out var standP, out bad)) { Reject(bad); continue; }
+                    { Reject("灯下不是地面", floorHit ? $"地面 {floorY:0.00}，房间地面 {fl:0.00}" : "往下打不到东西"); continue; }
+                    // 钉子的高度：整场景生成只用 HookAbove；补丁（LampMeshes 不是 null）在默认高度挂不下时再试上下挪一点
+                    float hookY = 0f, lift = 0f;
+                    Vector3 standP = default;
+                    bool ok = false;
+                    foreach (float tryLift in LampMeshes != null ? HookLifts : NoLift)
+                    {
+                        hookY = floorY + HookAbove + tryLift;
+                        lift = tryLift;
+                        string bad, detail = null;
+                        var lamp = BoxOnWall(e, s - LampHalfW, s + LampHalfW, hookY - LampDrop, hookY + .06f, pf + .005f, T + LampDepth);
+                        var under = BoxOnWall(e, s - LampHalfW, s + LampHalfW, hookY - LampDrop - UnderLampClear, hookY - LampDrop, pf + .005f, T + LampDepth);
+                        if (hookY + .06f > ceil - .1f || (ctx != null && hookY + .06f > ctx.top))
+                        {
+                            bad = "钉子太高（柱子到顶、長押）";
+                            detail = $"灯顶 {hookY + .06f:0.00}，顶 {ceil:0.00}，長押 {(ctx != null ? ctx.top : 0f):0.00}";
+                        }
+                        else if ((bad = LampBlocked(ctx, lamp)) != null)
+                            detail = LampTrace != null ? HardDetail(ctx, lamp) : null;
+                        else if (Physics.CheckBox(lamp.center, lamp.extents, Quaternion.identity, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                        {
+                            bad = "灯的位置有碰撞体";
+                            detail = LampTrace == null ? null : string.Join("、",
+                                Physics.OverlapBox(lamp.center, lamp.extents, Quaternion.identity, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                                    .Take(3).Select(c => (c.transform.parent != null ? c.transform.parent.name + "/" : "") + c.name));
+                        }
+                        // 补丁：灯底下 30 cm 内不能有家具的碰撞体（2026-12-03 土蔵那盏挂在高柜顶上，灯底贴着柜面，看着像放在柜子上）
+                        else if (LampMeshes != null && Physics.CheckBox(under.center, under.extents, Quaternion.identity, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                        {
+                            bad = "灯底下贴着家具";
+                            detail = string.Join("、", Physics.OverlapBox(under.center, under.extents, Quaternion.identity, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                                .Take(3).Select(c => (c.transform.parent != null ? c.transform.parent.name + "/" : "") + c.name));
+                        }
+                        // 补丁（OilLampsPatch.cs）：没有补家具的记录，直接查灯四周 5 cm 内（不往墙里，底下 30 cm）有没有陈设的三角面
+                        else if (LampMeshHit(BoxOnWall(e, s - LampHalfW - .05f, s + LampHalfW + .05f, hookY - LampDrop - UnderLampClear, hookY + .11f, pf + .005f, T + LampDepth + .05f), out string hitBy, out detail))
+                            bad = "挨着 " + hitBy;
+                        else
+                        {
+                            var wick = OnWall(e, s, hookY + .0045f + WickBelowBody, pf + BodyOut);
+                            // 成败看返回值：正前方站不下、旁边站得下时 bad 里还是正前方的原因
+                            if (FindStand(e, s, fl, ceil, floorY, stair, ctx, wick, out standP, out bad)) bad = null;
+                            else detail = LastStandDetail;
+                        }
+                        if (bad == null) { ok = true; break; }
+                        if (tryLift == 0f) Reject(bad, detail); // 数原因只数默认高度的
+                        else LampTrace?.Add($"{room.id} {at} 钉子挪 {tryLift:+0.00;-0.00} m：{bad}" + (detail != null ? $"（{detail}）" : ""));
+                    }
+                    if (!ok) continue;
+                    if (lift != 0f) LampTrace?.Add($"{room.id} {at}：钉子挪 {lift:+0.00;-0.00} m 挂得下");
 
                     var p = new LampPost { e = e, s = s, hookY = hookY, stand = standP };
                     var w = new Vector2(OnWall(e, s, 0f, pf).x, OnWall(e, s, 0f, pf).z);
@@ -240,6 +347,7 @@ namespace HakoOnna.Art.EditorTools
                         }
                         p.score = 100f * p.boxes - sum - .3f * Mathf.Abs(s - (lo + hi) / 2f);
                     }
+                    p.score -= 2f * Mathf.Abs(lift); // 挪过高度的柱子排在后面
                     if (best == null || p.score > best.score) best = p;
                 }
             }
@@ -255,9 +363,12 @@ namespace HakoOnna.Art.EditorTools
         {
             stand = default;
             why = null;
+            LastStandDetail = null;
+            var tries = LampTrace != null ? new List<string>() : null; // 记录用：每一处为什么不行
+            string Names(Collider[] cs) => string.Join("、", cs.Take(3).Select(c => (c.transform.parent != null ? c.transform.parent.name + "/" : "") + c.name));
             foreach (var t in StandTries)
             {
-                string bad = null;
+                string bad = null, detail = null;
                 var sp = OnWall(e, s + t.x, 0f, T + t.y);
                 if (!FloorAt(sp, stair ? ceil - .05f : fl + 1f, out float y)
                     || (!stair && Mathf.Abs(y - fl) > .08f)
@@ -269,16 +380,33 @@ namespace HakoOnna.Art.EditorTools
                 float lift = stair ? .5f : .06f; // 楼梯：前面一级更高，胶囊下端抬高
                 if (bad == null && Physics.CheckCapsule(p + Vector3.up * (StandR + lift), p + Vector3.up * (StandH - StandR), StandR,
                         Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                {
                     bad = "站不下";
-                if (bad == null && Physics.Linecast(p + Vector3.up * EyeY, wick, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                    if (tries != null) detail = Names(Physics.OverlapCapsule(p + Vector3.up * (StandR + lift), p + Vector3.up * (StandH - StandR), StandR,
+                        Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore));
+                }
+                if (bad == null && Physics.Linecast(p + Vector3.up * EyeY, wick, out var seen, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                {
                     bad = "看不到灯芯";
+                    detail = (seen.collider.transform.parent != null ? seen.collider.transform.parent.name + "/" : "") + seen.collider.name;
+                }
+                // 2026-12-03：和 PlayerDoorwayTests.FurnitureLeavesInteractionPointsAndOtherFurnitureClear 一样的站人方块，
+                // 碰 Containers、Props 下所有 BoxCollider 的包围盒（触发器也算）就不站这里
+                if (bad == null && LampStandBlockers != null)
+                {
+                    var standing = new Bounds(p + Vector3.up * .83f, new Vector3(.48f, 1.64f, .48f));
+                    foreach (var b in LampStandBlockers)
+                        if (standing.Intersects(b)) { bad = "站的地方挨着家具的碰撞盒"; detail = $"中心 {b.center.x:0.00},{b.center.y:0.00},{b.center.z:0.00}"; break; }
+                }
                 if (bad == null)
                 {
                     stand = p;
                     return true;
                 }
                 if (why == null) why = bad;
+                tries?.Add($"({t.x:0.00},{t.y:0.00}) {bad}" + (detail != null ? $" {detail}" : ""));
             }
+            LastStandDetail = tries != null ? string.Join("；", tries) : null;
             return false;
         }
 

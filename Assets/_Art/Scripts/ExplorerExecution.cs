@@ -10,7 +10,7 @@ namespace HakoOnna.Art
     ///   var held = new ExplorerExecution(visual, her);   // 抓住的那一刻
     ///   held.Apply(settle, wring, time);                 // 每帧 LateUpdate 里、别的摆手摆灯之后
     ///   held.End();                                      // 被救下（护身符、她被打倒）：放回原处
-    ///   var corpse = held.Leave();                       // 处决完：留下一具尸体（独立的物体，自己倒下、几秒后淡掉），原来的模型由程序藏起来
+    ///   var corpse = held.Leave();                       // 处决完：留下一具尸体（独立的物体，自己倒下，一直躺到对局结束），原来的模型由程序藏起来
     /// settle 0..1 = 从被抓那一刻的姿势到跪好；wring 0..1 = 脖子拧到头；time 只给挣扎的抖动用（秒）。
     /// 跪着时两眼在她本地坐标的 HakoOnnaHunter.VictimEyes，人面朝她。
     /// </summary>
@@ -271,7 +271,7 @@ namespace HakoOnna.Art
         }
 
         /// <summary>
-        /// 处决完：照现在的姿势复制出一具尸体留在原地（布娃娃：按物理自己瘫下去，几秒后淡掉、自己销毁），再把原来的模型放回原处。
+        /// 处决完：照现在的姿势复制出一具尸体留在原地（布娃娃：按物理自己瘫下去，一直躺到对局结束），再把原来的模型放回原处。
         /// 原来的模型藏不藏由程序决定（NetworkPlayer.HideTaken）。
         /// </summary>
         public ExplorerCorpse Leave()
@@ -320,19 +320,20 @@ namespace HakoOnna.Art
     /// <summary>
     /// 处决后留在地上的尸体（ExplorerExecution.Leave 生成）：布娃娃（2026-12-02 用户：“不要直接播放奇怪的动画 我想要布娃娃的效果”）。
     /// 从被她松手那一刻的姿势开始，身体各段是刚体，用关节连着，自己按物理瘫到地上；拧断的脖子从拧断的角度开始晃。
-    /// 躺几秒，淡掉，自己销毁。没有“被带走”（2026-12-02，用户）：人就留在被杀的地方。
+    /// 一直躺到对局结束，不淡掉、不自己销毁（2026-12-03 用户定“处决的尸体留到对局结束”，返工 7.11：队友看到尸体才算发现遗体）。
+    /// 对局结束回主菜单时整个场景重新加载（LocalSession.ReturnToMenu），尸体跟着清掉。
+    /// 没有“被带走”（2026-12-02，用户）：人就留在被杀的地方。
     /// 只是画面：每个客户端各算各的，躺的样子不保证一样；不挡人（和所有 CharacterController 互相忽略），不挡准星（Ignore Raycast 层）。
     /// </summary>
     public sealed class ExplorerCorpse : MonoBehaviour
     {
-        /// <summary>FallSeconds：大约多久着地（倒地的音效按它对）；之后躺 StaySeconds，再用 FadeSeconds 淡掉。</summary>
-        public const float FallSeconds = .75f, StaySeconds = 4f, FadeSeconds = 2f;
+        /// <summary>大约多久着地（倒地的音效按它对）。之后一直躺着。</summary>
+        public const float FallSeconds = .75f;
         const float FreezeAfter = 3.5f;
 
         RagdollRig rig;
         float clock;
         bool frozen;
-        RendererFade fade;
 
         /// <summary>arms：左上臂、左前臂、左手、右上臂、右前臂、右手；legs：左大腿、左小腿、左脚、右大腿、右小腿、右脚（没有的给 null）。push：开始时的速度（米每秒）。</summary>
         internal void Begin(Transform hips, Transform spine, Transform chest, Transform head, Transform[] arms, Transform[] legs, Vector3 push)
@@ -340,26 +341,24 @@ namespace HakoOnna.Art
             rig = RagdollRig.Build(transform, hips, spine, chest, head, arms, legs, 1f, push);
         }
 
-        void Update() => Advance(Time.deltaTime);
+        void Update()
+        {
+            Advance(Time.deltaTime);
+            if (frozen) enabled = false;   // 躺稳以后这个组件就没事做了，尸体留着
+        }
 
         /// <summary>往前走这么多秒（Update 里自动调）。编辑器里出检查图时自己调：那时物理也由这里一步一步算。</summary>
         public void Advance(float seconds)
         {
-            if (rig != null && !frozen) rig.SimulateInEditor(seconds);
+            if (frozen) return;
+            if (rig != null) rig.SimulateInEditor(seconds);
             clock += seconds;
-            // 躺稳以后不再算
-            if (!frozen && clock >= FreezeAfter)
+            // 躺稳以后不再算（不淡掉、不销毁：留到对局结束）
+            if (clock >= FreezeAfter)
             {
                 frozen = true;
                 rig?.Freeze();
             }
-            float gone = (clock - FallSeconds - StaySeconds) / FadeSeconds;
-            if (gone <= 0f) return;
-            fade ??= new RendererFade(GetComponentsInChildren<Renderer>(true));
-            fade.Alpha = 1f - gone;
-            if (gone >= 1f) Destroy(gameObject);
         }
-
-        void OnDestroy() => fade?.Dispose();
     }
 }

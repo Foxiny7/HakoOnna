@@ -150,6 +150,7 @@ namespace HakoOnna.Art.EditorTools
             BuildGameplayMarkers(gameplay, roomById, pal);
             BuildProps(props, pal);
             BuildDetails(root, structure, props, rooms, openings, pal);
+            BuildGardenRamps(root); // 2026-12-03 试玩：能开的两组玻璃拉门外面看不见的斜坡，从院子走得回縁側（PlaytestFix.cs）
             AtmosphereBuilder.Build(lighting);
             BuildDust(lighting);
             BuildLandmarkLights(lighting);

@@ -25,32 +25,43 @@ MonoBehaviour:
       face: {x: 0, y: 1, z: 0}
       radius: 0.004
       curl: 1.2
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 3
     view:
       at: {x: 0.15, y: -0.18, z: 0.4}
       axis: {x: 0, y: 1, z: 0}
       face: {x: 0, y: 0, z: 1}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion:
     - time: 0.35
       pose:
         at: {x: 0.06, y: -0.1, z: 0.46}
         axis: {x: 0, y: 1, z: 0}
         face: {x: 0, y: 0, z: 1}
+        elbow: {x: 0, y: 0, z: 0}
+      through: 0
     - time: 0.72
       pose:
         at: {x: 0.06, y: -0.1, z: 0.46}
         axis: {x: 0, y: 1, z: 0}
         face: {x: 0, y: 0, z: 1}
+        elbow: {x: 0, y: 0, z: 0}
+      through: 0
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_Bucket
     prefab: {fileID: 3430230812204848703, guid: c7a94dcf2735acd42aefa24f2315c174, type: 3}
     icon: {fileID: 21300000, guid: 9697bff3ba979304fb9c28ec8393a52d, type: 3}
@@ -63,22 +74,29 @@ MonoBehaviour:
       face: {x: 0, y: 0, z: 0}
       radius: 0
       curl: 0
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 0
     view:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_Rope
     prefab: {fileID: 3430828510179519566, guid: 8886c336ce4ebb94abd4df658757cadd, type: 3}
     icon: {fileID: 21300000, guid: 689e86cc346f7354797e869473b40da0, type: 3}
@@ -91,22 +109,29 @@ MonoBehaviour:
       face: {x: 0, y: 0, z: 0}
       radius: 0
       curl: 0
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 0
     view:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_Pulley
     prefab: {fileID: 4686986486232856848, guid: 09bbb5efcd355214db72ebd6193d9a10, type: 3}
     icon: {fileID: 21300000, guid: 495652e4609017147bae185bb2b9455c, type: 3}
@@ -119,22 +144,29 @@ MonoBehaviour:
       face: {x: 0, y: 0, z: 0}
       radius: 0
       curl: 0
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 0
     view:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_Matches
     prefab: {fileID: 2029930611749925834, guid: 425d3ab98466ec940af71f74de2b0ce4, type: 3}
     icon: {fileID: 21300000, guid: c52073aa54bb05f44a8ac220a357d786, type: 3}
@@ -147,22 +179,29 @@ MonoBehaviour:
       face: {x: 0, y: 0, z: 0}
       radius: 0
       curl: 0
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 0
     view:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_Firewood
     prefab: {fileID: 4355115039158351332, guid: de3d02b419ac5f044a5a2d0ad903a214, type: 3}
     icon: {fileID: 21300000, guid: 04e667bc6333cff4dadf0bfa302d0115, type: 3}
@@ -175,22 +214,29 @@ MonoBehaviour:
       face: {x: 0, y: 0, z: 0}
       radius: 0
       curl: 0
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 0
     view:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_Radio
     prefab: {fileID: 1088786577082920406, guid: 819d37f739e63d347b4d980080eb38ad, type: 3}
     icon: {fileID: 21300000, guid: 265a8f1abe9600447bdb747316716a44, type: 3}
@@ -203,22 +249,29 @@ MonoBehaviour:
       face: {x: 0, y: 0, z: 0}
       radius: 0
       curl: 0
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 0
     view:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_Bag_Shingen
     prefab: {fileID: 6541385544370599521, guid: 764635d436ef4c540be841bb37f5078c, type: 3}
     icon: {fileID: 21300000, guid: 5db15feb25f32784db1899e42479ae97, type: 3}
@@ -231,22 +284,29 @@ MonoBehaviour:
       face: {x: 0, y: 0, z: 0}
       radius: 0
       curl: 0
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 0
     view:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_Remains
     prefab: {fileID: 5026830726723224187, guid: 6a47c4281ef3d4048b77da402e37bb60, type: 3}
     icon: {fileID: 21300000, guid: 91e060517df2f604eb79bef29971e2ab, type: 3}
@@ -259,22 +319,29 @@ MonoBehaviour:
       face: {x: 0, y: 0, z: 0}
       radius: 0
       curl: 0
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 0
     view:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_Tonic
     prefab: {fileID: 6825673532117667190, guid: 179e8b7595063234e83c1de9e3fc4885, type: 3}
     icon: {fileID: 21300000, guid: 68c3055834a3f034cadf645ed0e7bb10, type: 3}
@@ -287,32 +354,43 @@ MonoBehaviour:
       face: {x: 0, y: 0, z: -1}
       radius: 0.016
       curl: 1
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 2
     view:
       at: {x: 0.17, y: -0.19, z: 0.4}
       axis: {x: 0, y: 1, z: 0}
       face: {x: 0, y: 0, z: 1}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion:
     - time: 0.28
       pose:
         at: {x: 0.02, y: -0.085, z: 0.2}
         axis: {x: -0.10002001, y: -0.5001, z: -0.8601721}
         face: {x: -0.69310325, y: 0.69310325, z: 0.1980295}
+        elbow: {x: 0, y: 0, z: 0}
+      through: 0
     - time: 0.78
       pose:
         at: {x: 0.02, y: -0.085, z: 0.2}
         axis: {x: -0.10002001, y: -0.5001, z: -0.8601721}
         face: {x: -0.69310325, y: 0.69310325, z: 0.1980295}
+        elbow: {x: 0, y: 0, z: 0}
+      through: 0
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_Omamori
     prefab: {fileID: 5506172697639367544, guid: 612d6e89a60d6fe44a7652cb25da9ad3, type: 3}
     icon: {fileID: 21300000, guid: 536945d9fe2984a4ba8e765d32e96ea3, type: 3}
@@ -325,32 +403,43 @@ MonoBehaviour:
       face: {x: 0, y: 1, z: 0}
       radius: 0.006
       curl: 1.2
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 3
     view:
       at: {x: 0.15, y: -0.18, z: 0.4}
       axis: {x: 0, y: 1, z: 0}
       face: {x: 0, y: 0, z: 1}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion:
     - time: 0.35
       pose:
         at: {x: 0.06, y: -0.1, z: 0.46}
         axis: {x: 0, y: 1, z: 0}
         face: {x: 0, y: 0, z: 1}
+        elbow: {x: 0, y: 0, z: 0}
+      through: 0
     - time: 0.72
       pose:
         at: {x: 0.06, y: -0.1, z: 0.46}
         axis: {x: 0, y: 1, z: 0}
         face: {x: 0, y: 0, z: 1}
+        elbow: {x: 0, y: 0, z: 0}
+      through: 0
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_DipNeedle
     prefab: {fileID: 6877987023954768745, guid: d5b1be138b6804b4795b38d08a3ca432, type: 3}
     icon: {fileID: 21300000, guid: d27984fb2762b89498e59ca4a392b4da, type: 3}
@@ -363,22 +452,29 @@ MonoBehaviour:
       face: {x: 0, y: -1, z: 0}
       radius: 0.006
       curl: 1.25
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 1
     view:
       at: {x: 0.17, y: -0.19, z: 0.4}
       axis: {x: 0, y: 1, z: 0}
       face: {x: 0, y: 0, z: 1}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0.05, y: -0.08, z: 0.32}
       axis: {x: 0, y: 1, z: 0}
       face: {x: 0, y: 0, z: 1}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_BloodMirror
     prefab: {fileID: 9064541735161783018, guid: e9b04161fadf2954f9e3451ebae9588c, type: 3}
     icon: {fileID: 21300000, guid: 03d4084e749faf141aea11b209126e06, type: 3}
@@ -391,22 +487,29 @@ MonoBehaviour:
       face: {x: 0, y: -1, z: 0}
       radius: 0.008
       curl: 1.2
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 1
     view:
       at: {x: 0.17, y: -0.19, z: 0.4}
       axis: {x: 0, y: 1, z: 0}
       face: {x: 0, y: 0, z: 1}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0.05, y: -0.17, z: 0.33}
       axis: {x: 0, y: 0.97072834, z: -0.2401802}
       face: {x: 0, y: 0.2401802, z: 0.97072834}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_Thermometer
     prefab: {fileID: 9104685638738702051, guid: 4cd90840143f3a348b072daf6906a09e, type: 3}
     icon: {fileID: 21300000, guid: 8bcfdebff55bb6b44a6d3b2814febb6f, type: 3}
@@ -419,22 +522,29 @@ MonoBehaviour:
       face: {x: 0, y: 0, z: 0}
       radius: 0
       curl: 0
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 0
     view:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_MetalDetector
     prefab: {fileID: 6650319689848176113, guid: 9f6b2458121aae24f939ba7be2820dd6, type: 3}
     icon: {fileID: 21300000, guid: a96f0a131fbb156469667bb48d8feefc, type: 3}
@@ -447,22 +557,29 @@ MonoBehaviour:
       face: {x: 0.0011799964, y: 0.19532938, z: -0.980737}
       radius: 0.016
       curl: 1
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 0
     view:
       at: {x: 0.25, y: -0.22, z: 0.46}
       axis: {x: -0.06576922, y: 0.97437006, z: 0.21512185}
       face: {x: -0.28646138, y: -0.20005411, z: 0.93697286}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: -0.0047729104, y: 0.0211986, z: -0.51629686}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_Nata
     prefab: {fileID: 2419628608219879430, guid: c11acb13fe859e44493e863aa3b9ffd4, type: 3}
     icon: {fileID: 21300000, guid: ba500458a1d2f9d4daa39e50b6e3a8e7, type: 3}
@@ -475,37 +592,50 @@ MonoBehaviour:
       face: {x: -0.00055999734, y: -0.25391877, z: -0.96722543}
       radius: 0.013
       curl: 1.15
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 4
     view:
       at: {x: 0.22, y: -0.24, z: 0.4}
       axis: {x: -0.15019539, y: 0.5507164, z: 0.8210681}
       face: {x: 0, y: 0, z: 1}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion:
     - time: 0.12
       pose:
         at: {x: 0.24, y: -0.02, z: 0.3}
         axis: {x: -0.10088665, y: 0.85753655, z: -0.5044333}
         face: {x: 0, y: 0.5070201, z: 0.86193424}
+        elbow: {x: 0, y: 0, z: 0}
+      through: 0
     - time: 0.3
       pose:
         at: {x: 0.12, y: -0.14, z: 0.4}
         axis: {x: -0.1003569, y: 0.15053536, z: 0.9834976}
         face: {x: 0, y: -1, z: 0}
+        elbow: {x: 0, y: 0, z: 0}
+      through: 0
     - time: 0.42
       pose:
         at: {x: 0.04, y: -0.36, z: 0.36}
         axis: {x: -0.1506872, y: -0.6027488, z: 0.7835734}
         face: {x: 0, y: -0.79262394, z: -0.6097108}
+        elbow: {x: 0, y: 0, z: 0}
+      through: 0
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_Kama
     prefab: {fileID: 529675129668383675, guid: 3677ec2a2a932d741aa1e3a45b04a18f, type: 3}
     icon: {fileID: 21300000, guid: e2abb6117f82e9243abe3fdf2c79efc9, type: 3}
@@ -518,15 +648,20 @@ MonoBehaviour:
       face: {x: 0.9977023, y: -0.067750156, z: 0.00016000037}
       radius: 0.012
       curl: 1.15
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 6
     view:
       at: {x: 0.22, y: -0.25, z: 0.4}
       axis: {x: -0.09950372, y: 0.79602975, z: 0.5970223}
       face: {x: 0, y: 0, z: 1}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion:
     - time: 0.24323502
       pose:
@@ -574,8 +709,10 @@ MonoBehaviour:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_Bokken
     prefab: {fileID: 8451634174537007787, guid: b274b4298f760f849a2cbb62c64fefb1, type: 3}
     icon: {fileID: 21300000, guid: f7e20f340f9622447857430ee871a506, type: 3}
@@ -588,37 +725,50 @@ MonoBehaviour:
       face: {x: -0.9862478, y: -0.16523963, z: -0.0033399926}
       radius: 0.014
       curl: 1.1
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 8
     view:
       at: {x: 0.22, y: -0.26, z: 0.38}
       axis: {x: -0.25069034, y: 0.6217121, z: 0.74204344}
       face: {x: 0, y: 0, z: 1}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion:
     - time: 0.25
       pose:
         at: {x: 0.14, y: 0.1, z: 0.22}
         axis: {x: -0.10002001, y: 0.5001, z: -0.8601721}
         face: {x: 0, y: 0.8645072, z: 0.50262046}
+        elbow: {x: 0, y: 0, z: 0}
+      through: 0
     - time: 0.38
       pose:
         at: {x: 0.06, y: -0.1, z: 0.46}
         axis: {x: -0.049875468, y: 0.049875468, z: 0.99750936}
         face: {x: 0, y: -1, z: 0}
+        elbow: {x: 0, y: 0, z: 0}
+      through: 0
     - time: 0.5
       pose:
         at: {x: 0.04, y: -0.34, z: 0.4}
         axis: {x: -0.09993008, y: -0.54961544, z: 0.8294196}
         face: {x: 0, y: -0.8335922, z: -0.5523804}
+        elbow: {x: 0, y: 0, z: 0}
+      through: 0
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_Shotgun
     prefab: {fileID: 4882665474481270630, guid: 1172365c1afa6774aa9695143a6a8ac6, type: 3}
     icon: {fileID: 21300000, guid: 3b1041ebb8059e94294c572996b77308, type: 3}
@@ -631,22 +781,29 @@ MonoBehaviour:
       face: {x: 0, y: 0, z: 1}
       radius: 0.017
       curl: 1
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 0
     view:
       at: {x: 0.17004645, y: -0.19950877, z: 0.16974676}
       axis: {x: -0.088709176, y: 0.89186096, z: 0.44352528}
       face: {x: -0.19603133, y: -0.029404707, z: 0.98015666}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0.042951368, y: -0.13471127, z: 0.0999822}
       axis: {x: -0.020729883, y: 0.92022675, z: 0.3908361}
       face: {x: -0.052918047, y: 0.037798617, z: 0.99788326}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0.070264235, y: -0.19642168, z: 0.4888917}
       axis: {x: -0.14614189, y: 0.82223773, z: 0.5500615}
       face: {x: -0.10025087, y: -0.15711464, z: 0.98247886}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_ShellBox
     prefab: {fileID: 2461360422964319977, guid: 137f0860e0910314eaf446f9f8a01ee7, type: 3}
     icon: {fileID: 21300000, guid: 36b4b89bb27bc9b49bb143a850608a12, type: 3}
@@ -659,22 +816,29 @@ MonoBehaviour:
       face: {x: 0, y: 0, z: 0}
       radius: 0
       curl: 0
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 0
     view:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_Gasoline
     prefab: {fileID: 1744665953840846452, guid: 05b864b536851c84d849ed54f1a67212, type: 3}
     icon: {fileID: 21300000, guid: 8d933d447f769df4c8b73d792517df7e, type: 3}
@@ -687,22 +851,29 @@ MonoBehaviour:
       face: {x: 0, y: 1, z: 0}
       radius: 0.01
       curl: 1
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 0
     view:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0.03970703, y: 0.4185904, z: -0.12978463}
     support: {x: 0, y: 0.005, z: 0.17016499}
+    readAs: 
   - id: Item_PhotoFrame
     prefab: {fileID: 7711921856940340654, guid: 54f115120bd025d4182aeb7926571c36, type: 3}
     icon: {fileID: 21300000, guid: bd6f5c9c76a420e4abf99f89234b03ab, type: 3}
@@ -715,22 +886,29 @@ MonoBehaviour:
       face: {x: 0.07959985, y: -0.9961981, z: 0.035399932}
       radius: 0.0085
       curl: 1
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 1
     view:
       at: {x: 0.1967, y: -0.22850001, z: 0.39740193}
       axis: {x: -0.40672293, y: 0.7911588, z: 0.45677584}
       face: {x: 0.07959985, y: -0.4674419, z: 0.8804328}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0.0967, y: -0.054479055, z: 0.2970456}
       axis: {x: -0.40672293, y: 0.8996727, z: 0.15863651}
       face: {x: 0.07959985, y: -0.1381258, z: 0.9872108}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_Batteries
     prefab: {fileID: 6539274410618547567, guid: 43d2993858793b743aa52346cdc41d36, type: 3}
     icon: {fileID: 21300000, guid: 3c992dedd0c63d24db2deebdeaf705a3, type: 3}
@@ -743,22 +921,29 @@ MonoBehaviour:
       face: {x: 0, y: 0, z: 0}
       radius: 0
       curl: 0
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 0
     view:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_Map
     prefab: {fileID: 6932625006514160974, guid: 5a6f71708b86ac047b1974c2437e7df3, type: 3}
     icon: {fileID: 21300000, guid: 9964a710609638d4eb89e3984a8c44e5, type: 3}
@@ -771,22 +956,29 @@ MonoBehaviour:
       face: {x: 0, y: 0, z: 0}
       radius: 0
       curl: 0
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 0
     view:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_BoxKey
     prefab: {fileID: 1670096887700332785, guid: ca644cd7a127c34458a82c6891f14620, type: 3}
     icon: {fileID: 21300000, guid: 768f2ffd3236fbe4e8e76396f79590d8, type: 3}
@@ -799,22 +991,29 @@ MonoBehaviour:
       face: {x: 0, y: 0, z: 0}
       radius: 0
       curl: 0
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 0
     view:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_RoomKey
     prefab: {fileID: 6763680675299239904, guid: 2f542ef4a67892c4997ca87ed8b7556c, type: 3}
     icon: {fileID: 21300000, guid: 5bdc28bec4ebfad4bbcfe0e4a0ec92c7, type: 3}
@@ -827,22 +1026,29 @@ MonoBehaviour:
       face: {x: 0, y: 0, z: 0}
       radius: 0
       curl: 0
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 0
     view:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_GardenKey
     prefab: {fileID: 568370052443555183, guid: 27a21d6dda803834094ab5d4fa601ef4, type: 3}
     icon: {fileID: 21300000, guid: 6224cd2d02e1a5c43a911b0ee225c03e, type: 3}
@@ -855,22 +1061,29 @@ MonoBehaviour:
       face: {x: 0, y: 0, z: 0}
       radius: 0
       curl: 0
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 0
     view:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_Trap
     prefab: {fileID: 7418296996135882019, guid: 7ce702459a637db49a9261415714ff5f, type: 3}
     icon: {fileID: 21300000, guid: 0c4198ca2ecc0944db42fe8196e97be4, type: 3}
@@ -883,22 +1096,29 @@ MonoBehaviour:
       face: {x: 0, y: 0, z: 0}
       radius: 0
       curl: 0
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 0
     view:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_TrapSprung
     prefab: {fileID: 6304253825094141489, guid: 1c22521811677f842a6a78a2330d3e32, type: 3}
     icon: {fileID: 21300000, guid: a69ce760636522b4bb03fc448af0af77, type: 3}
@@ -911,22 +1131,29 @@ MonoBehaviour:
       face: {x: 0, y: 0, z: 0}
       radius: 0
       curl: 0
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 0
     view:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_Film
     prefab: {fileID: 2990258766214231567, guid: 6b0873691f7876e44aac997b3f07e610, type: 3}
     icon: {fileID: 21300000, guid: 08824cbcebbb43b48b2640028c54f207, type: 3}
@@ -939,22 +1166,29 @@ MonoBehaviour:
       face: {x: 0, y: 0, z: 0}
       radius: 0
       curl: 0
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 0
     view:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_CarKey
     prefab: {fileID: 1358049409474942239, guid: 87d6b34146c313e48ba6d4bcc084dc6f, type: 3}
     icon: {fileID: 21300000, guid: 2fa9f43fd51fe004888feeadc780040e, type: 3}
@@ -967,78 +1201,99 @@ MonoBehaviour:
       face: {x: 0, y: 0, z: 0}
       radius: 0
       curl: 0
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 0
     view:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_Diary_Calendar
     prefab: {fileID: 5472872254510469758, guid: d43cf47c625ccdd429fe80570f87aa99, type: 3}
     icon: {fileID: 21300000, guid: 13652794105f33f42bb713aaeef93d40, type: 3}
     footprint: {x: 0.26007617, y: 0.32084504}
     height: 0.033093404
-    hold: 0
+    hold: 4
     grip:
-      point: {x: 0, y: 0, z: 0}
-      axis: {x: 0, y: 0, z: 0}
-      face: {x: 0, y: 0, z: 0}
-      radius: 0
-      curl: 0
-    useClip: 0
+      point: {x: 0.043973014, y: 0.04280892, z: -0.20463166}
+      axis: {x: 0.9848077, y: 0, z: 0.17364818}
+      face: {x: -0.15332223, y: -0.46947157, z: 0.8695336}
+      radius: 0.006
+      curl: 1
+      sheet: 0.032814037
+      sheetPoint: {x: 0.058517136, y: 0.01640703, z: -0.16042252}
+      sheetNormal: {x: 0, y: 1, z: 0}
+    useClip: 1
     view:
-      at: {x: 0, y: 0, z: 0}
-      axis: {x: 0, y: 0, z: 0}
-      face: {x: 0, y: 0, z: 0}
+      at: {x: 0.20397301, y: -0.23408514, z: 0.2949404}
+      axis: {x: 0.9848077, y: 0.15038377, z: 0.08682407}
+      face: {x: -0.15332222, y: 0.51830256, z: 0.841341}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
-      at: {x: 0, y: 0, z: 0}
-      axis: {x: 0, y: 0, z: 0}
-      face: {x: 0, y: 0, z: 0}
+      at: {x: 0.033973016, y: -0.17928496, z: 0.23656917}
+      axis: {x: 0.9848077, y: 0.16985358, z: 0.03610346}
+      face: {x: -0.15332222, y: 0.7529237, z: 0.6399986}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_Diary_Letter
     prefab: {fileID: 8984658192844439089, guid: 5487f18244d0608479330360145631f3, type: 3}
     icon: {fileID: 21300000, guid: 851da38abd18d56418888e8388edd228, type: 3}
     footprint: {x: 0.12003928, y: 0.2825102}
     height: 0.0030300329
-    hold: 0
+    hold: 4
     grip:
-      point: {x: 0, y: 0, z: 0}
-      axis: {x: 0, y: 0, z: 0}
-      face: {x: 0, y: 0, z: 0}
-      radius: 0
-      curl: 0
-    useClip: 0
+      point: {x: 0.00812351, y: 0.012605447, z: -0.16084404}
+      axis: {x: 0.9848077, y: 0, z: 0.17364818}
+      face: {x: -0.15332223, y: -0.46947157, z: 0.8695336}
+      radius: 0.006
+      curl: 1
+      sheet: 0.0026105852
+      sheetPoint: {x: 0.027008837, y: 0.0013052814, z: -0.14125511}
+      sheetNormal: {x: 0, y: 1, z: 0}
+    useClip: 1
     view:
-      at: {x: 0, y: 0, z: 0}
-      axis: {x: 0, y: 0, z: 0}
-      face: {x: 0, y: 0, z: 0}
+      at: {x: 0.16812351, y: -0.20374984, z: 0.32997337}
+      axis: {x: 0.9848077, y: 0.15038377, z: 0.08682407}
+      face: {x: -0.15332222, y: 0.51830256, z: 0.841341}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
-      at: {x: 0, y: 0, z: 0}
-      axis: {x: 0, y: 0, z: 0}
-      face: {x: 0, y: 0, z: 0}
+      at: {x: -0.0018764902, y: -0.15502341, z: 0.25571057}
+      axis: {x: 0.9848077, y: 0.16985358, z: 0.03610346}
+      face: {x: -0.15332222, y: 0.7529237, z: 0.6399986}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_Kokkuri
     prefab: {fileID: 5802610763407472770, guid: e5881f371f4ebfa47903b2d42d7bb1fa, type: 3}
     icon: {fileID: 21300000, guid: fdcc81423ff909049a8873955e42510f, type: 3}
@@ -1051,22 +1306,99 @@ MonoBehaviour:
       face: {x: 0, y: 0, z: 0}
       radius: 0
       curl: 0
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 0
     view:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 
+  - id: Item_Diary_Notebook
+    prefab: {fileID: 6461246949653015269, guid: d5c0b03a560e3e142a1b51fea727b937, type: 3}
+    icon: {fileID: 21300000, guid: ade582d51630b1249ba2b2c0c4a94ecd, type: 3}
+    footprint: {x: 0.15135369, y: 0.21272965}
+    height: 0.014491087
+    hold: 4
+    grip:
+      point: {x: 0.019510455, y: 0.022890544, z: -0.15057395}
+      axis: {x: 0.9848077, y: 0, z: 0.17364818}
+      face: {x: -0.15332223, y: -0.46947157, z: 0.8695336}
+      radius: 0.006
+      curl: 1
+      sheet: 0.012895678
+      sheetPoint: {x: 0.034054577, y: 0.0064478307, z: -0.106364824}
+      sheetNormal: {x: 0, y: 1, z: 0}
+    useClip: 1
+    view:
+      at: {x: 0.17951044, y: -0.1925784, z: 0.33116406}
+      axis: {x: 0.9848077, y: 0.15038377, z: 0.08682407}
+      face: {x: -0.15332222, y: 0.51830256, z: 0.841341}
+      elbow: {x: 0, y: 0, z: 0}
+    viewRaised:
+      at: {x: 0.009510456, y: -0.14403081, z: 0.25339082}
+      axis: {x: 0.9848077, y: 0.16985358, z: 0.03610346}
+      face: {x: -0.15332222, y: 0.7529237, z: 0.6399986}
+      elbow: {x: 0, y: 0, z: 0}
+    viewMotion: []
+    viewReload:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
+    tip: {x: 0, y: 0, z: 0}
+    support: {x: 0, y: 0, z: 0}
+    readAs: Item_Diary_NotebookOpen
+  - id: Item_Diary_NotebookOpen
+    prefab: {fileID: 3513971512587808175, guid: 488d8cd1c8057264a8bed17365029bda, type: 3}
+    icon: {fileID: 21300000, guid: 636114000a9310140ad85b0b36233246, type: 3}
+    footprint: {x: 0.29708043, y: 0.20999998}
+    height: 0.032791555
+    hold: 4
+    grip:
+      point: {x: -0.014544123, y: 0.02536491, z: -0.14920911}
+      axis: {x: 0.9848077, y: 0, z: 0.17364818}
+      face: {x: -0.15332223, y: -0.46947157, z: 0.8695336}
+      radius: 0.006
+      curl: 1
+      sheet: 0.015370049
+      sheetPoint: {x: 0, y: 0.0076850113, z: -0.10499999}
+      sheetNormal: {x: 0, y: 1, z: 0}
+    useClip: 1
+    view:
+      at: {x: 0.14545587, y: -0.19473433, z: 0.33762795}
+      axis: {x: 0.9848077, y: 0.15038377, z: 0.08682407}
+      face: {x: -0.15332222, y: 0.51830256, z: 0.841341}
+      elbow: {x: 0, y: 0, z: 0}
+    viewRaised:
+      at: {x: -0.024544124, y: -0.14408377, z: 0.26020455}
+      axis: {x: 0.9848077, y: 0.16985358, z: 0.03610346}
+      face: {x: -0.15332222, y: 0.7529237, z: 0.6399986}
+      elbow: {x: 0, y: 0, z: 0}
+    viewMotion: []
+    viewReload:
+      at: {x: 0, y: 0, z: 0}
+      axis: {x: 0, y: 0, z: 0}
+      face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
+    tip: {x: 0, y: 0, z: 0}
+    support: {x: 0, y: 0, z: 0}
+    readAs: 
   - id: Item_Camera
     prefab: {fileID: 4934900545312887634, guid: 746e267c747f09d4fb326425c141174e, type: 3}
     icon: {fileID: 21300000, guid: 56153e2294e64374f833aa96c99dff95, type: 3}
@@ -1079,19 +1411,26 @@ MonoBehaviour:
       face: {x: 0, y: 0, z: 0}
       radius: 0
       curl: 0
+      sheet: 0
+      sheetPoint: {x: 0, y: 0, z: 0}
+      sheetNormal: {x: 0, y: 0, z: 0}
     useClip: 0
     view:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewRaised:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     viewMotion: []
     viewReload:
       at: {x: 0, y: 0, z: 0}
       axis: {x: 0, y: 0, z: 0}
       face: {x: 0, y: 0, z: 0}
+      elbow: {x: 0, y: 0, z: 0}
     tip: {x: 0, y: 0, z: 0}
     support: {x: 0, y: 0, z: 0}
+    readAs: 

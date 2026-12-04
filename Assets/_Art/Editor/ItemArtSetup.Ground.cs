@@ -23,8 +23,9 @@ namespace HakoOnna.Art.EditorTools
     {
         static readonly string[] GroundModels =
         {
-            "Item_Flashlight", "Item_GateKey", "Item_Diary_Notebook", "Item_Pliers", "Item_RustyChain", "Item_WhiteWoodenStake",
+            "Item_Flashlight", "Item_GateKey", "Item_Pliers", "Item_RustyChain", "Item_WhiteWoodenStake",
             "Item_Bag_Zuda",
+            // 日记本 Item_Diary_Notebook 2026-12-03 起在目录里（拿在手上，ItemArtSetup.Papers.cs）
         };
 
         internal const string FlashlightModel = "Item_Flashlight";

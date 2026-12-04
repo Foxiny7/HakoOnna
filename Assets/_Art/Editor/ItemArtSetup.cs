@@ -52,6 +52,8 @@ namespace HakoOnna.Art.EditorTools
             "Item_Diary_Calendar",                      // 第一批的日历页，当第七本日记用（返工 7.16）
             "Item_Diary_Letter",                        // 第一批的信，当井的线索用（返工 2.2）
             "Item_Kokkuri",                             // 狐狗狸的纸（返工 7.15，2026-12-02）
+            NotebookModel,                              // 第一批的日记本：2026-12-03 起拿在手上（拿法 4），从地面预制体挪到目录里
+            NotebookOpenModel,                          // 日记本翻开（第九批，2026-12-03）：只在按 R 读的时候拿在手上（ItemArtSetup.Papers.cs）
         };
 
         static string Short(string model) => model.StartsWith("Item_", StringComparison.Ordinal) ? model.Substring(5) : model;

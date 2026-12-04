@@ -390,11 +390,31 @@ namespace HakoOnna.Art
         // 握拳时拇指三节的方向（沿手指、朝拇指那一侧、朝手心），拇指压在食指上
         static readonly Vector3[] ThumbFist = { new(.70f, .30f, .65f), new(.75f, -.15f, .65f), new(.60f, -.50f, .60f) };
         Fingers leftFingers, rightFingers;
+        Quaternion leftHandRest = Quaternion.identity, rightHandRest = Quaternion.identity;   // 预制体里手相对小臂的朝向（没拧的）
 
         void Awake()
         {
             leftFingers = FindFingers(leftHand, "Left_");
             rightFingers = FindFingers(rightHand, "Right_");
+            if (leftHand != null) leftHandRest = leftHand.localRotation;
+            if (rightHand != null) rightHandRest = rightHand.localRotation;
+        }
+
+        /// <summary>
+        /// 手相对小臂绕小臂的轴拧了多少，把其中 share 分给小臂（手的位置、朝向都不变）：PlaceHand 之后调。
+        /// 手心翻过来朝自己（捏纸）时手腕要拧一百多度，全拧在手腕那一圈，袖口和皮肤就绞在一起、互相穿出来。
+        /// </summary>
+        public void ShareForearmTwist(bool left, float share)
+        {
+            var hand = left ? leftHand : rightHand;
+            if (hand == null || hand.parent == null) return;
+            var lower = hand.parent;
+            var keep = hand.rotation;
+            var delta = hand.localRotation * Quaternion.Inverse(left ? leftHandRest : rightHandRest);
+            var a = hand.localPosition.normalized;
+            float tau = Mathf.DeltaAngle(0f, 2f * Mathf.Atan2(Vector3.Dot(new Vector3(delta.x, delta.y, delta.z), a), delta.w) * Mathf.Rad2Deg);
+            lower.rotation = lower.rotation * Quaternion.AngleAxis(tau * share, a);
+            hand.rotation = keep;
         }
 
         static Fingers FindFingers(Transform hand, string side)
@@ -442,7 +462,14 @@ namespace HakoOnna.Art
                 b.localRotation = f.rest[i];
                 b.rotation = Quaternion.AngleAxis(CurlAngles[i] * curl, across) * b.rotation;   // 绕“右”转 = 手指朝手心
             }
+            ThumbFistPose(f, hand, g, thumb);
+        }
+
+        // 拇指合上：thumb = 0 留在放松的位置，1 压到食指那一侧（握拳的拇指）。g = 手的握持朝向（+Z 沿手指、+Y 手背）
+        static void ThumbFistPose(Fingers f, Transform hand, Quaternion g, float thumb)
+        {
             if (f.bones[12] == null) return;
+            Vector3 along = g * Vector3.forward, back = g * Vector3.up, across = g * Vector3.right;
             float side = Vector3.Dot(f.bones[12].position - hand.position, across) >= 0f ? 1f : -1f;
             for (int j = 0; j < 3; j++)
             {
@@ -455,6 +482,102 @@ namespace HakoOnna.Art
                 b.rotation = Quaternion.Slerp(Quaternion.identity,
                     Quaternion.FromToRotation(next.position - b.position, want), thumb) * b.rotation;
             }
+        }
+
+        // 捏纸时拇指三节的粗细多留的缝、四指从放松姿势最多往回伸多少度
+        const float PinchSkin = .004f, PinchOpen = 12f, PinchBack = 24f, PinchTip = .008f, PinchForearmTwist = .6f;
+        /// <summary>捏纸时握拳的拇指整根从手心往手指那边抬多少度。纸的摆法（Editor/ItemArtSetup.Papers.cs）跟着这个数算。</summary>
+        public const float PinchThumbSwing = 17f;
+
+        /// <summary>
+        /// 让一只手捏住一张纸（日记、日历页、信）：在 LateUpdate 里每帧调，PlaceHand 之后，代替 GripHand。
+        /// point = 纸的厚度中间的一点，normal = 纸的正面朝哪（世界坐标），thickness = 纸的厚度。
+        /// 手在纸的背面：四指一节一节往手心弯，弯到贴上背面为止；拇指绕过纸边压到正面上。手指当成圆条算，哪一节都不进纸。
+        /// </summary>
+        public void PinchHand(bool left, Vector3 point, Vector3 normal, float thickness)
+        {
+            var f = left ? leftFingers : rightFingers;
+            var hand = left ? leftHand : rightHand;
+            if (f == null || hand == null) return;
+            f.gripped = true;
+            ShareForearmTwist(left, PinchForearmTwist);
+            normal.Normalize();
+            float half = thickness * .5f;
+            var g = hand.rotation * (left ? leftGrip : rightGrip);
+            var across = g * Vector3.right;
+            var chain = new Transform[3];
+            for (int k = 0; k < 4; k++)
+            {
+                bool whole = true;
+                for (int j = 0; j < 3; j++)
+                {
+                    chain[j] = f.bones[k * 3 + j];
+                    whole &= chain[j] != null;
+                    if (chain[j] != null) chain[j].localRotation = f.rest[k * 3 + j];
+                }
+                if (!whole) continue;
+                // 指尖记在末节自己的坐标里：有的手指末节底下没有骨头，End 是按上一节的方向估的，不跟着末节转
+                var tip = chain[2].InverseTransformPoint(End(chain[2], null));
+                // 后两节先伸开：前一节弯的时候，后面伸直的那几节哪一节先碰上背面就停（不然根节弯到头，后两节只能穿过去）
+                for (int j = 1; j < 3; j++) chain[j].rotation = Quaternion.AngleAxis(-PinchOpen, across) * chain[j].rotation;
+                for (int j = 0; j < 3; j++)
+                {
+                    chain[j].localRotation = f.rest[k * 3 + j];
+                    Press(chain, j, tip, across, -PinchOpen, WrapMax[j], point, -normal, half + PinchSkin);
+                }
+            }
+            // 拇指：和握拳时一样合上（GripHand 的拇指，压在食指那一侧），再整根绕拇指根往手指那边抬 PinchThumbSwing 度
+            // （三节之间的弯法不动，只是拇指根少对掌一点，像捏钥匙）。纸的正面由握点摆到拇指指腹正好贴上的地方，
+            // 拇指自己不去凑纸：一节一节对着纸面摆会把拇指根翻出手掌、指节拧歪（用户 2026-12-03：“一点都不符合人体”）。
+            ThumbFistPose(f, hand, g, 1f);
+            if (f.bones[12] != null)
+            {
+                Vector3 along = g * Vector3.forward, palm = -(g * Vector3.up);
+                f.bones[12].rotation = Quaternion.AngleAxis(PinchThumbSwing, Vector3.Cross(palm, along)) * f.bones[12].rotation;
+            }
+        }
+
+
+        // 绕 about 把 chain[j] 从 from 度转到这一节和后面几节的末端有一个离平面（过 p、n 朝手指这边）不到 reach + 那一节的粗细为止，最多到 to 度
+        static void Press(Transform[] chain, int j, Vector3 tip, Vector3 about, float from, float to, Vector3 p, Vector3 n, float reach)
+        {
+            var b = chain[j];
+            var start = b.rotation;
+            float Gap(float angle)
+            {
+                b.rotation = Quaternion.AngleAxis(angle, about) * start;
+                float gap = float.MaxValue;
+                for (int i = j; i < chain.Length; i++)
+                {
+                    bool last = i + 1 >= chain.Length;
+                    var end = last ? chain[i].TransformPoint(tip) : chain[i + 1].position;
+                    // 指尖的肉比骨头的末端长一截
+                    if (last) end += (end - chain[i].position).normalized * PinchTip;
+                    gap = Mathf.Min(gap, Vector3.Dot(end - p, n) - reach - WrapThick[i]);
+                }
+                return gap;
+            }
+            const float step = 4f;
+            if (Gap(from) <= 0f)
+            {
+                // 伸开了还在纸里（卷起来的厚边伸到这根手指的位置）：这一节再往手背那边让，让到出来为止
+                for (float a = from - step; a >= from - PinchBack; a -= step)
+                    if (Gap(a) > 0f) return;
+                return;
+            }
+            float lo = from, hi = to;
+            for (float a = from + step; ; a += step)
+            {
+                if (a >= to) { if (Gap(to) > 0f) return; hi = to; break; }
+                if (Gap(a) <= 0f) { hi = a; break; }
+                lo = a;
+            }
+            for (int i = 0; i < 6; i++)
+            {
+                float mid = (lo + hi) * .5f;
+                if (Gap(mid) <= 0f) hi = mid; else lo = mid;
+            }
+            Gap(lo);
         }
 
         // 环握时每节手指从放松姿势最多再弯多少度、最多往回伸多少度；手指当成这么粗的圆条（半径，米）

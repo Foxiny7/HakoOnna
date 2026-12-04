@@ -74,6 +74,9 @@ namespace HakoOnna.Art
         [Tooltip("指节朝哪（刃口、枪口、御守的正面）")] public Vector3 face;
         [Tooltip("握柄半径（米）：拳心离手心多深")] public float radius;
         [Tooltip("手指握多紧（ExplorerVisual.GripHand 的 curl）")] public float curl;
+        [Tooltip("捏纸（日记、日历页、信）：纸在握点那里的厚度，米；0 = 不是纸，照 curl 握拳")] public float sheet;
+        [Tooltip("捏纸：纸的厚度中间的一点（物品坐标）")] public Vector3 sheetPoint;
+        [Tooltip("捏纸：纸的正面朝哪（物品坐标），拇指压在这一面")] public Vector3 sheetNormal;
 
         public ItemGrip(Vector3 point, Vector3 axis, Vector3 face, float radius, float curl)
         {
@@ -82,6 +85,8 @@ namespace HakoOnna.Art
             this.face = face.normalized;
             this.radius = radius;
             this.curl = curl;
+            sheet = 0f;
+            sheetPoint = sheetNormal = Vector3.zero;
         }
 
         /// <summary>填过（axis 不是 0）。</summary>
@@ -320,7 +325,10 @@ namespace HakoOnna.Art
         /// <summary>装 shells 发（1 或 2）要多久（秒）：掰开、塞弹、合上。</summary>
         public static float ReloadSeconds(int shells) => GunOpen + Mathf.Clamp(shells, 1, 2) * GunShell + GunClose;
 
-        ItemArtCatalog.Entry Held => hasPending ? pending : entry;
+        ItemArtCatalog.Entry Held => hasPending ? pending : readBase ?? entry;
+
+        // 举起来读时换上的那件（目录的 readAs，例如日记本换成翻开的本子）：entry 是换上的，readBase 是原来拿着的（Holding 照样报它）
+        ItemArtCatalog.Entry readBase;
 
         /// <summary>
         /// 拿出这件物品（目录里的 id，例如 "Item_Nata"）；null 收起来。拿法 0 的（寒暖計）等于收起来。
@@ -465,6 +473,7 @@ namespace HakoOnna.Art
             }
             bool up = item != null && raised && act != Act.Reload && (entry.hold == HoldStyle.HoldUp || entry.hold == HoldStyle.Gun);
             raise01 = Mathf.MoveTowards(raise01, up ? 1f : 0f, dt / RaiseSeconds);
+            if (item != null) ReadSwap();
             swayWeight = Mathf.MoveTowards(swayWeight, SwayTarget(), dt / SwayFade);
             if (gun != null) GunTick();
             TickTwo(dt);
@@ -622,14 +631,52 @@ namespace HakoOnna.Art
             item = null;
             gun = null;
             entry = null;
+            readBase = null;
+        }
+
+        /// <summary>
+        /// 举起来读（拿法 4）时手上换成目录里 readAs 那件（日记本 → 翻开的本子，2026-12-03），一开始举就换；
+        /// 放下、回到拿着的位置以后换回来。换的时候举到哪、拿出来到哪都接着走，不重新从画面下面上来。
+        /// </summary>
+        void ReadSwap()
+        {
+            if (readBase == null)
+            {
+                if (!raised || entry.hold != HoldStyle.HoldUp || string.IsNullOrEmpty(entry.readAs)) return;
+                var open = Find(entry.readAs);
+                if (open == null) return;
+                var held = entry;
+                SwapModel(open);
+                readBase = held;
+            }
+            else if (!raised && raise01 <= 0f)
+            {
+                var back = readBase;
+                readBase = null;
+                SwapModel(back);
+            }
+        }
+
+        void SwapModel(ItemArtCatalog.Entry e)
+        {
+            float r = raise01, eq = equip;
+            if (item != null) Kill(item.gameObject);
+            item = null;
+            gun = null;
+            entry = e;
+            Spawn();
+            raise01 = r;
+            equip = eq;
         }
 
         void Respawn()
         {
             var e = entry;
+            var b = readBase;
             Drop();
             entry = e;
             Spawn();
+            readBase = b;   // 举着读的时候换了镜头：还是翻开的那件
         }
 
         void BeginLeaving()
@@ -644,6 +691,7 @@ namespace HakoOnna.Art
             item = null;
             gun = null;
             entry = null;
+            readBase = null;
         }
 
         void FinishLeaving()
@@ -881,7 +929,7 @@ namespace HakoOnna.Art
             var frame = hand.rotation * rightGrip;
             var rot = frame * Quaternion.Inverse(Frame(g.axis, g.face, false));
             item.SetPositionAndRotation(hand.position + frame * Fist(g.radius) - rot * g.point, rot);
-            visual.GripHand(false, g.curl, 1f);
+            Fingers(visual, false, g, item);
         }
 
         // 身体的坐标：右肩、朝前、朝右（水平）。“前”是玩家朝的方向（父节点），横移时身体转开也不变
@@ -1004,7 +1052,7 @@ namespace HakoOnna.Art
             var grip = view.position + vr * at;
             item.SetPositionAndRotation(grip - rot * g.point, rot);
             visual.PlaceHand(false, grip - hand * Fist(g.radius), hand, vr * elbow);
-            visual.GripHand(false, g.curl, 1f);
+            Fingers(visual, false, g, item);
             if (gun != null) LeftOnGun(vr * ViewElbowLeft, vr * ViewElbowLoad);
         }
 
@@ -1017,7 +1065,7 @@ namespace HakoOnna.Art
             var g = leavingGrip;
             var hand = leaving.rotation * Frame(g.axis, g.face, false);
             visual.PlaceHand(false, leaving.TransformPoint(g.point) - hand * Fist(g.radius), hand, vr * ViewElbowRight);
-            visual.GripHand(false, g.curl, 1f);
+            Fingers(visual, false, g, leaving);
         }
 
         // 第一人称右肘往哪边弯：姿势里没填（0）就是默认的
@@ -1072,11 +1120,21 @@ namespace HakoOnna.Art
 
         // ------------------------------------------------------------------ 两种都用
 
+        /// <summary>
+        /// 手已经摆到物品上以后手指怎么握：纸类（grip.sheet 大于 0）捏住，四指贴背面、拇指压正面，不穿过纸（用户 2026-12-03：“不要穿模”）；
+        /// 别的照 curl 握拳。
+        /// </summary>
+        public static void Fingers(ExplorerVisual v, bool left, ItemGrip g, Transform on)
+        {
+            if (g.sheet > 0f && on != null) v.PinchHand(left, on.TransformPoint(g.sheetPoint), on.TransformDirection(g.sheetNormal), g.sheet);
+            else v.GripHand(left, g.curl, 1f);
+        }
+
         void HandOnto(bool left, ItemGrip g, Transform on, Vector3 elbow)
         {
             var frame = on.rotation * Frame(g.axis, g.face, left);
             visual.PlaceHand(left, on.TransformPoint(g.point) - frame * Fist(g.radius), frame, elbow);
-            visual.GripHand(left, g.curl, 1f);
+            Fingers(visual, left, g, on);
         }
 
         // 猎枪的左手：托着前托（跟着枪管转），装弹时捏着那一发的底火那头往里推；两个位置之间平滑地换（在枪的坐标里）

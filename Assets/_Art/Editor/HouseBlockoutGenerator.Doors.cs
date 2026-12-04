@@ -727,7 +727,7 @@ namespace HakoOnna.Art.EditorTools
         }
 
         // =====================================================================
-        // 縁側的玻璃拉门：锁着，只能晃
+        // 縁側的玻璃拉门：锁着，只能晃；主庭园那两组开了锁能拉开（PlaytestFix.cs，2026-12-03）
         // =====================================================================
         static void BuildGlassDoor(Transform parent, Transform structure, Room room, Edge e, Gap g, int index)
         {
@@ -786,6 +786,7 @@ namespace HakoOnna.Art.EditorTools
                 : new Bounds(new Vector3(0f, h / 2, 0f), new Vector3(2 * T, h, b - a));
             dv.Configure(leaves, opening, closed, true, false, .5f, .5f);
             // 玩家实际打到的是 Structure 里的 Window_Glass：挂 DoorLink 指回这扇门
+            var panes = new List<Collider>();
             foreach (var c in structure.GetComponentsInChildren<BoxCollider>())
             {
                 if (c.name != "Window_Glass") continue;
@@ -795,7 +796,10 @@ namespace HakoOnna.Art.EditorTools
                 var link = c.GetComponent<HakoOnna.Art.DoorLink>();
                 if (link == null) link = c.gameObject.AddComponent<HakoOnna.Art.DoorLink>();
                 link.Bind(dv);
+                panes.Add(c);
             }
+            // V1.4 3.4：主庭园那两组用室外钥匙开了锁以后能拉开
+            if (System.Array.IndexOf(GardenGlassDoors, door.name) >= 0) MakeGardenGlassDoorOpenable(dv, panes);
         }
 
         // =====================================================================

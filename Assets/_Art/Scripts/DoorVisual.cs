@@ -18,6 +18,8 @@ namespace HakoOnna.Art
     ///   · 关门前可以用 WorldClosedVolume 检查门口有没有人（这个组件不检查）。
     /// 锁着的门（縁側朝院子的玻璃拉门）：IsOpen 不起作用，交互时调用 Rattle() 晃一下。
     /// V1.4：运行时用 SetLocked(bool) 上锁 / 开锁（上锁的房间、主庭园的玻璃拉门）。
+    /// 主庭园那两组玻璃拉门（2026-12-03 起能拉开）：中间两扇叠到旁边那扇上；关着时由 Structure 里看不见的 Window_Glass 挡人，
+    /// 开到一半以后换成门扇自己的碰撞体（MakeOpenable）。别的玻璃拉门照旧只能晃。
     /// 场景是生成的，不要在场景里给门加组件；联网逻辑请在运行时挂（和容器一样）。
     /// </summary>
     [ExecuteAlways]
@@ -51,6 +53,10 @@ namespace HakoOnna.Art
         [Tooltip("门扇全部关上时占的空间（本地坐标）")] [SerializeField] Bounds closedVolume;
         [Tooltip("仅编辑器预览用：拖动查看开关，运行时无效")]
         [Range(0f, 1f)] [SerializeField] float editorPreview = 1f;
+        [Tooltip("只在关着时挡人的碰撞体（能开的玻璃拉门：Structure 里那层看不见的 Window_Glass）")]
+        [SerializeField] Collider[] closedColliders = Array.Empty<Collider>();
+        [Tooltip("只在开着时挡人的碰撞体（能开的玻璃拉门：门扇自己的碰撞体，跟着门扇走）")]
+        [SerializeField] Collider[] openColliders = Array.Empty<Collider>();
 
         bool isOpen;
         bool started;
@@ -78,6 +84,8 @@ namespace HakoOnna.Art
         public Bounds WorldClosedVolume => ToWorld(closedVolume);
         /// <summary>门洞的世界空间范围。</summary>
         public Bounds WorldOpening => ToWorld(opening);
+        /// <summary>开、关时换着挡人的碰撞体（能开的玻璃拉门）。</summary>
+        public bool SwapsColliders => openColliders != null && openColliders.Length > 0;
 
         /// <summary>目标状态。设置后播放动画；锁着的门忽略。</summary>
         public bool IsOpen
@@ -100,6 +108,7 @@ namespace HakoOnna.Art
             isOpen = open && !locked;
             amount = isOpen ? 1f : 0f;
             Apply(amount, 0f);
+            ApplyColliders(amount);
         }
 
         /// <summary>
@@ -117,6 +126,7 @@ namespace HakoOnna.Art
             rattleAge = -1f;
             if (!Application.isPlaying) editorPreview = 0f;
             Apply(0f, 0f);
+            ApplyColliders(0f);
         }
 
         /// <summary>晃一下（锁着的门被拉的时候；没锁的门也能用，例如猎杀时的效果）。</summary>
@@ -157,6 +167,19 @@ namespace HakoOnna.Art
             Apply(editorPreview, 0f);
         }
 
+        /// <summary>
+        /// 编辑器生成 / 补丁时调用（V1.4 3.4 主庭园那两组玻璃拉门，门要关着调）：每扇门扇开到哪（相对关闭位置的本地位移），
+        /// 关着时由哪些碰撞体挡人（Structure 里看不见的 Window_Glass），开到一半以后换成哪些（门扇自己的）。
+        /// </summary>
+        public void MakeOpenable(Vector3[] leafOffsets, Collider[] whenClosed, Collider[] whenOpen)
+        {
+            for (int i = 0; i < leaves.Length && leafOffsets != null && i < leafOffsets.Length; i++)
+                if (leaves[i] != null) leaves[i].openOffset = leafOffsets[i];
+            closedColliders = whenClosed ?? Array.Empty<Collider>();
+            openColliders = whenOpen ?? Array.Empty<Collider>();
+            ApplyColliders(Application.isPlaying ? amount : editorPreview);
+        }
+
         void OnEnable()
         {
             if (!all.Contains(this)) all.Add(this);
@@ -178,6 +201,7 @@ namespace HakoOnna.Art
             isOpen = startOpen && !locked;
             amount = isOpen ? 1f : 0f;
             Apply(amount, 0f);
+            ApplyColliders(amount);
         }
 
         void Update()
@@ -201,7 +225,23 @@ namespace HakoOnna.Art
                 else shake = Mathf.Sin(rattleAge * 70f) * Mathf.Exp(-rattleAge * 7f) * .009f;
                 moved = true;
             }
-            if (moved) Apply(amount, shake);
+            if (moved)
+            {
+                Apply(amount, shake);
+                ApplyColliders(amount);
+            }
+        }
+
+        /// <summary>开到一半以后换碰撞体（只在真的开关时换：编辑器里拖预览不动碰撞体）。</summary>
+        void ApplyColliders(float value)
+        {
+            bool open = value >= .5f;
+            if (closedColliders != null)
+                foreach (var c in closedColliders)
+                    if (c != null && c.enabled == open) c.enabled = !open;
+            if (openColliders != null)
+                foreach (var c in openColliders)
+                    if (c != null && c.enabled != open) c.enabled = open;
         }
 
         void Apply(float value, float shake)

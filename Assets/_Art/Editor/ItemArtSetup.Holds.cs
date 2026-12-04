@@ -124,6 +124,11 @@ namespace HakoOnna.Art.EditorTools
                 V(.05f, -.17f, .33f, new Vector3(0f, .97f, -.24f), new Vector3(0f, .24f, .97f))),
             ["Item_DipNeedle"] = new HoldSpec(HoldStyle.HoldUp, HandsClip.HoldUp, SmallCarry, V(.05f, -.08f, .32f, Vector3.up, Fwd)),
             ["Item_PhotoFrame"] = new HoldSpec(HoldStyle.HoldUp, HandsClip.HoldUp, FrameCarry, FrameRaised),
+            // 日记、日历页、信（2026-12-03）：握点和姿势按纸的大小算（ItemArtSetup.Papers.cs，PaperHold）
+            [NotebookModel] = new HoldSpec(HoldStyle.HoldUp, HandsClip.HoldUp, default, default),
+            [NotebookOpenModel] = new HoldSpec(HoldStyle.HoldUp, HandsClip.HoldUp, default, default),
+            ["Item_Diary_Calendar"] = new HoldSpec(HoldStyle.HoldUp, HandsClip.HoldUp, default, default),
+            ["Item_Diary_Letter"] = new HoldSpec(HoldStyle.HoldUp, HandsClip.HoldUp, default, default),
             // 拿法 5：举到嘴边停一下再放回来
             ["Item_Tonic"] = new HoldSpec(HoldStyle.Drink, HandsClip.Drink, SmallCarry, default, K(.28f, TonicDrink), K(.78f, TonicDrink)),
             // 拿法 6：推向她的脸，停一下再收回来
@@ -176,6 +181,7 @@ namespace HakoOnna.Art.EditorTools
                 e.tip = Vector3.zero;
                 if (spec.style == HoldStyle.Carry) DetectorHold(e, root, g);
                 else if (spec.style == HoldStyle.Gun) GunHold(e, root, g);
+                else if (PaperFlip.TryGetValue(e.id, out bool flip)) PaperHold(e, root, flip);
             }
             finally
             {
@@ -245,7 +251,7 @@ namespace HakoOnna.Art.EditorTools
             var frame = hand.rotation * HandGrip(v, left);
             var rot = frame * Quaternion.Inverse(Frame(g.axis, g.face, left));
             item.SetPositionAndRotation(hand.position + frame * Fist(g) - rot * g.point, rot);
-            v.GripHand(left, g.curl, 1f);
+            ExplorerHands.Fingers(v, left, g, item);
         }
 
         /// <summary>手用 IK 握到已经摆好的物品上。</summary>
@@ -253,7 +259,7 @@ namespace HakoOnna.Art.EditorTools
         {
             var frame = item.rotation * Frame(g.axis, g.face, left);
             v.PlaceHand(left, item.TransformPoint(g.point) - frame * Fist(g), frame, elbow);
-            v.GripHand(left, g.curl, 1f);
+            ExplorerHands.Fingers(v, left, g, item);
         }
 
         /// <summary>摆物品：握点在 at，握柄朝 axis（拇指那头），指节那边朝 face。</summary>

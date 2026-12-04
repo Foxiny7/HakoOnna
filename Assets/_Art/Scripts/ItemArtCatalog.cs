@@ -42,6 +42,8 @@ namespace HakoOnna.Art
             [Tooltip("第一人称：装弹（猎枪）")] public ViewPose viewReload;
             [Tooltip("拿法 1（探测仪）：探头最低的那一点；拿法 7（汽油桶）：出油口。物品根节点的坐标")] public Vector3 tip;
             [Tooltip("拿法 7（汽油桶）：左手托的地方（桶底靠后那头，手心贴着、朝 -Y），物品根节点的坐标")] public Vector3 support;
+            [Tooltip("拿法 4：举起来读的时候手上换成这件（目录里的 id，例如日记本换成翻开的 Item_Diary_NotebookOpen）；空 = 不换")]
+            public string readAs;
         }
 
         [SerializeField] Entry[] entries = Array.Empty<Entry>();
