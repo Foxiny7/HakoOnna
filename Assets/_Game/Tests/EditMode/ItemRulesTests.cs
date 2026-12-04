@@ -397,6 +397,9 @@ namespace HakoOnna.Tests
                     needed[i] + " missing");
             }
             Assert.IsFalse(rules.RouteVoid(Ending.Burn, kind => Array.IndexOf(needed, kind) >= 0 ? 1 : 0));
+            // The well is in the main garden (2026-12-03): its doors still locked and no garden key left, nobody gets to it.
+            Assert.IsTrue(rules.RouteVoid(Ending.Burn, kind => Array.IndexOf(needed, kind) >= 0 ? 1 : 0, false, true), "the garden shut, its keys gone");
+            Assert.IsFalse(rules.RouteVoid(Ending.Burn, kind => kind == ItemKind.GardenKey || Array.IndexOf(needed, kind) >= 0 ? 1 : 0, false, true), "a garden key left");
             Assert.IsFalse(rules.RouteVoid(Ending.Escape));
             Assert.IsTrue(rules.RouteVoid(Ending.Escape, null, true));
         }

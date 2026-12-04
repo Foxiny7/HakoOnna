@@ -200,7 +200,8 @@ namespace HakoOnna.Art.EditorTools
             Blocker("BambooGrove", W(30.85f, 33.15f), 0, new Vector3(4.9f * gk, 3f, 5.5f * gk));
 
             // 水井
-            var wb = W(.5f, 19.5f);
+            // 2026-12-03（用户）：井从后院挪进主庭园东南角（RemainsRoute.cs 的 WellPos）
+            var wb = WellPos;
             WellStone(mb, wb); // 第五轮：GardenStone.cs
             ShotDir("r5_well", wb + up * .9f, new Vector3(-.6f, 0f, -1f), 3.2f, .5f);
             // 2026-11-30（拿法 7）：原来一整块 1.5 × 1.25 m，改成贴着井圈的十字形三块（RemainsRoute.cs 的 WellBlockers）
@@ -268,8 +269,8 @@ namespace HakoOnna.Art.EditorTools
             Rock(new Vector3(42.3f, 0, 15.1f), new Vector3(.24f, .18f, .2f), false);
             Rock(new Vector3(45.2f, 0, 6.1f), new Vector3(.4f, .34f, .36f), true);
 
-            // ---- 后院：靠裏階段西墙的薪棚 ----
-            FirewoodShed(mb, 3.64f * PlanScale, 24.6f, 3.0f, rng);
+            // ---- 后院：薪棚。2026-12-03（用户）从裏階段西墙挪到土蔵西墙外（RemainsRoute.cs） ----
+            FirewoodShed(mb, ShedWallX, ShedZ, ShedLen, rng);
 
             ShotDir("r5_karesansui", W(16.6f, -5.4f) + up * .3f, new Vector3(-.5f, 0f, -1f), 4.2f, 1.3f);
             mb.Build(parent, "GardenDetails");

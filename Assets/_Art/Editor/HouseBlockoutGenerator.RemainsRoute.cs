@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 namespace HakoOnna.Art.EditorTools
 {
     /// <summary>
-    /// 尸骨路线在后院的两样东西（2026-11-28，Docs/HakoOnna_Originality_Rework.md 2.2）：
+    /// 尸骨路线的井和焚烧炉（2026-11-28，Docs/HakoOnna_Originality_Rework.md 2.2；2026-12-03 井挪进主庭园、薪棚挪到土蔵西墙，补丁见 WellMovePatch.cs）：
     /// <list type="bullet">
     /// <item>`Gameplay/Well_Ido`（<see cref="WellVisual"/>）：井上能装的滑轮、绳子、木桶，和捞上来的尸骨布包。
     ///   井圈、木盖、井架还是 GardenStone.cs 的静态网格；这里的东西默认都不显示，程序装一件显示一件。</item>
@@ -24,6 +24,12 @@ namespace HakoOnna.Art.EditorTools
     {
         /// <summary>焚烧炉的位置（世界坐标，地面）：井东南约 2.5 m，勝手口出来那条飞石小路的西边约 1.5 m（不压飞石）。</summary>
         internal static readonly Vector3 IncineratorPos = new Vector3(2.5f, 0f, 25.9f);
+        /// <summary>井的位置（世界坐标，地面）。2026-12-03（用户）从后院 (0.71, 27.58) 挪进主庭园东南角、菜地旁边：离两扇能开的玻璃门都是 10–11 m。</summary>
+        internal static readonly Vector3 WellPos = new Vector3(40.5f, 0f, -1.5f);
+        /// <summary>薪棚：2026-12-03（用户）从裏階段西墙挪到土蔵西墙外。墙外皮的 x、柴垛中间的 z、长度。</summary>
+        internal const float ShedWallX = 5.46f * PlanScale, ShedZ = 37.2f, ShedLen = 3f;
+        /// <summary>抱柴时站的地方（`Gameplay/Woodshed_Makidana`，玩法读它）：柴垛朝外那一面前面。</summary>
+        internal static Vector3 ShedTakePoint => new Vector3(ShedWallX - .53f, .9f, ShedZ);
         const float DrumBase = .1f, DrumR = .29f, DrumTop = .965f;
         // 井架横梁下挂滑轮的铁钩高多少、滑轮的轮子半径
         const float WellHookY = 1.76f, WellWheelR = .068f;
@@ -80,13 +86,13 @@ namespace HakoOnna.Art.EditorTools
             if (gameplay == null) return;
             BuildWellRig(gameplay);
             BuildIncinerator(gameplay);
+            ArtKit.Empty(gameplay, "Woodshed_Makidana", ShedTakePoint);
         }
 
         // ------------------------------------------------------------------ 井
         static void BuildWellRig(Transform gameplay)
         {
-            float gk = OutdoorScale;
-            var wb = new Vector3(.5f * gk, 0f, 19.5f * gk);              // 和 Garden.cs 里的井同一个位置
+            var wb = WellPos;              // 和 Garden.cs 里的井同一个位置
             var well = ArtKit.Empty(gameplay, "Well_Ido", wb);
             var cv = well.gameObject.AddComponent<WellVisual>();
 

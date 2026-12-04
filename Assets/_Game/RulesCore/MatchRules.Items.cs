@@ -334,8 +334,9 @@ namespace HakoOnna.Rules
 
         // A route is void once what it still needs no longer exists (rework 2.1, 2.2, 2.6). `loose`: how many of a
         // kind lie on the floor (null: none). `gateVoid`: the gate is still locked and its key is gone for good, which
-        // only the game knows (the safe and the gate are not in the rules).
-        public bool RouteVoid(Ending route, Func<ItemKind, int> loose = null, bool gateVoid = false)
+        // only the game knows (the safe and the gate are not in the rules). `gardenShut`: every door to the main garden
+        // is still locked, which again only the game knows; the well is in there (rework 2.2, 2026-12-03).
+        public bool RouteVoid(Ending route, Func<ItemKind, int> loose = null, bool gateVoid = false, bool gardenShut = false)
         {
             int Left(ItemKind kind) => CountInHouse(kind) + (loose != null ? loose(kind) : 0);
             switch (route)
@@ -350,6 +351,8 @@ namespace HakoOnna.Rules
                     if (!RemainsRaised)
                     {
                         if (!WellKnown && Left(ItemKind.WellClue) == 0) return true;
+                        // Nobody can reach the well any more: the garden's doors are locked and their keys are gone.
+                        if (gardenShut && Left(ItemKind.GardenKey) == 0) return true;
                         if ((!pulleyOn && Left(ItemKind.Pulley) == 0) || (!ropeOn && Left(ItemKind.Rope) == 0) ||
                             (!bucketOn && Left(ItemKind.Bucket) == 0)) return true;
                     }
@@ -359,7 +362,7 @@ namespace HakoOnna.Rules
                 case Ending.Kill:
                     // No weapon left, or every other route is void (the shotgun without shells still counts: 2.6).
                     if (Left(ItemKind.Nata) + Left(ItemKind.Kama) + Left(ItemKind.Bokken) + Left(ItemKind.Shotgun) == 0) return true;
-                    return gateVoid && RouteVoid(Ending.Seal, loose) && RouteVoid(Ending.Burn, loose);
+                    return gateVoid && RouteVoid(Ending.Seal, loose) && RouteVoid(Ending.Burn, loose, false, gardenShut);
                 default:
                     return false;
             }

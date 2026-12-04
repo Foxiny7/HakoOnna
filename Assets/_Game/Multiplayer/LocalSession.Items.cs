@@ -170,8 +170,10 @@ namespace HakoOnna.Multiplayer
             int Loose(ItemKind kind) => looseItems.TryGetValue(kind, out int lying) ? lying : 0;
             // The gate route: the key was taken out of the safe and nobody has it any more, with the gate still locked.
             bool gateVoid = Gate && !Gate.Unlocked && Safe && Safe.KeyTaken && Rules.CountInHouse(ItemKind.GateKey) + Loose(ItemKind.GateKey) == 0;
+            // The remains route: the well is in the main garden; with both its doors still locked it takes a garden key.
+            bool gardenShut = Doors != null && System.Array.TrueForAll(GardenDoors, name => DoorIndex(name) is int door && door >= 0 && Doors[door].Locked);
             for (var route = Ending.Escape; route <= Ending.Kill; route++)
-                if (!routeVoid[(int)route - 1] && Rules.RouteVoid(route, Loose, gateVoid)) Tell(HouseEvent.RouteVoided, (int)route);
+                if (!routeVoid[(int)route - 1] && Rules.RouteVoid(route, Loose, gateVoid, gardenShut)) Tell(HouseEvent.RouteVoided, (int)route);
         }
 
         // Rework 7.7: as she comes out, the lit lamps of the room her container stands in go out. The corridors' stay.

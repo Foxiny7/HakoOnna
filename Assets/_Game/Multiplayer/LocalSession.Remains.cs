@@ -6,14 +6,15 @@ using UnityEngine;
 
 namespace HakoOnna.Multiplayer
 {
-    // The remains route and the diaries, on the house's side (rework 2.2, 第 3 节第 4 条): the well, the woodshed and
-    // the incinerator in the back yard, and what every client knows of them. The server's rules decide
+    // The remains route and the diaries, on the house's side (rework 2.2, 第 3 节第 4 条): the well (main garden, since 2026-12-03),
+    // the woodshed (by the kura) and the incinerator (back yard), and what every client knows of them. The server's rules decide
     // (MatchRules.Routes.cs); HouseEvents tell the clients, which only show it (WellVisual, IncineratorVisual).
     // Not here yet: a client joining mid-match is not sent this state (SendLoot carries the locks, gate and map only).
     public sealed partial class LocalSession
     {
-        // The woodshed is part of the garden's merged mesh (HouseBlockoutGenerator.Garden.cs: FirewoodShed against the
-        // wall at plan x 3.64, z 24.6, open toward -x): where one stands to take an armful, in the house's own space.
+        // The woodshed is part of the garden's merged mesh; the scene marks where the armful is taken
+        // (Gameplay/Woodshed_Makidana, on the kura's west wall since 2026-12-03). This is the old spot by the back
+        // stairs, used only if a scene has no mark.
         private static readonly Vector3 ShedLocal = new Vector3(6.75f, .9f, 24.6f);
         private const float WellRevealSeconds = 5f;
 
@@ -45,7 +46,9 @@ namespace HakoOnna.Multiplayer
             Well = well ? well.GetComponent<WellVisual>() : null;
             Incinerator = fire ? fire.GetComponent<IncineratorVisual>() : null;
             shed = Well && Incinerator;
-            ShedPoint = houseRoot.TransformPoint(ShedLocal);
+            // 2026-12-03: the woodshed moved to the kura; the scene says where one stands (older scenes: the old spot).
+            var wood = houseRoot.Find("Gameplay/Woodshed_Makidana");
+            ShedPoint = wood ? wood.position : houseRoot.TransformPoint(ShedLocal);
         }
 
         // A new match, on every machine: nothing on the well, nothing in the incinerator, no notes.
