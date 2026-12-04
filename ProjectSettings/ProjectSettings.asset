@@ -12,8 +12,8 @@ PlayerSettings:
   targetDevice: 2
   useOnDemandResources: 0
   accelerometerFrequency: 60
-  companyName: DefaultCompany
-  productName: HakoOnna
+  companyName: Foxiny7's Studio
+  productName: "\u602A\u8C08\u7814\u7A76\u4F1A\u7684\u6700\u7EC8\u63A2\u9669"
   defaultCursor: {fileID: 0}
   cursorHotspot: {x: 0, y: 0}
   m_SplashScreenBackgroundColor: {r: 0.13725491, g: 0.12156863, b: 0.1254902, a: 1}
